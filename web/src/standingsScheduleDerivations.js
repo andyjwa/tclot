@@ -200,13 +200,13 @@ export function summarizeTeamSchedule(rows) {
  * league glossary. "Villains Victory" includes a bottom-table draw
  * (`couple of villains!`) — that banner is the same award.
  *
- * @type {Array<{ id: 'villain' | 'hero' | 'motty' | 'sneak', label: string }>}
+ * @type {Array<{ id: 'villain' | 'hero' | 'motty' | 'sneak', label: string, shortLabel: string }>}
  */
 export const SCHEDULE_MATCH_TYPES = [
-  { id: 'villain', label: 'Villains Victory' },
-  { id: 'hero', label: 'Heroes Defeat' },
-  { id: 'motty', label: 'The Motty' },
-  { id: 'sneak', label: 'Douchebag Sneak' },
+  { id: 'villain', label: 'Villains Victory', shortLabel: 'Villains' },
+  { id: 'hero', label: 'Heroes Defeat', shortLabel: 'Heroes' },
+  { id: 'motty', label: 'The Motty', shortLabel: 'Motty' },
+  { id: 'sneak', label: 'Douchebag Sneak', shortLabel: 'Sneak' },
 ]
 
 /**

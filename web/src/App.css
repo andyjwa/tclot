@@ -14297,29 +14297,79 @@ button.live-xp__player-name:focus-visible {
   outline-offset: 2px;
 }
 
-/* Phone: team pill stays its natural width, the type pill uses the
-   rest of the row so a long award name still reads, and All / Results /
-   Fixtures wraps onto the next line, still pinned to the right. */
+/* Phone: one row. Drop the TEAM · / TYPE · prefixes, use the shorter
+   trigger text, and shrink the segmented control so All / Results /
+   Fixtures stays on the line. Long names ellipsize inside the pills. */
 @media (max-width: 720px) {
   .standings-schedule__toolbar {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 8px;
+  }
+  .standings-schedule__pickers {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-width: 0;
+  }
+  .standings-schedule__picker {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .standings-schedule__picker .cpsp,
+  .standings-schedule__picker .cpsp__btn {
+    width: 100%;
+    min-width: 0;
+  }
+  .standings-schedule__picker .cpsp__btn {
+    padding: 5px 7px;
+    gap: 3px;
+  }
+  .standings-schedule__picker .cpsp__label,
+  .standings-schedule__picker .cpsp__sep {
+    display: none;
+  }
+  .standings-schedule__picker .cpsp__value {
+    max-width: none;
+    font-size: 12px;
+  }
+  .standings-schedule__picker .cpsp__value-short {
+    display: inline;
+  }
+  .standings-schedule__picker .cpsp:has(.cpsp__value-short) .cpsp__value-full {
+    display: none;
+  }
+  .standings-schedule__seg {
+    flex: 0 0 auto;
+    margin-left: 0;
+    padding: 2px;
+  }
+  .standings-schedule__seg-btn {
+    padding: 5px 6px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+}
+
+/* 360 and narrower: the one-row pills clip "All teams" / "All types".
+   Split evenly instead — pills share row 1, the segmented control
+   fills row 2 — so nothing sits in a lopsided gap. */
+@media (max-width: 380px) {
+  .standings-schedule__toolbar {
+    flex-wrap: wrap;
     gap: 8px;
   }
   .standings-schedule__pickers {
     flex: 1 1 100%;
-    flex-wrap: nowrap;
   }
-  .standings-schedule__picker:first-child {
-    flex: 0 0 auto;
+  .standings-schedule__seg {
+    flex: 1 1 100%;
+    display: flex;
   }
-  .standings-schedule__picker:last-child {
-    flex: 1 1 auto;
-  }
-  .standings-schedule__picker .cpsp__btn {
-    padding: 6px 8px;
-    gap: 4px;
-  }
-  .standings-schedule__picker .cpsp__value {
-    max-width: none;
+  .standings-schedule__seg-btn {
+    flex: 1 1 0;
+    text-align: center;
+    padding: 6px 4px;
   }
 }
 
@@ -18548,6 +18598,11 @@ button.live-xp__player-name:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 14rem;
+}
+
+/* Phone schedule bar swaps in `shortLabel` and hides this. */
+.cpsp__value-short {
+  display: none;
 }
 
 .cpsp__chev {
