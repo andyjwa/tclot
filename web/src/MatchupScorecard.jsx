@@ -35,7 +35,7 @@ import './LiveOddsSection.css';
  * `couple of villains!` when both sides drew at the bottom of the GW
  * table — never on a 0–0) in the empty centre, in Scorebook lilac. A hero
  * defeat does the same in orange (`MSFG are heroes` — 2nd-highest raw
- * GW score, and they lost). The Motty (`Regorasu is the Motty!`) is a win
+ * GW score, and they lost). The Motty (`Regorasu with a Motty!`) is a win
  * that disappears if you take away the bench points that came in. A
  * Douchebag Sneak (`Balrogs are sneaky Douchebags!`) is a win at 5th in
  * the raw GW table. Either side renders independently — a missing

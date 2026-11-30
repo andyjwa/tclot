@@ -228,8 +228,9 @@ test('matchupHeroDefeatLine — names the loser, never a couple', () => {
 });
 
 test('mottyLine — curated short name', () => {
-  assert.equal(mottyLine('Rokesly Regorasu'), 'Regorasu is the Motty!');
-  assert.equal(mottyLine('Mordor SFG'), 'MSFG is the Motty!');
+  assert.equal(mottyLine('Rokesly Regorasu'), 'Regorasu with a Motty!');
+  assert.equal(mottyLine('Mordor SFG'), 'MSFG with a Motty!');
+  assert.equal(mottyLine('Toronto Gimli'), 'To. Gimli with a Motty!');
   assert.equal(mottyLine(null), 'The Motty');
 });
 
@@ -240,7 +241,15 @@ test('matchupMottyLine — names the side the bench saved', () => {
       awayName: 'Seoul Shire',
       awayMotty: true,
     }),
-    'Seoul Shire is the Motty!',
+    'Seoul Shire with a Motty!',
+  );
+  assert.equal(
+    matchupMottyLine({
+      homeName: 'Toronto Gimli',
+      awayName: 'Seoul Shire',
+      homeMotty: true,
+    }),
+    'To. Gimli with a Motty!',
   );
   assert.equal(
     matchupMottyLine({ homeName: 'Hackney Rohirrim', awayName: 'Seoul Shire' }),

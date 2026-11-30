@@ -167,7 +167,7 @@ export function matchupHeroDefeatLine({
 export function mottyLine(fullName) {
   const short = firstWord(fullName)
   if (!short) return 'The Motty'
-  return `${short} is the Motty!`
+  return `${short} with a Motty!`
 }
 
 /**
