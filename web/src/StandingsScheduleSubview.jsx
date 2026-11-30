@@ -2,14 +2,20 @@ import { useCallback, useMemo, useState } from 'react'
 import { TeamAvatar } from './TeamAvatar'
 import {
   buildTeamScheduleRows,
+  filterScheduleGroupsByType,
+  filterScheduleTeamRowsByType,
   groupScheduleByGw,
   orderScheduleGwGroups,
   orderScheduleTeamRows,
+  SCHEDULE_MATCH_TYPES,
   summarizeTeamSchedule,
 } from './standingsScheduleDerivations'
 import { CompactSelectPill } from './CompactSelectPill.jsx'
 import { LiveExpandedFixture } from './LiveExpandedFixture.jsx'
-import { useHistoricGwFixtureSquads } from './useHistoricGwFixtureSquads.js'
+import {
+  useHistoricGwFixtureSquads,
+  useScheduleMottyByGw,
+} from './useHistoricGwFixtureSquads.js'
 import { useNarrowViewport } from './usePortraitMobile.js'
 import { ClickableTeamName } from './TeamDetailOverlay.jsx'
 import {
@@ -48,6 +54,8 @@ function pad2(n) {
  * @param {(v: 'all' | number) => void} props.onTeamFilterChange
  * @param {'all' | 'results' | 'fixtures'} props.resultsFilter
  * @param {(v: 'all' | 'results' | 'fixtures') => void} props.onResultsFilterChange
+ * @param {'all' | 'villain' | 'hero' | 'motty' | 'sneak'} props.typeFilter
+ * @param {(v: 'all' | 'villain' | 'hero' | 'motty' | 'sneak') => void} props.onTypeFilterChange
  */
 export function StandingsScheduleSubview({
   matches = [],
@@ -61,6 +69,8 @@ export function StandingsScheduleSubview({
   onTeamFilterChange,
   resultsFilter = 'all',
   onResultsFilterChange,
+  typeFilter = 'all',
+  onTypeFilterChange,
 }) {
   const idToName = useMemo(() => {
     const m = Object.create(null)
@@ -102,26 +112,6 @@ export function StandingsScheduleSubview({
     [teamRows, teamFilter],
   )
 
-  const filteredAllGroups = useMemo(() => {
-    const filtered =
-      resultsFilter === 'all'
-        ? allGwGroups
-        : allGwGroups.filter((g) =>
-            resultsFilter === 'results' ? g.finished : !g.finished,
-          )
-    return orderScheduleGwGroups(filtered, resultsFilter)
-  }, [allGwGroups, resultsFilter])
-
-  const filteredTeamRows = useMemo(() => {
-    const filtered =
-      resultsFilter === 'all'
-        ? teamRows
-        : teamRows.filter((r) =>
-            resultsFilter === 'results' ? r.finished : !r.finished,
-          )
-    return orderScheduleTeamRows(filtered, resultsFilter)
-  }, [teamRows, resultsFilter])
-
   const filteredTeam = teamsForFormSelect.find(
     (t) => Number(t?.id) === Number(teamFilter),
   )
@@ -150,6 +140,65 @@ export function StandingsScheduleSubview({
     return map
   }, [allGwGroups])
 
+  const { byGw: mottyByGw, status: mottyStatus } = useScheduleMottyByGw(
+    allGwGroups,
+    teamsForFormSelect,
+    typeFilter === 'motty',
+  )
+
+  const awardsByGw = useMemo(() => {
+    const map = new Map()
+    for (const g of allGwGroups) {
+      map.set(g.event, {
+        villain: villainsByGw.get(g.event) ?? new Set(),
+        hero: heroesByGw.get(g.event) ?? new Set(),
+        motty: mottyByGw.get(g.event) ?? new Set(),
+        sneak: sneaksByGw.get(g.event) ?? new Set(),
+      })
+    }
+    return map
+  }, [allGwGroups, villainsByGw, heroesByGw, mottyByGw, sneaksByGw])
+
+  const filteredAllGroups = useMemo(() => {
+    const filtered =
+      resultsFilter === 'all'
+        ? allGwGroups
+        : allGwGroups.filter((g) =>
+            resultsFilter === 'results' ? g.finished : !g.finished,
+          )
+    return filterScheduleGroupsByType(
+      orderScheduleGwGroups(filtered, resultsFilter),
+      typeFilter,
+      awardsByGw,
+    )
+  }, [allGwGroups, resultsFilter, typeFilter, awardsByGw])
+
+  const filteredTeamRows = useMemo(() => {
+    const filtered =
+      resultsFilter === 'all'
+        ? teamRows
+        : teamRows.filter((r) =>
+            resultsFilter === 'results' ? r.finished : !r.finished,
+          )
+    return filterScheduleTeamRowsByType(
+      orderScheduleTeamRows(filtered, resultsFilter),
+      teamFilter,
+      typeFilter,
+      awardsByGw,
+    )
+  }, [teamRows, resultsFilter, teamFilter, typeFilter, awardsByGw])
+
+  const scheduleEmptyLabel =
+    typeFilter === 'motty' &&
+    resultsFilter !== 'fixtures' &&
+    mottyStatus === 'loading'
+      ? 'Checking finished lineups for The Motty…'
+      : typeFilter === 'motty' &&
+          resultsFilter !== 'fixtures' &&
+          mottyStatus === 'error'
+        ? 'Couldn’t load Motty matches.'
+        : 'No matches in the current filter.'
+
   return (
     <section className="standings-schedule" aria-labelledby="standings-schedule-heading">
       <h2 id="standings-schedule-heading" className="visually-hidden">
@@ -161,23 +210,42 @@ export function StandingsScheduleSubview({
         role="group"
         aria-label="Schedule filters"
       >
-        <div className="standings-schedule__picker">
-          <CompactSelectPill
-            label="Team"
-            ariaLabel="Filter schedule by team"
-            value={teamFilter === 'all' ? 'all' : String(teamFilter)}
-            onChange={(next) =>
-              onTeamFilterChange(next === 'all' ? 'all' : Number(next))
-            }
-            isActive={teamFilter !== 'all'}
-            options={[
-              { value: 'all', label: 'All teams' },
-              ...teamsForFormSelect.map((t) => ({
-                value: String(t.id),
-                label: t.teamName,
-              })),
-            ]}
-          />
+        <div className="standings-schedule__pickers">
+          <div className="standings-schedule__picker">
+            <CompactSelectPill
+              label="Team"
+              ariaLabel="Filter schedule by team"
+              value={teamFilter === 'all' ? 'all' : String(teamFilter)}
+              onChange={(next) =>
+                onTeamFilterChange(next === 'all' ? 'all' : Number(next))
+              }
+              isActive={teamFilter !== 'all'}
+              options={[
+                { value: 'all', label: 'All teams' },
+                ...teamsForFormSelect.map((t) => ({
+                  value: String(t.id),
+                  label: t.teamName,
+                })),
+              ]}
+            />
+          </div>
+          <div className="standings-schedule__picker">
+            <CompactSelectPill
+              id="schedule-type-filter"
+              label="Type"
+              ariaLabel="Filter schedule by match type"
+              value={typeFilter}
+              onChange={(next) => onTypeFilterChange?.(next)}
+              isActive={typeFilter !== 'all'}
+              options={[
+                { value: 'all', label: 'All' },
+                ...SCHEDULE_MATCH_TYPES.map((t) => ({
+                  value: t.id,
+                  label: t.label,
+                })),
+              ]}
+            />
+          </div>
         </div>
 
         <div
@@ -219,7 +287,11 @@ export function StandingsScheduleSubview({
           villainsByGw={villainsByGw}
           heroesByGw={heroesByGw}
           sneaksByGw={sneaksByGw}
+          mottyByGw={mottyByGw}
           myClubId={myClubId}
+          emptyLabel={
+            filteredAllGroups.length === 0 ? scheduleEmptyLabel : undefined
+          }
         />
       ) : (
         <TeamScheduleCompact
@@ -233,6 +305,10 @@ export function StandingsScheduleSubview({
           villainsByGw={villainsByGw}
           heroesByGw={heroesByGw}
           sneaksByGw={sneaksByGw}
+          mottyByGw={mottyByGw}
+          emptyLabel={
+            filteredTeamRows.length === 0 ? scheduleEmptyLabel : undefined
+          }
         />
       )}
     </section>
@@ -247,7 +323,9 @@ function AllTeamsScheduleList({
   villainsByGw = null,
   heroesByGw = null,
   sneaksByGw = null,
+  mottyByGw = null,
   myClubId = null,
+  emptyLabel = 'No matches in the current filter.',
 }) {
   /** Lookup league_entry → fplEntryId so finished rows can expand into FPL picks. */
   const fplEntryByLeagueId = useMemo(() => {
@@ -274,7 +352,7 @@ function AllTeamsScheduleList({
   if (!groups.length) {
     return (
       <p className="muted muted--tight standings-schedule__empty">
-        No matches in the current filter.
+        {emptyLabel}
       </p>
     )
   }
@@ -309,6 +387,7 @@ function AllTeamsScheduleList({
                 villainEntryIds={villainsByGw?.get(g.event) ?? null}
                 heroEntryIds={heroesByGw?.get(g.event) ?? null}
                 sneakEntryIds={sneaksByGw?.get(g.event) ?? null}
+                mottyEntryIds={mottyByGw?.get(g.event) ?? null}
                 myClubId={myClubId}
               />
             ))}
@@ -344,6 +423,7 @@ function ScheduleFixtureItem({
   villainEntryIds = null,
   heroEntryIds = null,
   sneakEntryIds = null,
+  mottyEntryIds = null,
   myClubId = null,
 }) {
   const homeWin =
@@ -356,6 +436,8 @@ function ScheduleFixtureItem({
   const awayHero = Boolean(heroEntryIds?.has(Number(fx.awayId)))
   const homeSneak = Boolean(sneakEntryIds?.has(Number(fx.homeId)))
   const awaySneak = Boolean(sneakEntryIds?.has(Number(fx.awayId)))
+  const homeMotty = Boolean(mottyEntryIds?.has(Number(fx.homeId)))
+  const awayMotty = Boolean(mottyEntryIds?.has(Number(fx.awayId)))
   const villainLine = matchupVillainVictoryLine({
     homeName: fx.homeName,
     awayName: fx.awayName,
@@ -373,6 +455,12 @@ function ScheduleFixtureItem({
     awayName: fx.awayName,
     homeSneak,
     awaySneak,
+  })
+  const mottyBanner = matchupMottyLine({
+    homeName: fx.homeName,
+    awayName: fx.awayName,
+    homeMotty,
+    awayMotty,
   })
 
   const expandable = fx.finished
@@ -404,6 +492,9 @@ function ScheduleFixtureItem({
             (homeHero ? ' standings-schedule__fixture-name--hero' : '') +
             (!homeVillain && !homeHero && homeSneak
               ? ' standings-schedule__fixture-name--sneak'
+              : '') +
+            (!homeVillain && !homeHero && !homeSneak && homeMotty
+              ? ' standings-schedule__fixture-name--motty'
               : '') +
             (isMyClub(fx.homeId, myClubId) ? ' my-club-pill' : '')
           }
@@ -454,6 +545,9 @@ function ScheduleFixtureItem({
             (!awayVillain && !awayHero && awaySneak
               ? ' standings-schedule__fixture-name--sneak'
               : '') +
+            (!awayVillain && !awayHero && !awaySneak && awayMotty
+              ? ' standings-schedule__fixture-name--motty'
+              : '') +
             (isMyClub(fx.awayId, myClubId) ? ' my-club-pill' : '')
           }
         >
@@ -489,7 +583,8 @@ function ScheduleFixtureItem({
         'standings-schedule__fixture-item' +
         (villainLine ? ' standings-schedule__fixture-item--villain' : '') +
         (heroLine ? ' standings-schedule__fixture-item--hero' : '') +
-        (sneakLine ? ' standings-schedule__fixture-item--sneak' : '')
+        (sneakLine ? ' standings-schedule__fixture-item--sneak' : '') +
+        (mottyBanner ? ' standings-schedule__fixture-item--motty' : '')
       }
     >
       {heroLine ? (
@@ -497,6 +592,9 @@ function ScheduleFixtureItem({
       ) : null}
       {villainLine ? (
         <p className="standings-schedule__villain-banner">{villainLine}</p>
+      ) : null}
+      {mottyBanner ? (
+        <p className="standings-schedule__motty-banner">{mottyBanner}</p>
       ) : null}
       {sneakLine ? (
         <p className="standings-schedule__sneak-banner">{sneakLine}</p>
@@ -519,6 +617,7 @@ function ScheduleFixtureItem({
           <ScheduleFixtureExpandedBody
             fx={fx}
             fplEntryByLeagueId={fplEntryByLeagueId}
+            hideMottyBanner={Boolean(mottyBanner)}
           />
         </div>
       ) : null}
@@ -532,7 +631,7 @@ function ScheduleFixtureItem({
  * via the same {@link LiveExpandedFixture} component the Live tab uses
  * (which already handles tab view on mobile + side-by-side on desktop).
  */
-function ScheduleFixtureExpandedBody({ fx, fplEntryByLeagueId }) {
+function ScheduleFixtureExpandedBody({ fx, fplEntryByLeagueId, hideMottyBanner = false }) {
   const narrow = useNarrowViewport()
   const homeFplEntryId = fplEntryByLeagueId.get(Number(fx.homeId)) ?? null
   const awayFplEntryId = fplEntryByLeagueId.get(Number(fx.awayId)) ?? null
@@ -560,24 +659,26 @@ function ScheduleFixtureExpandedBody({ fx, fplEntryByLeagueId }) {
       </p>
     )
   }
-  const mottyLine = matchupMottyLine({
-    homeName: fx.homeName,
-    awayName: fx.awayName,
-    homeMotty: isMottyWin(homeSquad, fx.homePts, fx.awayPts),
-    awayMotty: isMottyWin(awaySquad, fx.awayPts, fx.homePts),
-  })
+  const mottyLine = hideMottyBanner
+    ? null
+    : matchupMottyLine({
+        homeName: fx.homeName,
+        awayName: fx.awayName,
+        homeMotty: isMottyWin(homeSquad, fx.homePts, fx.awayPts),
+        awayMotty: isMottyWin(awaySquad, fx.awayPts, fx.homePts),
+      })
   return (
     <>
       {mottyLine ? (
         <p className="standings-schedule__motty-banner">{mottyLine}</p>
       ) : null}
-    <LiveExpandedFixture
-      homeSquad={homeSquad}
-      awaySquad={awaySquad}
-      homeName={fx.homeName}
-      awayName={fx.awayName}
-      viewport={narrow ? 'mobile' : 'desktop'}
-    />
+      <LiveExpandedFixture
+        homeSquad={homeSquad}
+        awaySquad={awaySquad}
+        homeName={fx.homeName}
+        awayName={fx.awayName}
+        viewport={narrow ? 'mobile' : 'desktop'}
+      />
     </>
   )
 }
@@ -592,7 +693,9 @@ function TeamScheduleCompact({
   villainsByGw = null,
   heroesByGw = null,
   sneaksByGw = null,
+  mottyByGw = null,
   myClubId = null,
+  emptyLabel = 'No matches in the current filter.',
 }) {
   return (
     <>
@@ -635,7 +738,7 @@ function TeamScheduleCompact({
 
       {rows.length === 0 ? (
         <p className="muted muted--tight standings-schedule__empty">
-          No matches in the current filter.
+          {emptyLabel}
         </p>
       ) : (
         <ul className="standings-schedule-team">
@@ -657,6 +760,9 @@ function TeamScheduleCompact({
             )
             const isSneak = Boolean(
               teamId != null && sneaksByGw?.get(r.event)?.has(Number(teamId)),
+            )
+            const isMotty = Boolean(
+              teamId != null && mottyByGw?.get(r.event)?.has(Number(teamId)),
             )
             return (
               <li
@@ -755,6 +861,14 @@ function TeamScheduleCompact({
                       title="Douchebag Sneak"
                     >
                       Sneak
+                    </span>
+                  ) : null}
+                  {isMotty ? (
+                    <span
+                      className="standings-schedule-team__chip standings-schedule-team__chip--motty"
+                      title="The Motty"
+                    >
+                      Motty
                     </span>
                   ) : null}
                   {tone ? (

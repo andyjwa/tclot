@@ -193,3 +193,82 @@ export function summarizeTeamSchedule(rows) {
     finishedCount: pointsCount,
   };
 }
+
+/**
+ * Named awards already painted on fixture cards (scorecard narrative,
+ * live fixture awards, and the schedule banners). Order matches the
+ * league glossary. "Villains Victory" includes a bottom-table draw
+ * (`couple of villains!`) — that banner is the same award.
+ *
+ * @type {Array<{ id: 'villain' | 'hero' | 'motty' | 'sneak', label: string }>}
+ */
+export const SCHEDULE_MATCH_TYPES = [
+  { id: 'villain', label: 'Villains Victory' },
+  { id: 'hero', label: 'Heroes Defeat' },
+  { id: 'motty', label: 'The Motty' },
+  { id: 'sneak', label: 'Douchebag Sneak' },
+]
+
+/**
+ * @param {{ homeId?: number, awayId?: number }} fx
+ * @param {string} type
+ * @param {{ villain?: Set<number>, hero?: Set<number>, motty?: Set<number>, sneak?: Set<number> } | null | undefined} awards
+ */
+export function scheduleFixtureHasAward(fx, type, awards) {
+  if (!type || type === 'all') return true
+  const set = awards?.[type]
+  if (!set || typeof set.has !== 'function') return false
+  const home = Number(fx?.homeId)
+  const away = Number(fx?.awayId)
+  return (
+    (Number.isFinite(home) && set.has(home)) ||
+    (Number.isFinite(away) && set.has(away))
+  )
+}
+
+/**
+ * Drop fixtures that are not the selected award. Empty gameweeks go too,
+ * so a type filter does not leave blank GW bands. `all` returns the
+ * groups unchanged (same order the results filter already applied).
+ *
+ * @param {ReturnType<typeof groupScheduleByGw>} groups
+ * @param {string} type
+ * @param {Map<number, { villain?: Set<number>, hero?: Set<number>, motty?: Set<number>, sneak?: Set<number> }>} awardsByGw
+ */
+export function filterScheduleGroupsByType(groups, type, awardsByGw) {
+  if (!type || type === 'all') return groups || []
+  const out = []
+  for (const g of groups || []) {
+    const awards = awardsByGw?.get(g.event)
+    const fixtures = (g.fixtures || []).filter((fx) =>
+      scheduleFixtureHasAward(fx, type, awards),
+    )
+    if (fixtures.length) out.push({ ...g, fixtures })
+  }
+  return out
+}
+
+/**
+ * Team-compact rows for fixtures of `type`. Either side earning the
+ * award qualifies — a Villains Victory the opponent took still belongs
+ * in that team's filtered list.
+ *
+ * @param {ReturnType<typeof buildTeamScheduleRows>} rows
+ * @param {number | string} teamId
+ * @param {string} type
+ * @param {Map<number, { villain?: Set<number>, hero?: Set<number>, motty?: Set<number>, sneak?: Set<number> }>} awardsByGw
+ */
+export function filterScheduleTeamRowsByType(rows, teamId, type, awardsByGw) {
+  if (!type || type === 'all') return rows || []
+  const tid = Number(teamId)
+  return (rows || []).filter((r) =>
+    scheduleFixtureHasAward(
+      {
+        homeId: r.location === 'H' ? tid : r.opponentId,
+        awayId: r.location === 'H' ? r.opponentId : tid,
+      },
+      type,
+      awardsByGw?.get(r.event),
+    ),
+  )
+}

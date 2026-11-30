@@ -14192,12 +14192,27 @@ button.live-xp__player-name:focus-visible {
   border-radius: 10px;
 }
 
-.standings-schedule__picker {
-  display: inline-flex;
+.standings-schedule__pickers {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   flex: 1 1 auto;
   min-width: 0;
+}
+
+.standings-schedule__picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.standings-schedule__picker .cpsp,
+.standings-schedule__picker .cpsp__btn {
+  max-width: 100%;
 }
 
 .standings-schedule__picker-label {
@@ -14244,6 +14259,7 @@ button.live-xp__player-name:focus-visible {
 .standings-schedule__seg {
   display: inline-flex;
   flex: 0 0 auto;
+  margin-left: auto;
   padding: 3px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--fm-muted) 10%, transparent);
@@ -14279,6 +14295,32 @@ button.live-xp__player-name:focus-visible {
 .standings-schedule__seg-btn:focus-visible {
   outline: 2px solid var(--tclot-logo-purple);
   outline-offset: 2px;
+}
+
+/* Phone: team pill stays its natural width, the type pill uses the
+   rest of the row so a long award name still reads, and All / Results /
+   Fixtures wraps onto the next line, still pinned to the right. */
+@media (max-width: 720px) {
+  .standings-schedule__toolbar {
+    gap: 8px;
+  }
+  .standings-schedule__pickers {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+  }
+  .standings-schedule__picker:first-child {
+    flex: 0 0 auto;
+  }
+  .standings-schedule__picker:last-child {
+    flex: 1 1 auto;
+  }
+  .standings-schedule__picker .cpsp__btn {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+  .standings-schedule__picker .cpsp__value {
+    max-width: none;
+  }
 }
 
 .standings-schedule__empty {
