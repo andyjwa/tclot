@@ -49,11 +49,15 @@ function BenchSortTh({
   const ariaLabel = active
     ? `${label}: sorted ${orderLabel}. Click to reverse.`
     : `Sort by ${label}`
+  const centered = colKey !== 'team'
   return (
     <th scope="col" className={className} title={title} aria-sort={ariaSort}>
       <button
         type="button"
-        className="standings-sort-btn standings-stats-bench-table__sort"
+        className={
+          'standings-sort-btn standings-stats-bench-table__sort' +
+          (centered ? ' standings-sort-btn--center' : '')
+        }
         onClick={() => onSort(colKey)}
         aria-label={ariaLabel}
       >
