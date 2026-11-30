@@ -3,6 +3,12 @@ import { ClickablePlayerName } from './PlayerHistoryContext.jsx';
 import { TeamAvatar } from './TeamAvatar';
 import { fplElementWebName } from './fplElementNames.js';
 import { fixtureFplPoints } from './premFixturePoints.js';
+import { formatMatchMinute } from './matchMinute.js';
+import {
+  buildMatchTimeline,
+  goalsForSide,
+  groupScorers,
+} from './premMatchEvents.js';
 import './PremMatchBoard.css';
 
 const POS_RANK = { 1: 1, 2: 2, 3: 3, 4: 4 };
@@ -135,15 +141,13 @@ function eventKey(ev, i) {
  * Light "just in" set: events that appear after the first snapshot of this
  * match. The opening payload is not highlighted.
  */
-function useJustInKeys(events, resetKey) {
+function useJustInKeys(keys, resetKey) {
   const seen = useRef(/** @type {Set<string>} */ (new Set()));
   const primed = useRef(false);
   const resetRef = useRef(resetKey);
   const [fresh, setFresh] = useState(() => new Set());
 
-  const signature = (events || [])
-    .map((ev, i) => eventKey(ev, i))
-    .join('\n');
+  const signature = (Array.isArray(keys) ? keys : []).filter(Boolean).join('\n');
 
   useEffect(() => {
     if (resetRef.current !== resetKey) {
@@ -151,14 +155,14 @@ function useJustInKeys(events, resetKey) {
       seen.current = new Set();
       primed.current = false;
     }
-    const keys = signature ? signature.split('\n') : [];
+    const list = signature ? signature.split('\n') : [];
     if (!primed.current) {
       primed.current = true;
-      for (const k of keys) seen.current.add(k);
+      for (const k of list) seen.current.add(k);
       return undefined;
     }
-    const newcomers = keys.filter((k) => k && !seen.current.has(k));
-    for (const k of keys) seen.current.add(k);
+    const newcomers = list.filter((k) => k && !seen.current.has(k));
+    for (const k of list) seen.current.add(k);
     if (!newcomers.length) return undefined;
     setFresh(new Set(newcomers));
     const timer = window.setTimeout(() => setFresh(new Set()), 8000);
@@ -173,7 +177,11 @@ function statusLabel(fx) {
   if (score?.finished || fx?.fplFixture?.finished || fx?.fplFixture?.finished_provisional) {
     return 'FT';
   }
-  if (score?.started) return score.liveMinute || score.statusText || 'LIVE';
+  if (score?.started) {
+    const live = formatMatchMinute(score.liveMinute);
+    if (live && live !== '—') return live;
+    return score.statusText || 'LIVE';
+  }
   const iso = fx?.fplFixture?.kickoff_time || score?.kickoffIso;
   if (!iso) return '—';
   const d = new Date(iso);
@@ -184,6 +192,47 @@ function statusLabel(fx) {
 function crest(team) {
   if (team?.code == null) return null;
   return `https://resources.premierleague.com/premierleague/badges/50/t${team.code}.png`;
+}
+
+function personText(person, elementById) {
+  if (!person) return '';
+  const el =
+    elementById?.[person.elementId] ?? elementById?.[String(person.elementId)];
+  if (el) return fplElementWebName(el, person.elementId);
+  return person.playerName || '';
+}
+
+function PersonName({ person, elementById, teamById }) {
+  const name = personText(person, elementById);
+  if (!name) return null;
+  const el =
+    elementById?.[person?.elementId] ?? elementById?.[String(person?.elementId)];
+  const teamShort = el && teamById ? teamById[Number(el.team)]?.short_name : undefined;
+  return (
+    <ClickablePlayerName
+      element={person?.elementId}
+      displayName={el ? fplElementWebName(el, person.elementId) : name}
+      web_name={el ? fplElementWebName(el, person.elementId) : name}
+      teamShort={teamShort}
+    >
+      {name}
+    </ClickablePlayerName>
+  );
+}
+
+function BallIcon() {
+  return (
+    <svg className="prem-board__ball" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M8 1.8 9.7 4.6 8 5.7 6.3 4.6 8 1.8ZM6.2 6.2 8 7.2 9.8 6.2 11.2 8.6 9.4 10.4 6.6 10.4 4.8 8.6 6.2 6.2ZM8 11.1 9.1 14.2M8 11.1 6.9 14.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.05"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 /**
@@ -208,23 +257,18 @@ export function PremMatchBoard({
     (fx.score.started || fx.score.finished) &&
     Number.isFinite(Number(fx.score.homeScore));
   const events = Array.isArray(fx?.events) ? fx.events : NO_EVENTS;
-  const fresh = useJustInKeys(events, fx?.fplFixture?.id ?? fx?.matchId ?? null);
   const fixtureId = fx?.fplFixture?.id;
-
-  const goals = events.filter((ev) => ev?.kind === 'goal');
-  const homeGoals = goals.filter((ev) => ev.teamSide === 'home');
-  const awayGoals = goals.filter((ev) => ev.teamSide === 'away');
-
-  const chips = events
-    .filter((ev) => ev?.kind === 'goal' || ev?.kind === 'yellow' || ev?.kind === 'red')
-    .slice(0, 14)
-    .map((ev, i) => ({
-      key: eventKey(ev, i),
-      kind: ev.kind,
-      label: `${ev.playerName || '—'}${ev.minuteLabel ? ` ${ev.minuteLabel}` : ''}${
-        ev.isOwnGoal ? ' OG' : ev.isPenalty ? ' pen' : ''
-      }`,
-    }));
+  const homeScorers = groupScorers(goalsForSide(events, 'home'));
+  const awayScorers = groupScorers(goalsForSide(events, 'away'));
+  const timeline = buildMatchTimeline(events, fx?.substitutions);
+  const homeTimeline = timeline.filter((row) => row.teamSide === 'home');
+  const awayTimeline = timeline.filter((row) => row.teamSide === 'away');
+  const watchKeys = [
+    ...homeScorers.flatMap((group) => group.events.map((ev, i) => eventKey(ev, i))),
+    ...awayScorers.flatMap((group) => group.events.map((ev, i) => eventKey(ev, i))),
+    ...timeline.map((row) => row.key),
+  ];
+  const fresh = useJustInKeys(watchKeys, fx?.fplFixture?.id ?? fx?.matchId ?? null);
 
   const xiH = sortXi(fx?.lineups?.home?.xi, elementById);
   const xiA = sortXi(fx?.lineups?.away?.xi, elementById);
@@ -233,17 +277,19 @@ export function PremMatchBoard({
   const rows = Math.max(xiH.length, xiA.length);
   const benchRows = Math.max(benchH.length, benchA.length);
 
-  const scorerLine = (list) =>
-    list.length
-      ? list
-          .map((ev) => `${ev.playerName || '—'}${ev.minuteLabel ? ` ${ev.minuteLabel}` : ''}`)
-          .join(', ')
-      : null;
-
   return (
     <article className="prem-board" aria-label={`${home?.name || homeName} versus ${away?.name || awayName}`}>
       <header className="prem-board__score">
-        <BoardSide name={home?.name || homeName} short={homeName} team={home} align="home" />
+        <BoardSide
+          name={home?.name || homeName}
+          short={homeName}
+          team={home}
+          align="home"
+          scorers={homeScorers}
+          elementById={elementById}
+          teamById={teamById}
+          fresh={fresh}
+        />
         <div className="prem-board__mid">
           <span className="prem-board__big tabular">
             {showScore ? fx.score.homeScore : '–'}
@@ -254,32 +300,43 @@ export function PremMatchBoard({
             {statusLabel(fx)}
           </span>
         </div>
-        <BoardSide name={away?.name || awayName} short={awayName} team={away} align="away" />
+        <BoardSide
+          name={away?.name || awayName}
+          short={awayName}
+          team={away}
+          align="away"
+          scorers={awayScorers}
+          elementById={elementById}
+          teamById={teamById}
+          fresh={fresh}
+        />
       </header>
 
-      {homeGoals.length || awayGoals.length ? (
-        <div className="prem-board__scorers">
-          <span>{scorerLine(homeGoals) || '—'}</span>
-          <span>{scorerLine(awayGoals) || '—'}</span>
+      {timeline.length ? (
+        <div className="prem-board__tl" aria-label="Cards and substitutions">
+          <ul className="prem-board__tl-col prem-board__tl-col--home">
+            {homeTimeline.map((row) => (
+              <EventLine
+                key={row.key}
+                row={row}
+                elementById={elementById}
+                teamById={teamById}
+                fresh={fresh}
+              />
+            ))}
+          </ul>
+          <ul className="prem-board__tl-col prem-board__tl-col--away">
+            {awayTimeline.map((row) => (
+              <EventLine
+                key={row.key}
+                row={row}
+                elementById={elementById}
+                teamById={teamById}
+                fresh={fresh}
+              />
+            ))}
+          </ul>
         </div>
-      ) : null}
-
-      {chips.length ? (
-        <ul className="prem-board__chips" aria-label="Match events">
-          {chips.map((c) => (
-            <li
-              key={c.key}
-              className={
-                'prem-board__chip prem-board__chip--' +
-                c.kind +
-                (fresh.has(c.key) ? ' is-just-in' : '')
-              }
-            >
-              {fresh.has(c.key) ? <span className="prem-board__just">Just in</span> : null}
-              {c.label}
-            </li>
-          ))}
-        </ul>
       ) : null}
 
       {rows > 0 ? (
@@ -324,7 +381,16 @@ export function PremMatchBoard({
   );
 }
 
-function BoardSide({ name, short, team, align }) {
+function BoardSide({
+  name,
+  short,
+  team,
+  align,
+  scorers,
+  elementById,
+  teamById,
+  fresh,
+}) {
   const badge = crest(team);
   const img = badge ? (
     <img className="prem-board__badge" src={badge} alt="" />
@@ -337,8 +403,8 @@ function BoardSide({ name, short, team, align }) {
       <span className="prem-board__club-short">{short}</span>
     </span>
   );
-  return (
-    <div className={`prem-board__side prem-board__side--${align}`}>
+  const identity = (
+    <div className="prem-board__side-main">
       {align === 'home' ? (
         <>
           {text}
@@ -351,6 +417,93 @@ function BoardSide({ name, short, team, align }) {
         </>
       )}
     </div>
+  );
+  return (
+    <div className={`prem-board__side prem-board__side--${align}`}>
+      {identity}
+      {scorers?.length ? (
+        <ul className="prem-board__scorers" aria-label={`${name} goals`}>
+          {scorers.map((group) => {
+            const just = group.events.some((ev, i) => fresh?.has(eventKey(ev, i)));
+            return (
+              <li
+                key={group.key}
+                className={'prem-board__scorer' + (just ? ' is-just-in' : '')}
+              >
+                <BallIcon />
+                <span className="prem-board__scorer-name">
+                  <PersonName
+                    person={group.event}
+                    elementById={elementById}
+                    teamById={teamById}
+                  />
+                </span>
+                <span className="prem-board__mins tabular">{group.marks.join(', ')}</span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+function EventLine({ row, elementById, teamById, fresh }) {
+  const minute = row.minuteLabel || '—';
+  const just = fresh?.has(row.key);
+  const cardName = row.kind === 'red' ? 'Red card' : 'Yellow card';
+  let label;
+  let who;
+  if (row.kind === 'sub') {
+    const onName = personText(row.on, elementById);
+    const offName = personText(row.off, elementById);
+    label = `${minute} substitution${onName ? `, ${onName} on` : ''}${offName ? `, ${offName} off` : ''}`;
+    who = (
+      <span className="prem-board__ev-who">
+        {row.on ? (
+          <span className="prem-board__sub">
+            <span className="prem-board__arrow prem-board__arrow--on" aria-hidden="true">
+              ↑
+            </span>
+            <PersonName person={row.on} elementById={elementById} teamById={teamById} />
+          </span>
+        ) : null}
+        {row.off ? (
+          <span className="prem-board__sub">
+            <span className="prem-board__arrow prem-board__arrow--off" aria-hidden="true">
+              ↓
+            </span>
+            <PersonName person={row.off} elementById={elementById} teamById={teamById} />
+          </span>
+        ) : null}
+      </span>
+    );
+  } else {
+    const name = personText(row.event, elementById);
+    label = `${minute} ${cardName}${name ? `, ${name}` : ''}`;
+    who = (
+      <span className="prem-board__ev-who">
+        {name ? (
+          <PersonName person={row.event} elementById={elementById} teamById={teamById} />
+        ) : (
+          <span className="prem-board__ev-anon">{cardName}</span>
+        )}
+      </span>
+    );
+  }
+  return (
+    <li className={'prem-board__ev' + (just ? ' is-just-in' : '')} aria-label={label}>
+      <span className="prem-board__ev-min tabular">{minute}</span>
+      {row.kind === 'sub' ? null : (
+        <span
+          className={
+            'prem-board__card prem-board__card--' + (row.kind === 'red' ? 'red' : 'yellow')
+          }
+          aria-hidden="true"
+        />
+      )}
+      {who}
+    </li>
   );
 }
 

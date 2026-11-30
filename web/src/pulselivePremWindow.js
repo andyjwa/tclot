@@ -6,9 +6,10 @@
  *   - `teamLists[]` — formation + `lineup` (XI) + `substitutes`; no explicit `confirmed`
  *     flag, so we derive one (both XIs == 11 starters → confirmed)
  *   - `events[]` — `G` goals (with `assistId`), `B:Y` yellows, `B:YR` second-yellow reds,
- *     `O` own goals, `P` penalties (annotation; the goal itself comes from a `G` event),
- *     `S:ON`/`S:OFF` substitution pairs (we skip subs from the project event-list since
- *     downstream consumers track them via lineups). Each event has true wallclock UTC
+ *     `O` own goals, `P` scored penalties (this is the goal — the feed does not also
+ *     emit a `G`), `S:ON`/`S:OFF` substitution pairs (kept off this event list;
+ *     `parsePulseliveSubstitutions` returns them for the scorecard and live minutes).
+ *     Each event has true wallclock UTC
  *     `time.millis`, so chronological sort matches ESPN's wallclock ordering.
  *   - `teams[].score` + `status` — the canonical PL scoreline + match state.
  *
@@ -20,6 +21,7 @@
 
 import { enrichWithFplElements } from './fotmobPremWindow.js';
 import { matchFplElementId } from './fotmobPremTimeline.js';
+import { formatMatchMinute, formatMinuteParts } from './matchMinute.js';
 import {
   collectPulseliveFixtures,
   fetchPulseliveJson,
@@ -168,27 +170,29 @@ export function parsePulseliveLineups(fixtureJson, fplFixture, pulseToFpl) {
 }
 
 /**
- * Pulselive `event.clock.label` is `"MM'SS"` (`23'00`) or stoppage-time `"45+4'00"`. Map
- * to the `{ minute, stoppage, label }` shape ESPN events use so the downstream sort key
- * matches what `parseEspnKeyEventsForPrem` produces.
+ * Pulselive `event.clock.label` is `"MM'SS"` (`23'00`, `05'00`) or stoppage-time
+ * `"90+3'00"`. Map to `{ minute, stoppage, label }` with a conventional football
+ * label (`23'`, `5'`, `90+3'`) — the same shape ESPN events use.
  */
 function parsePulseliveClock(clockNode) {
-  const label =
-    (typeof clockNode?.label === 'string' && clockNode.label.trim()) || '—';
-  const m = /^(\d+)(?:\+(\d+))?'(\d{2})$/.exec(label);
+  const raw =
+    (typeof clockNode?.label === 'string' && clockNode.label.trim()) || '';
+  const m = /^(\d+)(?:\+(\d+))?'(\d{2})$/.exec(raw);
   if (!m) {
     /** Fallback to `.secs` if the label doesn't fit (e.g. period-start markers). */
     const secs = Number(clockNode?.secs);
     if (Number.isFinite(secs) && secs > 0) {
       const baseMin = Math.floor(secs / 60);
-      return { minute: baseMin, stoppage: 0, label };
+      return { minute: baseMin, stoppage: 0, label: formatMinuteParts(baseMin, 0) };
     }
-    return { minute: null, stoppage: 0, label };
+    return { minute: null, stoppage: 0, label: formatMatchMinute(raw) || '—' };
   }
+  const minute = Number(m[1]);
+  const stoppage = Number(m[2] || 0);
   return {
-    minute: Number(m[1]),
-    stoppage: Number(m[2] || 0),
-    label,
+    minute,
+    stoppage,
+    label: formatMinuteParts(minute, stoppage),
   };
 }
 
@@ -219,10 +223,11 @@ function buildPersonIdNameMap(fixtureJson) {
 function classifyPulseliveEvent(ev) {
   const type = String(ev?.type || '').toUpperCase();
   const desc = String(ev?.description || '').toUpperCase();
-  /** Substitutions, period markers, VAR etc. are dropped from the player-events list. */
+  /** Period markers and substitutions stay off this list. A `P` row is the
+   *  scored penalty itself — 2026/27 Pulselive does not also emit a `G`. */
   if (type === 'G') return 'goal';
   if (type === 'O') return 'goal'; // own-goal — `isOwnGoal` flag set by caller
-  if (type === 'P') return null; // penalty marker — the actual goal arrives as a paired `G` event
+  if (type === 'P') return 'goal';
   if (type === 'B' && desc === 'Y') return 'yellow';
   if (type === 'B' && (desc === 'YR' || desc === 'R')) return 'red';
   if (type === 'B' && desc === '') return null;
@@ -292,11 +297,14 @@ export function parsePulseliveEvents(fixtureJson, fplFixture, pulseToFpl) {
 
     const personId = coerceInt(ev?.personId);
     const playerName = personId != null ? personIdToName.get(personId) || null : null;
-    if (!playerName) continue;
+    /** Cards occasionally arrive with a team and no person. Keep them so the
+     *  scorecard can still show the booking. Goals need a name. */
+    if (!playerName && kind !== 'yellow' && kind !== 'red') continue;
 
     const clock = parsePulseliveClock(ev?.clock);
     const wallclock = coerceInt(ev?.time?.millis) ?? 0;
     const eventId = coerceInt(ev?.id);
+    const penaltyMarker = pulseType === 'P';
 
     work.push({
       kind,
@@ -306,16 +314,19 @@ export function parsePulseliveEvents(fixtureJson, fplFixture, pulseToFpl) {
       stoppage: clock.stoppage,
       playerName,
       isOwnGoal,
-      isPenalty,
+      isPenalty: isPenalty || penaltyMarker,
       eventId,
       wallclock,
+      personId,
+      penaltyMarker,
     });
 
     /**
      * Pulselive bundles assist credit onto the goal event (`assistId`). Mirror ESPN's
      * behaviour of emitting a separate `assist` event for non-OG goals only.
+     * Penalty rows are the goal itself and don't carry an assist.
      */
-    if (kind === 'goal' && !isOwnGoal) {
+    if (kind === 'goal' && !isOwnGoal && !penaltyMarker) {
       const assistPid = coerceInt(ev?.assistId);
       if (assistPid != null) {
         const assistName = personIdToName.get(assistPid) || null;
@@ -337,7 +348,34 @@ export function parsePulseliveEvents(fixtureJson, fplFixture, pulseToFpl) {
     }
   }
 
-  work.sort((a, b) => {
+  /**
+   * Older payloads sometimes sent a `G` and a `P` for the same kick. Keep the
+   * goal and mark it a penalty rather than listing the scorer twice.
+   */
+  const openPlay = new Map();
+  for (const row of work) {
+    if (
+      row.kind === 'goal' &&
+      !row.penaltyMarker &&
+      !row.isOwnGoal &&
+      row.personId != null
+    ) {
+      openPlay.set(`${row.personId}|${row.minute}|${row.stoppage}`, row);
+    }
+  }
+  const deduped = [];
+  for (const row of work) {
+    if (row.penaltyMarker && row.personId != null) {
+      const hit = openPlay.get(`${row.personId}|${row.minute}|${row.stoppage}`);
+      if (hit) {
+        hit.isPenalty = true;
+        continue;
+      }
+    }
+    deduped.push(row);
+  }
+
+  deduped.sort((a, b) => {
     if (a.wallclock !== b.wallclock) return a.wallclock - b.wallclock;
     const am = Number.isFinite(a.minute) ? a.minute : 9999;
     const bm = Number.isFinite(b.minute) ? b.minute : 9999;
@@ -347,7 +385,7 @@ export function parsePulseliveEvents(fixtureJson, fplFixture, pulseToFpl) {
     return aid - bid;
   });
 
-  return work.map((x) => ({
+  return deduped.map((x) => ({
     kind: x.kind,
     teamSide: x.teamSide,
     minuteLabel: x.minuteLabel,
@@ -491,7 +529,7 @@ export function parsePulseliveScore(fixtureJson, fplFixture, pulseToFpl) {
   const isInPlay = status === 'L' || status === 'H';
   let liveMinute = null;
   if (isInPlay && fixtureJson.clock?.label) {
-    liveMinute = String(fixtureJson.clock.label);
+    liveMinute = parsePulseliveClock(fixtureJson.clock).label;
   } else if (isHt) {
     /** Half-time has no ticking clock; 45' is the minutes already played. */
     liveMinute = "45'";

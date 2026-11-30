@@ -29,6 +29,7 @@ import { claimedLineupElementIds } from './matchEvents.js';
 import { useMobileNarrowViewport } from './usePortraitMobile.js';
 import { PremLineupRow, PremMatchBoard } from './PremMatchBoard.jsx';
 import { parseFplLiveHash, replaceFplLiveHash } from './fplLiveRoutes.js';
+import { formatMatchMinute } from './matchMinute.js';
 
 /** PL badge URL by FPL team `code` (same source as LiveScores). */
 function plBadgeUrl(code) {
@@ -160,7 +161,10 @@ function LineupPending({ fx }) {
 function liveMinuteLabel(fx) {
   const s = fx?.score;
   if (!s) return null;
-  if (s.liveMinute) return s.liveMinute;
+  if (s.liveMinute) {
+    const formatted = formatMatchMinute(s.liveMinute);
+    if (formatted && formatted !== '—') return formatted;
+  }
   if (s.statusText && s.finished !== true) return s.statusText;
   return null;
 }
@@ -295,7 +299,7 @@ function EventRow({
         : '';
   return (
     <li className={`prem-ev-row ${meta.className} ${sideClass}`}>
-      <span className="prem-ev-minute">{ev.minuteLabel || '—'}</span>
+      <span className="prem-ev-minute">{formatMatchMinute(ev.minuteLabel) || ev.minuteLabel || '—'}</span>
       <span className="prem-ev-icon" aria-hidden="true">
         {meta.icon}
       </span>
