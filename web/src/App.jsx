@@ -547,6 +547,7 @@ import {
   seasonPhaseLanding,
 } from './seasonOpenLanding.js'
 import { useAutoHideBottomNav } from './useAutoHideBottomNav'
+import { WaiverSummaryShare } from './WaiverSummaryShare'
 import {
   WeeklyWaivers,
   WaiverTotalsToggle,
@@ -4133,6 +4134,17 @@ function App() {
                           }))}
                         />
                       ) : null
+                    }
+                    summaryView={
+                      <WaiverSummaryShare
+                        gw={waiversForSelectedGw.gw}
+                        groups={waiversForSelectedGw.groups}
+                        leagueTitleAbbr={LEAGUE_TITLE_ABBR}
+                        leagueTitle={leagueTitle(seasonCatalog.current)}
+                        teamLogoMap={teamLogoMap}
+                        kitIndexByEntry={kitIndexByEntry}
+                        showGwPicker={false}
+                      />
                     }
                     emptyMessage={
                       waiverOutGwRows.length ? (
