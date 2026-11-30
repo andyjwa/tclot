@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { mottyEntryIdsFromFixtures } from './mottyAward.js'
 import { buildEffectiveLineup } from './fplAutosubProjection'
 import { draftEntryEventUrl, draftResourceUrl } from './fplDraftUrl'
 import { fetchFplJsonCached } from './fplFetchCache.js'
@@ -139,7 +140,7 @@ async function loadGwContext(gw) {
   return p
 }
 
-async function loadEntrySquad(gw, fplEntryId, leagueEntryId, teamName) {
+export async function loadEntrySquad(gw, fplEntryId, leagueEntryId, teamName) {
   if (fplEntryId == null) {
     return emptySquad(
       leagueEntryId,
@@ -316,4 +317,115 @@ export function useHistoricGwFixtureSquads({
   ])
 
   return state
+}
+
+/**
+ * Season Motty index for the schedule type filter. Squads load only while
+ * the Motty option is selected, one finished gameweek at a time, and the
+ * result fills in as each week resolves. Shares {@link loadEntrySquad}
+ * with the expandable fixture rows.
+ *
+ * @param {Array<{ event: number, finished: boolean, fixtures: object[] }>} groups
+ * @param {Array<{ id: number, fplEntryId?: number | null }>} teams
+ * @param {boolean} enabled
+ * @returns {{ byGw: Map<number, Set<number>>, status: 'idle' | 'loading' | 'ready' | 'error' }}
+ */
+export function useScheduleMottyByGw(groups, teams, enabled) {
+  const [byGw, setByGw] = useState(() => new Map())
+  const [status, setStatus] = useState(/** @type {'idle' | 'loading' | 'ready' | 'error'} */ ('idle'))
+  const doneKeyRef = useRef('')
+
+  const jobKey = useMemo(() => {
+    const parts = []
+    for (const g of groups || []) {
+      if (!g?.finished) continue
+      const ids = (g.fixtures || [])
+        .map((fx) => `${fx.homeId}-${fx.awayId}`)
+        .join(',')
+      parts.push(`${g.event}:${ids}`)
+    }
+    return parts.join('|')
+  }, [groups])
+
+  const teamKey = useMemo(
+    () =>
+      (teams || [])
+        .map((t) => `${Number(t?.id)}:${t?.fplEntryId ?? ''}`)
+        .join(','),
+    [teams],
+  )
+
+  useEffect(() => {
+    if (!enabled || !jobKey) return undefined
+    const key = `${jobKey}::${teamKey}`
+    if (doneKeyRef.current === key) return undefined
+
+    let cancelled = false
+    const fplByLeague = new Map()
+    for (const t of teams || []) {
+      const id = Number(t?.id)
+      if (!Number.isFinite(id)) continue
+      const fpl = Number(t?.fplEntryId)
+      fplByLeague.set(id, Number.isFinite(fpl) ? fpl : null)
+    }
+
+    const finished = (groups || []).filter((g) => g?.finished)
+    ;(async () => {
+      setStatus('loading')
+      setByGw(new Map())
+      const map = new Map()
+      let failed = false
+      for (const g of finished) {
+        if (cancelled) return
+        try {
+          const loaded = await Promise.all(
+            (g.fixtures || []).map(async (fx) => {
+              const homeId = Number(fx.homeId)
+              const awayId = Number(fx.awayId)
+              const [homeSquad, awaySquad] = await Promise.all([
+                loadEntrySquad(
+                  g.event,
+                  fplByLeague.get(homeId) ?? null,
+                  homeId,
+                  fx.homeName,
+                ).catch(() => null),
+                loadEntrySquad(
+                  g.event,
+                  fplByLeague.get(awayId) ?? null,
+                  awayId,
+                  fx.awayName,
+                ).catch(() => null),
+              ])
+              return {
+                homeId,
+                awayId,
+                homePts: fx.homePts,
+                awayPts: fx.awayPts,
+                homeSquad,
+                awaySquad,
+              }
+            }),
+          )
+          map.set(g.event, mottyEntryIdsFromFixtures(loaded))
+        } catch {
+          failed = true
+          map.set(g.event, new Set())
+        }
+        if (cancelled) return
+        setByGw(new Map(map))
+      }
+      if (cancelled) return
+      doneKeyRef.current = key
+      setStatus(failed ? 'error' : 'ready')
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [enabled, jobKey, teamKey, groups, teams])
+
+  return {
+    byGw: enabled && jobKey ? byGw : new Map(),
+    status: !enabled ? 'idle' : !jobKey ? 'ready' : status,
+  }
 }

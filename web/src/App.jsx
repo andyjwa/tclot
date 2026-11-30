@@ -2726,6 +2726,8 @@ function App() {
    * refresh per spec ("don't persist; resets on refresh"). */
   const [scheduleTeamFilter, setScheduleTeamFilter] = useState('all')
   const [scheduleResultsFilter, setScheduleResultsFilter] = useState('all')
+  /** Schedule award filter: all, or one fixture label (villain / hero / motty / sneak). */
+  const [scheduleTypeFilter, setScheduleTypeFilter] = useState('all')
   /** Stats sub-tab — margin direction toggle (`wins | losses`). */
   const [statsMarginMode, setStatsMarginMode] = useState('wins')
   /** Stats sub-tab — weeks-at-1st-vs-last toggle (`first | last`). */
@@ -3975,6 +3977,8 @@ function App() {
                     onTeamFilterChange={setScheduleTeamFilter}
                     resultsFilter={scheduleResultsFilter}
                     onResultsFilterChange={setScheduleResultsFilter}
+                    typeFilter={scheduleTypeFilter}
+                    onTypeFilterChange={setScheduleTypeFilter}
                   />
                 ) : (
                   <StandingsStatsSubview
