@@ -238,10 +238,11 @@ export function StandingsScheduleSubview({
               onChange={(next) => onTypeFilterChange?.(next)}
               isActive={typeFilter !== 'all'}
               options={[
-                { value: 'all', label: 'All' },
+                { value: 'all', label: 'All', shortLabel: 'All types' },
                 ...SCHEDULE_MATCH_TYPES.map((t) => ({
                   value: t.id,
                   label: t.label,
+                  shortLabel: t.shortLabel,
                 })),
               ]}
             />

@@ -50,6 +50,8 @@ import { usePillMenuDismiss } from './usePillMenuDismiss.js'
  * @typedef {{
  *   value: string | number,
  *   label: string,
+ *   shortLabel?: string,
+
  *   disabled?: boolean,
  *   group?: string,
  * }} CompactSelectOption
@@ -268,7 +270,12 @@ export function CompactSelectPill({
             </span>
           </>
         ) : null}
-        <span className="cpsp__value">{displayValue}</span>
+        <span className="cpsp__value">
+          <span className="cpsp__value-full">{displayValue}</span>
+          {selectedOption?.shortLabel ? (
+            <span className="cpsp__value-short">{selectedOption.shortLabel}</span>
+          ) : null}
+        </span>
         {showClear ? (
           <span className="cpsp__clear-slot" aria-hidden />
         ) : null}
