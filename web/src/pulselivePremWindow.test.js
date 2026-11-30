@@ -464,7 +464,7 @@ function eventsFixtureJson() {
         clock: { secs: 3000, label: "50'00" },
         time: { millis: 5000 },
       },
-      /** Penalty annotation — should be dropped (the actual goal will arrive as a paired G:G). */
+      /** Scored penalty — Pulselive's only record of the goal (no paired G). */
       {
         id: 704,
         type: 'P',
@@ -511,6 +511,8 @@ test('parsePulseliveEvents — goal emits both goal + assist with same eventId',
   assert.equal(assist.teamSide, 'home');
   assert.equal(goal.minute, 23);
   assert.equal(goal.stoppage, 0);
+  assert.equal(goal.minuteLabel, "23'");
+  assert.equal(goal.isPenalty, false);
 });
 
 test('parsePulseliveEvents — own goal kind=goal, isOwnGoal=true, NO assist emitted', () => {
@@ -570,23 +572,67 @@ test('parsePulseliveEvents — yellow + second-yellow red mapped correctly', () 
   assert.equal(r.teamSide, 'away');
 });
 
-test('parsePulseliveEvents — drops PS/PE, P (penalty annotation), and S (subs)', () => {
+test('parsePulseliveEvents — P is a penalty goal; PS/PE and S stay off the list', () => {
   const fplFixture = { team_h: 11, team_a: 1 };
   const pulseToFpl = new Map([[10, 11], [1, 1]]);
   const evs = parsePulseliveEvents(eventsFixtureJson(), fplFixture, pulseToFpl);
-  /** Expected output: goal + assist + yellow + red + own-goal = 5 entries. */
-  assert.equal(evs.length, 5);
+  /** Goal + assist + yellow + red + own-goal + scored penalty = 6. */
+  assert.equal(evs.length, 6);
+  const pen = evs.find((e) => e.playerName === 'Bukayo Saka' && e.kind === 'goal');
+  assert.ok(pen);
+  assert.equal(pen.isPenalty, true);
+  assert.equal(pen.minuteLabel, "75'");
+  assert.equal(pen.teamSide, 'away');
   for (const e of evs) {
-    /** No period markers, no penalty markers, no subs should leak through. */
     assert.notEqual(e.kind, 'sub');
   }
+});
+
+test('parsePulseliveEvents — paired G + P at the same minute is one penalty goal', () => {
+  const fplFixture = { team_h: 11, team_a: 1 };
+  const pulseToFpl = new Map([[10, 11], [1, 1]]);
+  const evs = parsePulseliveEvents(
+    {
+      teamLists: [
+        { teamId: 10, lineup: [{ id: 4001, name: { display: 'Erling Haaland' } }], substitutes: [] },
+        { teamId: 1, lineup: [], substitutes: [] },
+      ],
+      events: [
+        {
+          id: 1,
+          type: 'G',
+          description: 'G',
+          personId: 4001,
+          teamId: 10,
+          clock: { secs: 3060, label: "51'00" },
+          time: { millis: 1000 },
+        },
+        {
+          id: 2,
+          type: 'P',
+          description: 'P',
+          personId: 4001,
+          teamId: 10,
+          clock: { secs: 3060, label: "51'00" },
+          time: { millis: 1001 },
+        },
+      ],
+    },
+    fplFixture,
+    pulseToFpl,
+  );
+  assert.equal(evs.length, 1);
+  assert.equal(evs[0].kind, 'goal');
+  assert.equal(evs[0].isPenalty, true);
+  assert.equal(evs[0].minuteLabel, "51'");
+  assert.equal(evs[0].playerName, 'Erling Haaland');
 });
 
 test('parsePulseliveEvents — sorts chronologically by wallclock then minute', () => {
   const fplFixture = { team_h: 11, team_a: 1 };
   const pulseToFpl = new Map([[10, 11], [1, 1]]);
   const evs = parsePulseliveEvents(eventsFixtureJson(), fplFixture, pulseToFpl);
-  /** Expected order: goal+assist (2s) → yellow (3s) → red (4s) → own goal (5s). */
+  /** Expected order: goal+assist (2s) → yellow (3s) → red (4s) → own goal (5s) → penalty (6s). */
   assert.deepEqual(
     evs.map((e) => `${e.kind}:${e.playerName}`),
     [
@@ -595,6 +641,7 @@ test('parsePulseliveEvents — sorts chronologically by wallclock then minute', 
       'yellow:Bukayo Saka',
       'red:Martin Ødegaard',
       'goal:Phil Foden',
+      'goal:Bukayo Saka',
     ],
   );
 });
@@ -647,7 +694,7 @@ test('parsePulseliveScore — live game with score', () => {
   assert.equal(s.started, true);
   assert.equal(s.finished, false);
   assert.equal(s.statusText, 'Live');
-  assert.equal(s.liveMinute, "67'00");
+  assert.equal(s.liveMinute, "67'");
   assert.equal(s.homeScore, 2);
   assert.equal(s.awayScore, 1);
   assert.equal(s.kickoffIso, '2026-05-24T15:00:00.000Z');

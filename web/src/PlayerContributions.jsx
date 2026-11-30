@@ -34,6 +34,7 @@ import {
 } from './fplElementNames.js';
 import { ClickablePlayerName } from './PlayerHistoryContext.jsx';
 import { firstWord } from './teamNameUtils.js';
+import { formatMatchMinute } from './matchMinute.js';
 
 /**
  * ESPN supplies real wallclock (epoch-ms) ordering for these. We prefer its ordering when it matches
@@ -761,11 +762,11 @@ export function PlayerContributions({
       const fantasyName = fplElementWebName(el, elidN);
       const minFromLive = liveStatMinutesLabel(liveFull, elidN);
       const rawEventMin = ev.minuteLabel;
+      const formattedEventMin =
+        typeof rawEventMin === 'string' ? formatMatchMinute(rawEventMin) : '';
       const minLbl =
-        typeof rawEventMin === 'string' &&
-        rawEventMin.trim() &&
-        rawEventMin.trim() !== '—'
-          ? rawEventMin.trim()
+        formattedEventMin && formattedEventMin !== '—'
+          ? formattedEventMin
           : minFromLive;
       const isOwnGoalGoal = ev.kind === 'goal' && Boolean(ev.isOwnGoal);
       const minLblWithOg =

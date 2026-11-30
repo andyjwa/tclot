@@ -7,6 +7,7 @@ import {
   buildStartingSnapshot,
   listGameweekFixtures,
 } from './startingSnapshot.js';
+import { formatMatchMinute } from './matchMinute.js';
 
 function plBadgeUrl(code) {
   const n = Number(code);
@@ -23,7 +24,8 @@ function kickoffLabel(iso) {
 
 function minuteLabel(minute) {
   if (!minute) return 'Live';
-  return `${String(minute).replace(/['′]$/, '')}′`;
+  const formatted = formatMatchMinute(minute);
+  return formatted || 'Live';
 }
 
 function roleTag(role) {
