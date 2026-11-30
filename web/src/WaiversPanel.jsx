@@ -82,9 +82,10 @@ function WvOrderCell({ move }) {
 
 /* ── Section 1 · Weekly waivers ─────────────────────────────────────── */
 
-/** Desktop: "All swaps" flat table ↔ "By team" phone-style tiles (expanded).
+/** Desktop: "All swaps" flat table ↔ "By team" phone-style tiles (expanded),
+ *  plus "Waiver summary" when `summaryView` is the share card.
  *  `gwPill` (optional node) renders inline on the same row as the toggle. */
-function WeeklyWaiversTable({ groups, teamLogoMap, kitIndexByEntry, gwPill }) {
+function WeeklyWaiversTable({ groups, teamLogoMap, kitIndexByEntry, gwPill, summaryView }) {
   const [group, setGroup] = useState('flat')
 
   const flatRows = useMemo(() => {
@@ -118,6 +119,7 @@ function WeeklyWaiversTable({ groups, teamLogoMap, kitIndexByEntry, gwPill }) {
           {[
             { v: 'flat', label: 'All swaps' },
             { v: 'team', label: 'By team' },
+            ...(summaryView ? [{ v: 'summary', label: 'Waiver summary' }] : []),
           ].map((opt) => (
             <button
               key={opt.v}
@@ -133,7 +135,9 @@ function WeeklyWaiversTable({ groups, teamLogoMap, kitIndexByEntry, gwPill }) {
         </div>
         {gwPill ? <span className="waivers-weekly__gw">{gwPill}</span> : null}
       </div>
-      {group === 'team' ? (
+      {group === 'summary' ? (
+        summaryView
+      ) : group === 'team' ? (
         <WeeklyWaiversTiles
           groups={groupedTeams}
           teamLogoMap={teamLogoMap}
@@ -402,7 +406,8 @@ function WeeklyWaiversTiles({
 
 /**
  * Section 1 wrapper.
- *  • Desktop: flat swap table ↔ by-team tiles (expanded by default).
+ *  • Desktop: "All swaps" · "By team" · "Waiver summary"
+ *    (By team tiles expanded by default).
  *  • Mobile/tablet: "All Swaps" · "By team" · "Waiver summary"
  *    (By team tiles expand by default on tablet; phone stays collapsed).
  * `gwPill` renders inline beside the toggle; `summaryView` is the share card.
@@ -493,6 +498,7 @@ export function WeeklyWaivers({
       teamLogoMap={teamLogoMap}
       kitIndexByEntry={kitIndexByEntry}
       gwPill={gwPill}
+      summaryView={summaryView}
     />
   )
 }
