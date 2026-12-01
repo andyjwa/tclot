@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { TeamAvatar } from './TeamAvatar'
 import { PlayerKit } from './PlayerKit.jsx'
 import { ClickablePlayerName } from './PlayerHistoryContext.jsx'
+import { CompactSelectPill } from './CompactSelectPill.jsx'
+import { gameWeekShortLabel } from './gwLabel.js'
 import { firstWord, standingsMobileTeamName } from './teamNameUtils.js'
 import { useMobileLayout, useMobileNarrowViewport } from './usePortraitMobile.js'
 import { flattenWaiverGroups, sortMovesWaiverThenFa } from './waiverMovesSort.js'
@@ -16,16 +18,27 @@ import './WaiversPanel.css'
 /*  • clickable names     → <ClickablePlayerName> (tap-to-detail)       */
 /* =================================================================== */
 
-/** Same cream letter-box as PlayersWorkbench `PositionChip` / `.position-chip`
- *  (GKP/DEF/MID/FWD, no per-position pastel wash). */
+const POS_LETTER = { GKP: 'G', DEF: 'D', MID: 'M', FWD: 'F' }
+
+/** Cream square, one letter (G/D/M/F). The accessible name stays the full position. */
 function WvPosChip({ pos }) {
   if (!pos) return null
   const label = String(pos).toUpperCase()
+  const letter = POS_LETTER[label] || label.charAt(0)
   return (
-    <span className="position-chip" title={label} aria-label={label}>
-      {label}
+    <span className="position-chip waivers-pos-letter" title={label} aria-label={label}>
+      {letter}
     </span>
   )
+}
+
+/** One chip for the row when in and out are the same position (or only one is known).
+ *  Differing positions return null so each player keeps a chip after the name. */
+function sharedSwapPos(picked, dropped) {
+  const a = picked ? String(picked).toUpperCase() : ''
+  const b = dropped ? String(dropped).toUpperCase() : ''
+  if (a && b && a !== b) return null
+  return a || b || null
 }
 
 /** Player's real PL club crest (reuses PlayerKit badge rendering + fallback). */
@@ -40,8 +53,9 @@ function ClubCrest({ badgeUrl, teamShort, size = 22, out = false }) {
   )
 }
 
-/** Identity cell: optional in/out arrow + club crest + clickable name + position chip.
- *  Reads left-to-right as: arrow · club badge · name · position chip. */
+/** Identity cell: optional in/out arrow + club crest + clickable name.
+ *  `pos` draws a chip after the name. Swap rows omit it when the pair shares
+ *  one chip on the left edge of the row. */
 function WvPlayerCell({ element, name, badgeUrl, teamShort, pos, dir }) {
   return (
     <span className="waivers-player">
@@ -50,7 +64,7 @@ function WvPlayerCell({ element, name, badgeUrl, teamShort, pos, dir }) {
           {dir === 'in' ? '↑' : '↓'}
         </span>
       ) : null}
-      <ClubCrest badgeUrl={badgeUrl} teamShort={teamShort} size={22} out={dir === 'out'} />
+      <ClubCrest badgeUrl={badgeUrl} teamShort={teamShort} size={14} out={dir === 'out'} />
       <ClickablePlayerName
         element={element}
         web_name={name}
@@ -61,6 +75,32 @@ function WvPlayerCell({ element, name, badgeUrl, teamShort, pos, dir }) {
       </ClickablePlayerName>
       <WvPosChip pos={pos} />
     </span>
+  )
+}
+
+/** In/out pair. A shared position is one chip before the in-arrow. */
+function WaiverSwapRow({ move }) {
+  const shared = sharedSwapPos(move.pickedPos, move.droppedPos)
+  return (
+    <div className={'waivers-swap' + (shared ? ' waivers-swap--shared-pos' : '')}>
+      {shared ? <WvPosChip pos={shared} /> : null}
+      <WvPlayerCell
+        element={move.element_in}
+        name={move.pickedName}
+        badgeUrl={move.pickedBadgeUrl}
+        teamShort={move.pickedTeamShort}
+        pos={shared ? undefined : move.pickedPos}
+        dir="in"
+      />
+      <WvPlayerCell
+        element={move.element_out}
+        name={move.droppedName}
+        badgeUrl={move.droppedBadgeUrl}
+        teamShort={move.droppedTeamShort}
+        pos={shared ? undefined : move.droppedPos}
+        dir="out"
+      />
+    </div>
   )
 }
 
@@ -82,10 +122,41 @@ function WvOrderCell({ move }) {
 
 /* ── Section 1 · Weekly waivers ─────────────────────────────────────── */
 
-/** Desktop: "All swaps" flat table ↔ "By team" phone-style tiles (expanded),
- *  plus "Waiver summary" when `summaryView` is the share card.
- *  `gwPill` (optional node) renders inline on the same row as the toggle. */
-function WeeklyWaiversTable({ groups, teamLogoMap, kitIndexByEntry, gwPill, summaryView }) {
+/** Gameweek dropdown. "All" is a By team option: every gameweek, grouped per team. */
+function WaiverGwPill({ byTeam, gwOptions, gwValue, gwAll, onGwChange, onAllChange, gwFieldLabel }) {
+  if (!gwOptions?.length) return null
+  const options = byTeam ? [{ value: 'all', label: 'All' }, ...gwOptions] : gwOptions
+  const value = byTeam && gwAll ? 'all' : gwValue
+  return (
+    <CompactSelectPill
+      label={gwFieldLabel}
+      ariaLabel="Waivers game week"
+      align="right"
+      isActive={false}
+      value={value}
+      onChange={(next) => {
+        if (String(next) === 'all') onAllChange(true)
+        else {
+          onAllChange(false)
+          onGwChange(next)
+        }
+      }}
+      options={options}
+    />
+  )
+}
+
+/** Desktop: All swaps table, By team tiles, and the waiver summary card.
+ *  The gameweek pill sits on the same row as the view toggle. */
+function WeeklyWaiversTable({
+  groups,
+  allGroups,
+  teamLogoMap,
+  kitIndexByEntry,
+  gwPill,
+  summaryView,
+  gwAll,
+}) {
   const [group, setGroup] = useState('flat')
 
   const flatRows = useMemo(() => {
@@ -107,6 +178,8 @@ function WeeklyWaiversTable({ groups, teamLogoMap, kitIndexByEntry, gwPill, summ
         }),
     [groups],
   )
+
+  const pill = typeof gwPill === 'function' ? gwPill(group === 'team') : gwPill
 
   return (
     <div className="waivers-weekly">
@@ -133,17 +206,33 @@ function WeeklyWaiversTable({ groups, teamLogoMap, kitIndexByEntry, gwPill, summ
             </button>
           ))}
         </div>
-        {gwPill ? <span className="waivers-weekly__gw">{gwPill}</span> : null}
+        {pill ? <span className="waivers-weekly__gw">{pill}</span> : null}
       </div>
       {group === 'summary' ? (
         summaryView
       ) : group === 'team' ? (
-        <WeeklyWaiversTiles
-          groups={groupedTeams}
-          teamLogoMap={teamLogoMap}
-          kitIndexByEntry={kitIndexByEntry}
-          defaultExpanded
-        />
+        gwAll ? (
+          allGroups?.length ? (
+            <WeeklyWaiversTiles
+              key="all"
+              groups={allGroups}
+              teamLogoMap={teamLogoMap}
+              kitIndexByEntry={kitIndexByEntry}
+              defaultExpanded
+              byGameweek
+            />
+          ) : (
+            <p className="muted muted--tight">No waiver or free-agency activity.</p>
+          )
+        ) : (
+          <WeeklyWaiversTiles
+            key="gw"
+            groups={groupedTeams}
+            teamLogoMap={teamLogoMap}
+            kitIndexByEntry={kitIndexByEntry}
+            defaultExpanded
+          />
+        )
       ) : (
         <div className="waivers-table-wrap">
           <table className="waivers-table waivers-weekly__table waivers-weekly__table--flat">
@@ -162,7 +251,9 @@ function WeeklyWaiversTable({ groups, teamLogoMap, kitIndexByEntry, gwPill, summ
               </tr>
             </thead>
             <tbody>
-              {flatRows.map((r) => (
+              {flatRows.map((r) => {
+                const shared = sharedSwapPos(r.pickedPos, r.droppedPos)
+                return (
                 <tr key={r.transactionId}>
                   <td className="waivers-table__num tabular">
                     <WvOrderCell move={r} />
@@ -182,14 +273,17 @@ function WeeklyWaiversTable({ groups, teamLogoMap, kitIndexByEntry, gwPill, summ
                     </span>
                   </td>
                   <td>
-                    <WvPlayerCell
-                      element={r.element_in}
-                      name={r.pickedName}
-                      badgeUrl={r.pickedBadgeUrl}
-                      teamShort={r.pickedTeamShort}
-                      pos={r.pickedPos}
-                      dir="in"
-                    />
+                    <span className="waivers-io">
+                      {shared ? <WvPosChip pos={shared} /> : null}
+                      <WvPlayerCell
+                        element={r.element_in}
+                        name={r.pickedName}
+                        badgeUrl={r.pickedBadgeUrl}
+                        teamShort={r.pickedTeamShort}
+                        pos={shared ? undefined : r.pickedPos}
+                        dir="in"
+                      />
+                    </span>
                   </td>
                   <td>
                     <WvPlayerCell
@@ -197,12 +291,13 @@ function WeeklyWaiversTable({ groups, teamLogoMap, kitIndexByEntry, gwPill, summ
                       name={r.droppedName}
                       badgeUrl={r.droppedBadgeUrl}
                       teamShort={r.droppedTeamShort}
-                      pos={r.droppedPos}
+                      pos={shared ? undefined : r.droppedPos}
                       dir="out"
                     />
                   </td>
                 </tr>
-              ))}
+                )
+              })}
             </tbody>
           </table>
         </div>
@@ -277,24 +372,7 @@ function WeeklyWaiversAllSwaps({ groups, teamLogoMap, kitIndexByEntry }) {
             </button>
             {isOpen ? (
               <div className="waivers-glance__moves">
-                <div className="waivers-swap">
-                  <WvPlayerCell
-                    element={m.element_in}
-                    name={m.pickedName}
-                    badgeUrl={m.pickedBadgeUrl}
-                    teamShort={m.pickedTeamShort}
-                    pos={m.pickedPos}
-                    dir="in"
-                  />
-                  <WvPlayerCell
-                    element={m.element_out}
-                    name={m.droppedName}
-                    badgeUrl={m.droppedBadgeUrl}
-                    teamShort={m.droppedTeamShort}
-                    pos={m.droppedPos}
-                    dir="out"
-                  />
-                </div>
+                <WaiverSwapRow move={m} />
               </div>
             ) : null}
           </li>
@@ -304,14 +382,69 @@ function WeeklyWaiversAllSwaps({ groups, teamLogoMap, kitIndexByEntry }) {
   )
 }
 
+function WaiverSwapList({ moves }) {
+  return (moves || []).map((m) => <WaiverSwapRow key={m.transactionId} move={m} />)
+}
+
+/** One team's season, newest gameweek first. Sections start open so the
+ *  team reads as one list with GW headings, and a tap collapses a week. */
+function WeeklyWaiverGameweeks({ gameweeks }) {
+  const [closedGw, setClosedGw] = useState(() => new Set())
+  const toggle = (gw) =>
+    setClosedGw((prev) => {
+      const next = new Set(prev)
+      if (next.has(gw)) next.delete(gw)
+      else next.add(gw)
+      return next
+    })
+
+  return (
+    <div className="waivers-weekly-gws">
+      {(gameweeks || []).map((section) => {
+        const isOpen = !closedGw.has(section.gw)
+        const label = gameWeekShortLabel(section.gw)
+        return (
+          <div className={'waivers-weekly-gw' + (isOpen ? ' is-open' : '')} key={section.gw}>
+            <button
+              type="button"
+              className="waivers-weekly-gw__head"
+              aria-expanded={isOpen}
+              onClick={() => toggle(section.gw)}
+            >
+              <span className="waivers-weekly-gw__label">{label}</span>
+              <span className="waivers-weekly-tile__count muted">
+                {(section.moves || []).length}
+              </span>
+              <span
+                className={'waivers-weekly-tile__caret' + (isOpen ? ' is-open' : '')}
+                aria-hidden="true"
+              >
+                ›
+              </span>
+            </button>
+            {isOpen ? (
+              <div className="waivers-weekly-gw__moves">
+                <WaiverSwapList moves={section.moves} />
+              </div>
+            ) : null}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 /** Tap-a-team tiles (phone By team + iPad/desktop By team).
  *  `defaultExpanded`: iPad/desktop start open; phone stays collapsed until tapped.
- *  Expanded mode tracks a `closed` set so new GW teams stay open by default. */
+ *  Expanded mode tracks a `closed` set so new GW teams stay open by default.
+ *  `byGameweek`: team row count is the season total; the open body is one
+ *  list of gameweeks (newest first). Each week starts open and collapses on tap. */
 function WeeklyWaiversTiles({
   groups,
   teamLogoMap,
   kitIndexByEntry,
   defaultExpanded = false,
+  byGameweek = false,
 }) {
   const [open, setOpen] = useState(() => new Set())
   const [closed, setClosed] = useState(() => new Set())
@@ -346,7 +479,7 @@ function WeeklyWaiversTiles({
               aria-expanded={isOpen}
               onClick={() => toggle(g.entry)}
             >
-              {Number.isFinite(teamOrder) ? (
+              {byGameweek ? null : Number.isFinite(teamOrder) ? (
                 <span
                   className="waivers-weekly-tile__rank tabular"
                   title="First waiver run order this GW (1 = first)"
@@ -374,28 +507,13 @@ function WeeklyWaiversTiles({
               </span>
             </button>
             {isOpen ? (
-              <div className="waivers-weekly-tile__moves">
-                {(g.moves || []).map((m) => (
-                  <div className="waivers-swap" key={m.transactionId}>
-                    <WvPlayerCell
-                      element={m.element_in}
-                      name={m.pickedName}
-                      badgeUrl={m.pickedBadgeUrl}
-                      teamShort={m.pickedTeamShort}
-                      pos={m.pickedPos}
-                      dir="in"
-                    />
-                    <WvPlayerCell
-                      element={m.element_out}
-                      name={m.droppedName}
-                      badgeUrl={m.droppedBadgeUrl}
-                      teamShort={m.droppedTeamShort}
-                      pos={m.droppedPos}
-                      dir="out"
-                    />
-                  </div>
-                ))}
-              </div>
+              byGameweek ? (
+                <WeeklyWaiverGameweeks gameweeks={g.gameweeks} />
+              ) : (
+                <div className="waivers-weekly-tile__moves">
+                  <WaiverSwapList moves={g.moves} />
+                </div>
+              )
             ) : null}
           </article>
         )
@@ -410,23 +528,41 @@ function WeeklyWaiversTiles({
  *    (By team tiles expanded by default).
  *  • Mobile/tablet: "All Swaps" · "By team" · "Waiver summary"
  *    (By team tiles expand by default on tablet; phone stays collapsed).
- * `gwPill` renders inline beside the toggle; `summaryView` is the share card.
+ * The gameweek pill sits beside the toggle. On By team it gains an "All"
+ * option that lists every gameweek under each team. Other segments stay on
+ * the selected gameweek. `summaryView` is the share card.
  */
 export function WeeklyWaivers({
   groups,
+  allGroups,
   teamLogoMap,
   kitIndexByEntry,
   emptyMessage,
-  gwPill,
   summaryView,
+  gwOptions,
+  gwValue,
+  onGwChange,
+  gwFieldLabel,
 }) {
   const isMobile = useMobileLayout()
   /* Phone-narrow (≤767): collapsed By team. Tablet in the mobile shell
    * (768–1080): same tiles as phone, expanded by default. */
   const isPhoneNarrow = useMobileNarrowViewport()
   const [mobileView, setMobileView] = useState('flat')
+  const [gwAll, setGwAll] = useState(false)
 
   const hasGroups = Boolean(groups && groups.length > 0)
+  const gwPill = (byTeam) => (
+    <WaiverGwPill
+      byTeam={byTeam}
+      gwOptions={gwOptions}
+      gwValue={gwValue}
+      gwAll={gwAll}
+      onGwChange={onGwChange}
+      onAllChange={setGwAll}
+      gwFieldLabel={gwFieldLabel}
+    />
+  )
 
   if (isMobile) {
     const options = [
@@ -434,6 +570,9 @@ export function WeeklyWaivers({
       { v: 'tiles', label: 'By team' },
       ...(summaryView ? [{ v: 'summary', label: 'Waiver summary' }] : []),
     ]
+    const byTeam = mobileView === 'tiles'
+    const pill = gwPill(byTeam)
+    const showAllTeams = byTeam && gwAll
     return (
       <div className="waivers-weekly-mobile">
         <div className="waivers-weekly__bar">
@@ -455,10 +594,23 @@ export function WeeklyWaivers({
               </button>
             ))}
           </div>
-          {gwPill ? <span className="waivers-weekly__gw">{gwPill}</span> : null}
+          {pill ? <span className="waivers-weekly__gw">{pill}</span> : null}
         </div>
         {mobileView === 'summary' ? (
           summaryView
+        ) : showAllTeams ? (
+          allGroups?.length ? (
+            <WeeklyWaiversTiles
+              key="all"
+              groups={allGroups}
+              teamLogoMap={teamLogoMap}
+              kitIndexByEntry={kitIndexByEntry}
+              defaultExpanded={!isPhoneNarrow}
+              byGameweek
+            />
+          ) : (
+            <p className="muted muted--tight">No waiver or free-agency activity.</p>
+          )
         ) : !hasGroups ? (
           <p className="muted muted--tight">{emptyMessage}</p>
         ) : mobileView === 'flat' ? (
@@ -469,6 +621,7 @@ export function WeeklyWaivers({
           />
         ) : (
           <WeeklyWaiversTiles
+            key="gw"
             groups={groups}
             teamLogoMap={teamLogoMap}
             kitIndexByEntry={kitIndexByEntry}
@@ -479,12 +632,13 @@ export function WeeklyWaivers({
     )
   }
 
-  if (!hasGroups) {
+  if (!hasGroups && !(gwAll && allGroups?.length)) {
+    const pill = gwPill(false)
     return (
       <div className="waivers-weekly">
-        {gwPill ? (
+        {pill ? (
           <div className="waivers-weekly__bar waivers-weekly__bar--empty">
-            <span className="waivers-weekly__gw">{gwPill}</span>
+            <span className="waivers-weekly__gw">{pill}</span>
           </div>
         ) : null}
         <p className="muted muted--tight">{emptyMessage}</p>
@@ -495,10 +649,12 @@ export function WeeklyWaivers({
   return (
     <WeeklyWaiversTable
       groups={groups}
+      allGroups={allGroups}
       teamLogoMap={teamLogoMap}
       kitIndexByEntry={kitIndexByEntry}
       gwPill={gwPill}
       summaryView={summaryView}
+      gwAll={gwAll}
     />
   )
 }

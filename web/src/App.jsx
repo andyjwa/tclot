@@ -568,9 +568,10 @@ import {
   rowsCoverGameweek,
 } from './liveWaiverMoves.js'
 import {
-  sortGroupsByFirstWaiverOrder,
-  sortMovesWaiverThenFa,
-} from './waiverMovesSort.js'
+  buildWaiverGroupsForGameweek,
+  buildWaiverTeamsAllGameweeks,
+  fplEntryLeagueLookup,
+} from './waiverGroups.js'
 import {
   HALL_SEASON_FINAL_TABLES,
   buildManagerFullNameByHallKey,
@@ -3295,64 +3296,40 @@ function App() {
       }))
   }, [matches, nextGwForFixtureTile, entryNameByLeagueId])
 
+  const waiverEntryLookup = useMemo(
+    () => fplEntryLeagueLookup(teamsForFormSelect),
+    [teamsForFormSelect],
+  )
+
   const waiversForSelectedGw = useMemo(() => {
     const rows = waiverOutGwRows
-    const fplToLeague = new Map()
-    for (const t of teamsForFormSelect ?? []) {
-      if (t.fplEntryId != null) fplToLeague.set(Number(t.fplEntryId), t.id)
-    }
     const gw = Number(waiverGwEffective)
     if (!rows.length || !Number.isFinite(gw)) return { gw: null, groups: [] }
-    const inGw = rows.filter((r) => Number(r.gameweek) === gw)
-    if (!inGw.length) return { gw, groups: [] }
-    /** League waiver run order — same keys as First Waiver Picks: `index` then `id` on cleared waivers. */
-    const txKey = (id) => {
-      const n = Number(id)
-      return Number.isFinite(n) ? n : String(id ?? '')
+    return {
+      gw,
+      groups: buildWaiverGroupsForGameweek(rows, gw, waiverEntryLookup.fplToLeague),
     }
-    const waiverRows = inGw.filter((r) => r.transactionKind === 'w')
-    const leagueRunOrder = [...waiverRows].sort((a, b) => {
-      const ia = Number(a.waiverWireIndex)
-      const ib = Number(b.waiverWireIndex)
-      const aHas = Number.isFinite(ia)
-      const bHas = Number.isFinite(ib)
-      if (aHas && bHas && ia !== ib) return ia - ib
-      if (aHas && !bHas) return -1
-      if (!aHas && bHas) return 1
-      if (!aHas && !bHas) {
-        const da = a.added ? Date.parse(a.added) : 0
-        const db = b.added ? Date.parse(b.added) : 0
-        if (da !== db) return da - db
-      }
-      return (Number(a.transactionId) || 0) - (Number(b.transactionId) || 0)
-    })
-    const waiverRunRankByTxId = new Map(
-      leagueRunOrder.map((r, i) => [txKey(r.transactionId), i + 1]),
-    )
-    const byEntry = new Map()
-    for (const r of inGw) {
-      const k = r.entry
-      if (!byEntry.has(k)) {
-        const leagueEntryId = fplToLeague.get(Number(k)) ?? Number(k)
-        byEntry.set(k, {
-          entry: k,
-          leagueEntryId,
-          teamName: r.teamName,
-          moves: [],
-        })
-      }
-      const waiverProcessOrder =
-        r.transactionKind === 'w'
-          ? (waiverRunRankByTxId.get(txKey(r.transactionId)) ?? null)
-          : null
-      byEntry.get(k).moves.push({ ...r, waiverProcessOrder })
-    }
-    for (const g of byEntry.values()) {
-      g.moves.sort(sortMovesWaiverThenFa)
-    }
-    const groups = sortGroupsByFirstWaiverOrder([...byEntry.values()])
-    return { gw, groups }
-  }, [waiverOutGwRows, teamsForFormSelect, waiverGwEffective])
+  }, [waiverOutGwRows, waiverEntryLookup, waiverGwEffective])
+
+  /** By team · All: every gameweek under each team (newest first). */
+  const waiverTeamsAllGameweeks = useMemo(
+    () =>
+      buildWaiverTeamsAllGameweeks(
+        waiverOutGwRows,
+        waiverEntryLookup.fplToLeague,
+        waiverEntryLookup.rankByFpl,
+      ),
+    [waiverOutGwRows, waiverEntryLookup],
+  )
+
+  const waiverGwSelectOptions = useMemo(
+    () =>
+      waiverGwPickerOptions.map((gw) => ({
+        value: String(gw),
+        label: mobileLayout ? gameWeekShortLabel(gw) : gameWeekSelectLabel(gw),
+      })),
+    [waiverGwPickerOptions, mobileLayout],
+  )
 
   const waiverFreshnessNotice = useMemo(
     () =>
@@ -4115,26 +4092,13 @@ function App() {
                 <div id="waiver-feed-panel" role="region" aria-labelledby="all-waivers-heading">
                   <WeeklyWaivers
                     groups={waiversForSelectedGw.groups}
+                    allGroups={waiverTeamsAllGameweeks}
                     teamLogoMap={teamLogoMap}
                     kitIndexByEntry={kitIndexByEntry}
-                    gwPill={
-                      waiverGwPickerOptions.length > 0 ? (
-                        <CompactSelectPill
-                          label={mobileLayout ? undefined : 'GW'}
-                          ariaLabel="Waivers game week"
-                          align="right"
-                          isActive={false}
-                          value={String(waiverGwEffective)}
-                          onChange={(next) => setWaiverGwView(Number(next))}
-                          options={waiverGwPickerOptions.map((gw) => ({
-                            value: String(gw),
-                            label: mobileLayout
-                              ? gameWeekShortLabel(gw)
-                              : gameWeekSelectLabel(gw),
-                          }))}
-                        />
-                      ) : null
-                    }
+                    gwOptions={waiverGwSelectOptions}
+                    gwValue={String(waiverGwEffective)}
+                    onGwChange={(next) => setWaiverGwView(Number(next))}
+                    gwFieldLabel={mobileLayout ? undefined : 'GW'}
                     summaryView={
                       <WaiverSummaryShare
                         gw={waiversForSelectedGw.gw}
