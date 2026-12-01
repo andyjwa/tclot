@@ -135,10 +135,12 @@ body[data-tclot-paint='1'][data-tclot-festive='christmas'] .fotmob {
   --fm-dash-gradient: var(--xmas-holly-bright);
   --fm-accent-glow: 0 3px 18px rgba(61, 190, 122, 0.28);
   --fm-standings-8th-bg: color-mix(in srgb, var(--xmas-cranberry-bright) 12%, var(--xmas-night-card));
-  --data-positive: var(--xmas-holly-bright);
-  --data-negative: #d46574;
-  --data-neutral: #aeb8b0;
-  --data-warning: var(--xmas-gold-bright);
+  /* Semantic data colours stay Scorebook. Festive chrome does not
+   * repaint wins, losses, or warnings. */
+  --data-positive: #34d399;
+  --data-negative: #d97a4e;
+  --data-neutral: #a3a89b;
+  --data-warning: #d9a441;
   --positive: var(--data-positive);
   --negative: var(--data-negative);
 
@@ -196,10 +198,10 @@ body[data-tclot-paint='1'][data-tclot-festive='christmas'] .fotmob[data-theme='l
   --fm-dash-gradient: var(--xmas-holly);
   --fm-accent-glow: 0 2px 14px rgba(15, 122, 69, 0.22);
   --fm-standings-8th-bg: color-mix(in srgb, var(--xmas-cranberry) 8%, var(--xmas-snow-card));
-  --data-positive: var(--xmas-holly);
-  --data-negative: var(--xmas-cranberry);
-  --data-neutral: #6d7a72;
-  --data-warning: var(--xmas-gold);
+  --data-positive: #12844e;
+  --data-negative: #b04f26;
+  --data-neutral: #8a8871;
+  --data-warning: #a87b24;
   --positive: var(--data-positive);
   --negative: var(--data-negative);
 
@@ -492,6 +494,52 @@ body[data-tclot-festive='christmas'] .lfc-sheet-head > *,
 body[data-tclot-festive='christmas'] .lfc-card__top > * {
   position: relative;
   z-index: 1;
+}
+
+/* Other-match pills sit on the painted header. A near-solid cranberry
+ * fill keeps the score readable over the reindeer. */
+body[data-tclot-festive='christmas'] .lfc-fixstrip__chip {
+  background: rgba(54, 10, 22, 0.94);
+  border-color: rgba(255, 247, 234, 0.34);
+  color: #fff7ea;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+body[data-tclot-festive='christmas'] .lfc-fixstrip__chip:active {
+  background: #5c1830;
+}
+
+body[data-tclot-festive='christmas'] .lfc-fixstrip__ab,
+body[data-tclot-festive='christmas'] .lfc-fixstrip__score {
+  color: #fff7ea;
+}
+
+/* Player-table milestone chips keep the Scorebook scale: green for a
+ * full appearance and for G/A/B/DC, amber for partial minutes, red for
+ * a short appearance. Those last two are already fixed colours. */
+body[data-tclot-festive='christmas'] :is(
+  .live-xp__cell--min-good,
+  .live-xp__cell--min-full,
+  .live-xp__cell--dc-on,
+  .live-xp__cell-num--g,
+  .live-xp__cell-num--a,
+  .live-xp__cell-num--b
+) {
+  background: color-mix(in srgb, #1f4a38 14%, transparent);
+  color: #1f4a38;
+}
+
+body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) :is(
+  .live-xp__cell--min-good,
+  .live-xp__cell--min-full,
+  .live-xp__cell--dc-on,
+  .live-xp__cell-num--g,
+  .live-xp__cell-num--a,
+  .live-xp__cell-num--b
+) {
+  background: color-mix(in srgb, #8fc9a8 14%, transparent);
+  color: #8fc9a8;
 }
 
 /* Live Scores cards: no cranberry rail. Award washes and name pills are
