@@ -601,6 +601,7 @@ import { useMobileLayout, useMobileNarrowViewport } from './usePortraitMobile.js
 import PullToRefresh from './PullToRefresh.jsx'
 import './App.css'
 import './DesktopCalm.css'
+import { shellThemeColor } from './christmasTheme.js'
 
 /**
  * Complete / future GW tiles: full club name at every width — matching the
@@ -2815,16 +2816,11 @@ function App() {
 
   useLayoutEffect(() => {
     document.body.dataset.tclotTheme = colorTheme
-    // Browser / iOS status-bar chrome: black for Ceefax, leave Scorebook
-    // green alone for light/dark (set once in main.jsx).
-    if (colorTheme === 'ceefax') {
-      document
-        .querySelector("meta[name='theme-color']")
-        ?.setAttribute('content', '#000000')
-    } else if (document.body.dataset.tclotPaint === '1') {
-      document
-        .querySelector("meta[name='theme-color']")
-        ?.setAttribute('content', '#17402f')
+    // Browser / iOS status-bar chrome: black for Ceefax, Scorebook green
+    // for light/dark, deep pine while the Christmas coat is on.
+    const chrome = shellThemeColor(colorTheme)
+    if (chrome) {
+      document.querySelector("meta[name='theme-color']")?.setAttribute('content', chrome)
     }
   }, [colorTheme])
 

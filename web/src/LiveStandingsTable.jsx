@@ -25,6 +25,7 @@ function teamNameForEntry(teams, leagueEntryId) {
 function liveStandingsRowClass(row, idx, isCeefax, isVillain, isHero) {
   const parts = [];
   if (!isCeefax && idx === 0) parts.push('standings-row--ceefax-leader-cut');
+  if ((row.ordinalLive ?? idx + 1) === 1) parts.push('standings-row--1st');
   if (isCeefax) {
     parts.push(
       idx % 2 === 0
