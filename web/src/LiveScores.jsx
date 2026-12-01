@@ -56,10 +56,10 @@ import { effectiveStartersForCard } from './liveFixtureCardDerivations.js';
 import { teamProjection, anyFixtureLive } from './liveBlend.js';
 import {
   computeManagerForm,
-  liveFixtureLead,
   liveGwOutcomeDot,
   projectedH2HPoints,
 } from './liveScoresDerivations.js';
+import { ScoreboardHeader, ScoreboardRow } from './LiveScoresScoreboard.jsx';
 import './LiveScoresCardStyles.css';
 import {
   readTclotViewState,
@@ -67,8 +67,8 @@ import {
   fixtureIndexFromViewState,
 } from './tclotViewState.js';
 
-/** Temporary Live Scores card mockups. `?cardStyle=a|b|c|d` only. */
-const LIVE_SCORES_CARD_STYLES = new Set(['a', 'b', 'c', 'd']);
+/** Temporary scoreboard mockups. `?cardStyle=e|f` only. */
+const LIVE_SCORES_CARD_STYLES = new Set(['e', 'f']);
 
 function liveScoresCardStyle() {
   if (typeof window === 'undefined') return '';
@@ -1546,7 +1546,10 @@ export function LiveScores({
               Live Scores
             </h2>
           </div>
-          <div className="live-banner-group__list">
+          <div className={cardStyle ? `sb sb--${cardStyle}` : 'live-banner-group__list'}>
+            {cardStyle ? (
+              <ScoreboardHeader gameweek={gameweek} count={gwMatches.length} />
+            ) : null}
             {gwMatches.map((m, fixtureIndex) => {
               const homeId = Number(m.league_entry_1);
               const awayId = Number(m.league_entry_2);
@@ -1606,7 +1609,6 @@ export function LiveScores({
               const awaySneak = douchebagSneakEntryIds.has(awayId);
 
               const fixtureKey = `${homeId}-${awayId}-${gameweek}`;
-              const scoreLead = liveFixtureLead(homeLive, awayLive);
 
               // Hero defeat / villain victory narrative status adds the
               // tinted avatar ring on whichever crest carries the status,
@@ -1628,6 +1630,37 @@ export function LiveScores({
                     awayDisplayName,
                   )
                 : null;
+
+              if (cardStyle) {
+                return (
+                  <ScoreboardRow
+                    key={fixtureKey}
+                    variant={cardStyle}
+                    homeId={homeId}
+                    awayId={awayId}
+                    homeName={homeName}
+                    awayName={awayName}
+                    homeDisplayName={homeDisplayName}
+                    awayDisplayName={awayDisplayName}
+                    homeLive={homeLive}
+                    awayLive={awayLive}
+                    homeRemaining={homeRemaining}
+                    awayRemaining={awayRemaining}
+                    liveRankByEntry={liveRankByEntry}
+                    teamLogoMap={teamLogoMap}
+                    kitIndexByEntry={kitIndexByEntry}
+                    homeSneak={homeSneak}
+                    awaySneak={awaySneak}
+                    homeMotty={homeMotty}
+                    awayMotty={awayMotty}
+                    homeHero={homeHero}
+                    awayHero={awayHero}
+                    homeVillain={homeVillain}
+                    awayVillain={awayVillain}
+                    onClick={() => openFixtureCard(fixtureIndex)}
+                  />
+                );
+              }
 
               return (
                 <MatchupScorecard
@@ -1661,9 +1694,6 @@ export function LiveScores({
                     homeHero || awayHero ? 'lo-matchup--hero-defeat' : null,
                     homeMotty || awayMotty ? 'lo-matchup--motty' : null,
                     homeSneak || awaySneak ? 'lo-matchup--sneak' : null,
-                    scoreLead === 'home' ? 'lo-matchup--lead-home' : null,
-                    scoreLead === 'away' ? 'lo-matchup--lead-away' : null,
-                    scoreLead === 'tie' ? 'lo-matchup--tie' : null,
                   ]
                     .filter(Boolean)
                     .join(' ')}
