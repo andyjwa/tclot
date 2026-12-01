@@ -480,14 +480,22 @@ body[data-tclot-festive='christmas'] .fotmob[data-theme='light'] .mobile-tab-bar
 body[data-tclot-festive='christmas'] .lfc-sheet-head,
 body[data-tclot-festive='christmas'] .lfc-card__top {
   position: relative;
-  isolation: isolate;
   background-color: #5c1224;
+  background-image: var(--xmas-banner);
+  background-size: 175% auto;
+  background-position: 88% 0%;
+  background-repeat: no-repeat;
+  filter: none;
+}
+
+/* The big score needs a dark wash so the white type stays readable.
+ * The other-match strip does not: that wash was fading the pills. */
+body[data-tclot-festive='christmas'] .lfc-card__top {
   background-image:
-    linear-gradient(180deg, rgba(16, 3, 8, 0.35) 0%, rgba(16, 3, 8, 0.28) 55%, rgba(16, 3, 8, 0.62) 100%),
+    linear-gradient(180deg, rgba(16, 3, 8, 0.28) 0%, rgba(16, 3, 8, 0.55) 100%),
     var(--xmas-banner);
   background-size: cover, 175% auto;
   background-position: center, 88% 0%;
-  background-repeat: no-repeat;
 }
 
 body[data-tclot-festive='christmas'] .lfc-sheet-head > *,
@@ -496,31 +504,38 @@ body[data-tclot-festive='christmas'] .lfc-card__top > * {
   z-index: 1;
 }
 
-/* Other-match pills sit on the painted header. A solid cream fill
- * with dark cranberry type stays readable over the reindeer. */
-body[data-tclot-festive='christmas'] .lfc-fixstrip__chip {
-  background: #fbf6ee;
-  background-color: #fbf6ee;
-  border-color: rgba(58, 18, 32, 0.22);
-  color: #3a1220;
-  box-shadow: 0 1px 2px rgba(20, 6, 12, 0.28);
+/* Pills keep their colours. Drop any blur, mask, or fade on the strip
+ * so the art cannot show through or soften them. The snow overlay sits
+ * above the sheet otherwise, which hides this row. */
+body[data-tclot-festive='christmas'] .lfc-root {
+  z-index: 10100;
+}
+
+body[data-tclot-festive='christmas'] .lfc-fixstrip,
+body[data-tclot-festive='christmas'] .lfc-fixstrip__chip,
+body[data-tclot-festive='christmas'] .lfc-fixstrip__ab,
+body[data-tclot-festive='christmas'] .lfc-fixstrip__score {
   opacity: 1;
+  filter: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+body[data-tclot-festive='christmas'] .lfc-fixstrip__chip {
+  background: rgba(54, 10, 22, 0.94);
+  border-color: rgba(255, 247, 234, 0.34);
+  color: #fff7ea;
 }
 
 body[data-tclot-festive='christmas'] .lfc-fixstrip__chip:active {
-  background: #f3eadc;
-  background-color: #f3eadc;
+  background: #5c1830;
 }
 
 body[data-tclot-festive='christmas'] .lfc-fixstrip__ab,
 body[data-tclot-festive='christmas'] .lfc-fixstrip__score {
-  color: #3a1220;
-}
-
-body[data-tclot-festive='christmas'] .lfc-fixstrip__score {
-  font-weight: 800;
+  color: #fff7ea;
 }
 
 /* Player-table milestone chips keep the Scorebook scale: green for a
