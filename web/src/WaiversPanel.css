@@ -524,6 +524,66 @@
 .waivers-swap .waivers-player { gap: var(--space-1); }
 .waivers-swap .waivers-player__name { font-size: var(--text-sm); }
 
+/* Temporary `?swapRow=` mock for every weekly swap row (All swaps, By team,
+ * one gameweek, and All). Default layout above is unchanged when the param
+ * is absent. Both options use a single-letter square position chip. */
+.waivers-swap-row--a .waivers-pos-letter,
+.waivers-swap-row--b .waivers-pos-letter {
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  padding: 0;
+  letter-spacing: 0;
+  font-size: 9px;
+  line-height: 1;
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+.waivers-swap-row--a .waivers-swap,
+.waivers-swap-row--b .waivers-swap {
+  gap: 4px;
+  padding: 6px;
+}
+.waivers-swap-row--a .waivers-swap .waivers-player,
+.waivers-swap-row--a .waivers-weekly__table .waivers-player {
+  width: 100%;
+  gap: 1px;
+}
+.waivers-swap-row--b .waivers-swap .waivers-player,
+.waivers-swap-row--b .waivers-weekly__table .waivers-player {
+  width: 100%;
+  gap: 2px;
+}
+.waivers-swap-row--a .waivers-dir,
+.waivers-swap-row--b .waivers-dir {
+  width: 0.7em;
+}
+/* (a) Current one-line row, tightened so the name keeps the free space. */
+.waivers-swap-row--a .waivers-swap .waivers-player__name,
+.waivers-swap-row--a .waivers-weekly__table .waivers-player__name {
+  flex: 1 1 auto;
+}
+/* (b) Smaller name, compacted arrow, and a second line when the name
+ * needs it. The button's default `display: inline` would ignore the clamp. */
+.waivers-swap-row--b .waivers-dir {
+  font-size: 10px;
+  width: 0.65em;
+}
+.waivers-swap-row--b .waivers-swap .waivers-player__name,
+.waivers-swap-row--b .waivers-weekly__table .waivers-player__name,
+.waivers-swap-row--b .waivers-swap button.player-history-name-btn.waivers-player__name,
+.waivers-swap-row--b .waivers-weekly__table button.player-history-name-btn.waivers-player__name {
+  flex: 1 1 auto;
+  font-size: 11px;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
 /* ── Section 3 · first-picks table (fixed-height scroller) ── */
 .waivers-first { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
 /* Fixed height so the condensed view is a scroll box (all GWs scroll within). */

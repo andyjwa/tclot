@@ -18,14 +18,40 @@ import './WaiversPanel.css'
 /*  • clickable names     → <ClickablePlayerName> (tap-to-detail)       */
 /* =================================================================== */
 
+/** Temporary mock. `?swapRow=a` tightens the one-line swap row.
+ *  `?swapRow=b` uses a smaller name and lets it wrap to two lines.
+ *  Absent or any other value keeps the current row. */
+function waiverSwapRowVariant() {
+  if (typeof window === 'undefined') return null
+  try {
+    const v = new URLSearchParams(window.location.search).get('swapRow')
+    return v === 'a' || v === 'b' ? v : null
+  } catch {
+    return null
+  }
+}
+
+function swapRowVariantClass() {
+  const v = waiverSwapRowVariant()
+  return v ? ` waivers-swap-row--${v}` : ''
+}
+
+const POS_LETTER = { GKP: 'G', DEF: 'D', MID: 'M', FWD: 'F' }
+
 /** Same cream letter-box as PlayersWorkbench `PositionChip` / `.position-chip`
- *  (GKP/DEF/MID/FWD, no per-position pastel wash). */
-function WvPosChip({ pos }) {
+ *  (GKP/DEF/MID/FWD, no per-position pastel wash). The swap-row mock uses a
+ *  single-letter square (G/D/M/F) and keeps the full position as the label. */
+function WvPosChip({ pos, variant }) {
   if (!pos) return null
   const label = String(pos).toUpperCase()
+  const letter = variant ? POS_LETTER[label] || label.charAt(0) : null
   return (
-    <span className="position-chip" title={label} aria-label={label}>
-      {label}
+    <span
+      className={letter ? 'position-chip waivers-pos-letter' : 'position-chip'}
+      title={label}
+      aria-label={label}
+    >
+      {letter || label}
     </span>
   )
 }
@@ -45,6 +71,8 @@ function ClubCrest({ badgeUrl, teamShort, size = 22, out = false }) {
 /** Identity cell: optional in/out arrow + club crest + clickable name + position chip.
  *  Reads left-to-right as: arrow · club badge · name · position chip. */
 function WvPlayerCell({ element, name, badgeUrl, teamShort, pos, dir }) {
+  const variant = waiverSwapRowVariant()
+  const crestSize = variant === 'b' ? 14 : variant === 'a' ? 16 : 22
   return (
     <span className="waivers-player">
       {dir ? (
@@ -52,7 +80,7 @@ function WvPlayerCell({ element, name, badgeUrl, teamShort, pos, dir }) {
           {dir === 'in' ? '↑' : '↓'}
         </span>
       ) : null}
-      <ClubCrest badgeUrl={badgeUrl} teamShort={teamShort} size={22} out={dir === 'out'} />
+      <ClubCrest badgeUrl={badgeUrl} teamShort={teamShort} size={crestSize} out={dir === 'out'} />
       <ClickablePlayerName
         element={element}
         web_name={name}
@@ -61,7 +89,7 @@ function WvPlayerCell({ element, name, badgeUrl, teamShort, pos, dir }) {
       >
         {name}
       </ClickablePlayerName>
-      <WvPosChip pos={pos} />
+      <WvPosChip pos={pos} variant={variant} />
     </span>
   )
 }
@@ -144,7 +172,7 @@ function WeeklyWaiversTable({
   const pill = typeof gwPill === 'function' ? gwPill(group === 'team') : gwPill
 
   return (
-    <div className="waivers-weekly">
+    <div className={'waivers-weekly' + swapRowVariantClass()}>
       <div className="waivers-weekly__bar">
         <div
           className="waivers-toggle waivers-toggle--sm"
@@ -566,7 +594,7 @@ export function WeeklyWaivers({
     const pill = gwPill(byTeam)
     const showAllTeams = byTeam && gwAll
     return (
-      <div className="waivers-weekly-mobile">
+      <div className={'waivers-weekly-mobile' + swapRowVariantClass()}>
         <div className="waivers-weekly__bar">
           <div
             className="waivers-toggle waivers-toggle--sm"
@@ -627,7 +655,7 @@ export function WeeklyWaivers({
   if (!hasGroups && !(gwAll && allGroups?.length)) {
     const pill = gwPill(false)
     return (
-      <div className="waivers-weekly">
+      <div className={'waivers-weekly' + swapRowVariantClass()}>
         {pill ? (
           <div className="waivers-weekly__bar waivers-weekly__bar--empty">
             <span className="waivers-weekly__gw">{pill}</span>
