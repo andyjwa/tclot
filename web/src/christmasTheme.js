@@ -13,11 +13,11 @@
  *   ?theme=dark&festive=christmas   dark mode and the coat together
  *   ?festive=0                      force off (beats the date window)
  *
- * Live Scores card treatments, only while the coat is on. Omitted keeps
- * the frosted header that shipped with the coat:
- *   ?xmasCards=1   wrapped present
- *   ?xmasCards=2   frosted ice
- *   ?xmasCards=3   cracker and bauble
+ * Live Scores cards are crackers while the coat is on. A temporary
+ * mockup switches the cranberry paper:
+ *   (omitted) and ?crackerRed=a   deep cranberry wrap
+ *   ?crackerRed=b                  cranberry with a cream header band
+ *   ?crackerRed=c                  richer red with a gold foil stripe
  *
  * Later, without a query param:
  *   - Flip CHRISTMAS_THEME_AUTO to true to enable it from 1 Dec through 6 Jan.
@@ -76,10 +76,10 @@ export function resolveChristmasTheme({
   return false
 }
 
-/** @param {string} [search] @returns {'' | '1' | '2' | '3'} */
-export function resolveXmasCards(search = '') {
-  const value = new URLSearchParams(search).get('xmasCards')
-  if (value === '1' || value === '2' || value === '3') return value
+/** @param {string} [search] @returns {'' | 'a' | 'b' | 'c'} */
+export function resolveCrackerRed(search = '') {
+  const value = new URLSearchParams(search).get('crackerRed')
+  if (value === 'a' || value === 'b' || value === 'c') return value
   return ''
 }
 
@@ -220,14 +220,14 @@ export function applyChristmasTheme(win = window) {
   if (!on) {
     delete doc.body.dataset.tclotFestive
     delete doc.body.dataset.tclotBanner
-    delete doc.body.dataset.tclotXmasCards
+    delete doc.body.dataset.tclotCrackerRed
     return false
   }
   doc.body.dataset.tclotFestive = 'christmas'
   delete doc.body.dataset.tclotBanner
-  const xmasCards = resolveXmasCards(win.location.search)
-  if (xmasCards) doc.body.dataset.tclotXmasCards = xmasCards
-  else delete doc.body.dataset.tclotXmasCards
+  const crackerRed = resolveCrackerRed(win.location.search)
+  if (crackerRed) doc.body.dataset.tclotCrackerRed = crackerRed
+  else delete doc.body.dataset.tclotCrackerRed
   /* The boot script in index.html paints an inline canvas colour. An inline
    * style beats the stylesheet, so drop it and let ChristmasTheme.css follow
    * light/dark as the toggle changes. */

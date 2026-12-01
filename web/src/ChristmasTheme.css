@@ -506,26 +506,8 @@ body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--narrativ
   padding-top: 0;
   padding-bottom: 0;
   overflow: hidden;
-  background-color: transparent;
-  background-image:
-    radial-gradient(circle at 8px 3px, rgba(255, 255, 255, 0.95) 0 1px, transparent 1.3px),
-    radial-gradient(circle at 22px 5px, rgba(255, 255, 255, 0.7) 0 0.8px, transparent 1.1px),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.16) 70%, transparent 100%),
-    linear-gradient(90deg, color-mix(in srgb, #e4c56a 22%, transparent), transparent 24%, transparent 76%, color-mix(in srgb, #e4c56a 16%, transparent));
-  background-size: 36px 10px, 36px 10px, 100% 100%, 100% 100%;
-  background-repeat: repeat-x, repeat-x, no-repeat, no-repeat;
-  background-position: 0 0, 12px 0, 0 0, 0 0;
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, #e4c56a 42%, transparent);
-}
-
-body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) .live-banner-group__list .lo-meta,
-body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) .live-banner-group__list .lo-meta--narrative {
-  background-image:
-    radial-gradient(circle at 8px 3px, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.3px),
-    radial-gradient(circle at 22px 5px, rgba(255, 255, 255, 0.4) 0 0.8px, transparent 1.1px),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 72%, transparent 100%),
-    linear-gradient(90deg, color-mix(in srgb, #e4c56a 18%, transparent), transparent 26%, transparent 74%, color-mix(in srgb, #e4c56a 12%, transparent));
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, #e4c56a 32%, transparent);
+  background: rgba(40, 6, 16, 0.22);
+  box-shadow: inset 0 -1px 0 rgba(228, 197, 106, 0.35);
 }
 
 body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta__text--end {
@@ -559,37 +541,18 @@ body[data-tclot-festive='christmas'] .live-banner-group__list :is(
   font-weight: 600;
 }
 
-/* ------------------------------------------------------------------ */
-/* Bolder Live Scores cards. ?xmasCards=1|2|3. Omitted keeps the      */
-/* frosted band above. Decorations are overlays and clip-path only,   */
-/* so the card box stays the same size on every variant.              */
-/* ------------------------------------------------------------------ */
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards] .live-banner-group__list .lo-matchup {
+/* Cracker cards. Pinched ends, gold foil twists, winning score as a
+ * bauble. The paper is cranberry. ?crackerRed picks a temporary mockup;
+ * omitted (and "a") is the deep wrap. The clip does not change the box. */
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-matchup {
   position: relative;
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards] .live-banner-group__list .lo-hdr__half--winner {
-  animation: none;
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards] .live-banner-group__list .lo-matchup__head {
-  position: relative;
-  z-index: 1;
-  background: transparent;
-}
-
-/* 1 — wrapped present. Pine paper in the light, cranberry in the dark.
- * The satin band sits under the score; the bow sits in the clear space
- * above the centred header line. */
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-group__list .lo-matchup {
-  border-color: #0c3324;
-  background-color: #145233;
+  border-color: transparent;
+  background-color: #7a1d38;
   background-image:
-    linear-gradient(180deg, rgba(255, 247, 234, 0.07), transparent 28%),
+    linear-gradient(180deg, rgba(255, 247, 234, 0.08), transparent 26%),
     repeating-linear-gradient(
       45deg,
-      rgba(255, 247, 234, 0.045) 0 1px,
+      rgba(255, 247, 234, 0.05) 0 1px,
       transparent 1px 8px
     ),
     repeating-linear-gradient(
@@ -598,71 +561,64 @@ body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-gro
       transparent 1px 8px
     );
   color: #fff7ea;
-  box-shadow: inset 0 0 0 1px rgba(255, 247, 234, 0.08);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 36%,
+    calc(100% - 8px) 50%,
+    100% 64%,
+    100% 100%,
+    0 100%,
+    0 64%,
+    8px 50%,
+    0 36%
+  );
+  filter: drop-shadow(0 0 0.4px rgba(228, 197, 106, 0.7));
 }
 
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1']:not([data-tclot-theme='light']) .live-banner-group__list .lo-matchup {
-  border-color: #4a1224;
-  background-color: #7a1d38;
-  background-image:
-    linear-gradient(180deg, rgba(255, 247, 234, 0.08), transparent 28%),
-    repeating-linear-gradient(
-      45deg,
-      rgba(255, 247, 234, 0.05) 0 1px,
-      transparent 1px 8px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255, 247, 234, 0.04) 0 1px,
-      transparent 1px 8px
-    );
-  box-shadow: inset 0 0 0 1px rgba(255, 247, 234, 0.06);
+body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) .live-banner-group__list .lo-matchup {
+  background-color: #64142c;
 }
 
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-group__list .lo-matchup::before {
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-matchup__head {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-matchup::before,
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-matchup::after {
   content: '';
   position: absolute;
-  z-index: 0;
-  left: 50%;
+  z-index: 2;
   top: 0;
   bottom: 0;
-  width: 16px;
-  transform: translateX(-50%);
+  width: 9px;
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    #7a5a18 0%,
-    #e8c96a 28%,
-    #fff6d4 50%,
-    #e4c56a 72%,
-    #7a5a18 100%
+  background: repeating-linear-gradient(
+    115deg,
+    rgba(255, 243, 210, 0.12) 0 2px,
+    rgba(201, 162, 74, 0.72) 2px 3px,
+    rgba(255, 243, 210, 0.7) 3px 4px
   );
 }
 
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-group__list .lo-matchup::after {
-  content: '';
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  top: 0;
-  width: 46px;
-  height: 7px;
-  transform: translateX(-50%);
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 10'%3E%3Cellipse cx='16' cy='5' rx='15' ry='4.2' fill='%23b8923a'/%3E%3Cellipse cx='16' cy='4.4' rx='9' ry='2.1' fill='%23fff3c8'/%3E%3Cellipse cx='48' cy='5' rx='15' ry='4.2' fill='%23e4c56a'/%3E%3Cellipse cx='48' cy='4.4' rx='9' ry='2.1' fill='%23fff8e4'/%3E%3Cellipse cx='32' cy='5.2' rx='4.2' ry='3' fill='%238d6a22'/%3E%3Cellipse cx='31.2' cy='4.4' rx='1.3' ry='0.9' fill='%23fff6d4'/%3E%3C/svg%3E")
-    center / contain no-repeat;
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-matchup::before {
+  left: 0;
+  box-shadow: inset -1px 0 0 rgba(246, 227, 164, 0.85);
 }
 
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-group__list .lo-meta,
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-group__list .lo-meta--narrative,
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1']:not([data-tclot-theme='light']) .live-banner-group__list .lo-meta,
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1']:not([data-tclot-theme='light']) .live-banner-group__list .lo-meta--narrative {
-  background: rgba(0, 0, 0, 0.18);
-  box-shadow: inset 0 -1px 0 rgba(228, 197, 106, 0.4);
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-matchup::after {
+  right: 0;
+  box-shadow: inset 1px 0 0 rgba(246, 227, 164, 0.85);
 }
 
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-group__list :is(
+body[data-tclot-festive='christmas'] .live-banner-group__list :is(
   .lo-hdr__name,
+  .lo-hdr__name--villain,
+  .lo-hdr__name--hero,
+  .lo-hdr__name--motty,
+  .lo-hdr__name--sneak,
   .lo-hdr__score,
   .lo-hdr__sep,
   .lo-hdr__pending,
@@ -679,19 +635,19 @@ body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-gro
   color: #fff7ea;
 }
 
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-group__list :is(
+body[data-tclot-festive='christmas'] .live-banner-group__list :is(
   .lo-pcts__side--fav,
   .lo-gauge__label--ft
 ) {
   color: #f6e3a4;
 }
 
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-group__list .lo-gauge__side,
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-group__list .lo-strip__seg {
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-gauge__side,
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-strip__seg {
   background: rgba(255, 247, 234, 0.16);
 }
 
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-group__list :is(
+body[data-tclot-festive='christmas'] .live-banner-group__list :is(
   .lo-gauge__fill,
   .lo-gauge__fill--ft,
   .lo-strip__seg--fav
@@ -699,198 +655,7 @@ body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-gro
   background: #e4c56a;
 }
 
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-group__list .lo-hdr__half {
-  background: linear-gradient(180deg, #fffaf0, #f3e2bc);
-  color: #5c2a14;
-  border-radius: 2px;
-  box-shadow: inset 0 1px 0 #fff, 0 1px 0 rgba(40, 16, 8, 0.28);
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='1'] .live-banner-group__list .lo-hdr__half--winner {
-  background: linear-gradient(180deg, #fff, #f6e7b4);
-  color: #6d1830;
-  box-shadow:
-    0 0 0 0.15em #f6e3a4,
-    inset 0 1px 0 #fff;
-}
-
-/* 2 — frosted ice. Glass card, a soft drift on the top edge, icicles in
- * the gap under the header band, and a glowing winning score. */
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='2'] .live-banner-group__list .lo-matchup {
-  border-color: #c5d8e4;
-  background-color: #e7f2f8;
-  background-image:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 34%),
-    radial-gradient(circle at 18% 62%, rgba(255, 255, 255, 0.9) 0 0.6px, transparent 1px),
-    radial-gradient(circle at 74% 40%, rgba(186, 214, 228, 0.9) 0 0.7px, transparent 1.1px),
-    linear-gradient(165deg, #f8fcfe 0%, #d7e8f2 100%);
-  background-size: 100% 100%, 14px 14px, 18px 18px, 100% 100%;
-  box-shadow:
-    inset 0 1px 0 #fff,
-    inset 0 0 0 1px rgba(255, 255, 255, 0.65);
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='2']:not([data-tclot-theme='light']) .live-banner-group__list .lo-matchup {
-  border-color: #3d6278;
-  background-color: #10202b;
-  background-image:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 32%),
-    radial-gradient(circle at 18% 62%, rgba(255, 255, 255, 0.45) 0 0.6px, transparent 1px),
-    radial-gradient(circle at 74% 40%, rgba(170, 210, 230, 0.28) 0 0.7px, transparent 1.1px),
-    linear-gradient(165deg, #1a3344 0%, #0c1822 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='2'] .live-banner-group__list .lo-matchup::before {
-  content: '';
-  position: absolute;
-  z-index: 3;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 11px;
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 14' preserveAspectRatio='none'%3E%3Cpath fill='%239eb4c6' d='M0 14V9.2C28 9.6 46 5.2 80 5.6 116 6 130 10.4 166 9.6 204 8.8 218 4.4 256 5 294 5.6 314 10 346 8.6 354 8.2 360 8.4 360 8.4V14Z'/%3E%3Cpath fill='%23ffffff' d='M0 10.2V5.6C34 5.8 52 1.2 86 1.6 120 2 136 6.6 172 5.8 210 5 224 0.6 262 1.2 300 1.8 320 6.2 352 4.8 358 4.4 360 4.6 360 4.6V10.2Z'/%3E%3C/svg%3E")
-    center / 100% 100% no-repeat;
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='2'] .live-banner-group__list .lo-meta,
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='2'] .live-banner-group__list .lo-meta--narrative {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.08));
-  box-shadow: none;
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='2']:not([data-tclot-theme='light']) .live-banner-group__list .lo-meta,
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='2']:not([data-tclot-theme='light']) .live-banner-group__list .lo-meta--narrative {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='2'] .live-banner-group__list .lo-matchup__head::after {
-  content: '';
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  top: 27px;
-  height: 11px;
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 14'%3E%3Cpath fill='%236f97ad' d='M24 0c1.3 0 2.4 4 1.6 13-.2 1.1-1.2 1.1-1.6 0C23 4 22.6 0 24 0zM108 0c1.6 0 2.8 5 1.8 14-.3 1.2-1.4 1.2-1.8 0C106.2 5 106.2 0 108 0zM206 0c1.4 0 2.5 4.2 1.6 12-.2 1-1.2 1-1.6 0C205 4.2 204.6 0 206 0zM286 0c1.5 0 2.6 4.6 1.7 13-.2 1.1-1.3 1.1-1.7 0C284.2 4.6 284.4 0 286 0z'/%3E%3Cpath fill='%23e9f6fc' d='M22 0c1 0 1.8 3.4 1.2 11-.2.9-1 .9-1.3 0C21.2 3.4 21 0 22 0zM64 0c.8 0 1.4 2.4 1 7-.1.7-.8.7-1 0C63.4 2.4 63.2 0 64 0zM106 0c1.2 0 2.1 4.2 1.4 12.4-.2 1-1.1 1-1.4 0C105 4.2 104.8 0 106 0zM162 0c.7 0 1.2 2 1 6-.1.6-.7.6-.9 0C161.6 2 161.3 0 162 0zM204 0c1.1 0 1.9 3.6 1.2 10.6-.2.9-1 .9-1.3 0C203 3.6 202.8 0 204 0zM252 0c.9 0 1.5 2.8 1 8.2-.1.8-.8.8-1 0C251.4 2.8 251.1 0 252 0zM284 0c1.1 0 2 3.8 1.3 11.4-.2 1-1.1 1-1.4 0C283 3.8 283 0 284 0z'/%3E%3C/svg%3E")
-    center / 100% 100% no-repeat;
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='2'] .live-banner-group__list .lo-hdr__half--winner {
-  background: #f7fcff;
-  color: #143044;
-  box-shadow:
-    0 0 0 0.15em rgba(255, 255, 255, 0.95),
-    0 0 12px rgba(150, 210, 230, 0.95);
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='2']:not([data-tclot-theme='light']) .live-banner-group__list .lo-hdr__half--winner {
-  background: #d7f3ff;
-  color: #0c2433;
-  box-shadow:
-    0 0 0 0.15em rgba(190, 230, 248, 0.72),
-    0 0 14px rgba(120, 200, 230, 0.8);
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='2'] .live-banner-group__list :is(
-  .lo-gauge__fill,
-  .lo-gauge__fill--ft,
-  .lo-strip__seg--fav
-) {
-  background: #7eb6d0;
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='2'] .live-banner-group__list :is(
-  .lo-pcts__side--fav,
-  .lo-gauge__label--ft
-) {
-  color: #2a6480;
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='2']:not([data-tclot-theme='light']) .live-banner-group__list :is(
-  .lo-pcts__side--fav,
-  .lo-gauge__label--ft
-) {
-  color: #c5e8f6;
-}
-
-/* 3 — cracker. Gold foil twists at each end, and the winning score hangs
- * as a bauble. The pinch is a clip, so the layout box does not change. */
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3'] .live-banner-group__list .lo-matchup {
-  border-color: transparent;
-  background-color: #fff8ee;
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(168, 122, 46, 0.28) 0.55px, transparent 0.8px),
-    linear-gradient(180deg, #fff6e4 0%, #f3e2c4 100%);
-  background-size: 7px 7px, 100% 100%;
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% 36%,
-    calc(100% - 8px) 50%,
-    100% 64%,
-    100% 100%,
-    0 100%,
-    0 64%,
-    8px 50%,
-    0 36%
-  );
-  filter: drop-shadow(0 0 0.4px rgba(168, 122, 46, 0.85));
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3']:not([data-tclot-theme='light']) .live-banner-group__list .lo-matchup {
-  background-color: #24180f;
-  background-image:
-    radial-gradient(circle at 1px 1px, rgba(228, 197, 106, 0.22) 0.55px, transparent 0.8px),
-    linear-gradient(180deg, #3a2818 0%, #1a120c 100%);
-  filter: drop-shadow(0 0 0.4px rgba(228, 197, 106, 0.55));
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3'] .live-banner-group__list .lo-matchup::before,
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3'] .live-banner-group__list .lo-matchup::after {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  bottom: 0;
-  width: 9px;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    115deg,
-    rgba(255, 243, 210, 0.15) 0 2px,
-    rgba(168, 122, 46, 0.55) 2px 3px,
-    rgba(255, 243, 210, 0.55) 3px 4px
-  );
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3'] .live-banner-group__list .lo-matchup::before {
-  left: 0;
-  box-shadow: inset -1px 0 0 rgba(168, 122, 46, 0.7);
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3'] .live-banner-group__list .lo-matchup::after {
-  right: 0;
-  box-shadow: inset 1px 0 0 rgba(168, 122, 46, 0.7);
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3'] .live-banner-group__list .lo-meta,
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3'] .live-banner-group__list .lo-meta--narrative,
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3']:not([data-tclot-theme='light']) .live-banner-group__list .lo-meta,
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3']:not([data-tclot-theme='light']) .live-banner-group__list .lo-meta--narrative {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, #e4c56a 34%, transparent) 46%,
-    color-mix(in srgb, #e4c56a 34%, transparent) 54%,
-    transparent 100%
-  );
-  box-shadow: none;
-}
-
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3'] .live-banner-group__list .lo-hdr__half--winner {
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-hdr__half--winner {
   position: relative;
   background: radial-gradient(circle at 34% 30%, #fff8dc, #e4c56a 46%, #a67c2d 100%);
   color: #3a2608;
@@ -898,9 +663,10 @@ body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3'] .live-banner-gro
   box-shadow:
     0 0 0 0.15em #e4c56a,
     inset 0 -1px 0 rgba(90, 55, 10, 0.35);
+  animation: none;
 }
 
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3'] .live-banner-group__list .lo-hdr__half--winner::before {
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-hdr__half--winner::before {
   content: '';
   position: absolute;
   left: 50%;
@@ -914,26 +680,39 @@ body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3'] .live-banner-gro
     linear-gradient(#c9a24a, #c9a24a) center bottom / 1px 7px no-repeat;
 }
 
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3'] .live-banner-group__list :is(
-  .lo-gauge__fill,
-  .lo-gauge__fill--ft,
-  .lo-strip__seg--fav
-) {
-  background: #c9a24a;
+/* b — cranberry barrel, cream header band. Ink on the band, cream below. */
+body[data-tclot-festive='christmas'][data-tclot-cracker-red='b'] .live-banner-group__list .lo-meta,
+body[data-tclot-festive='christmas'][data-tclot-cracker-red='b'] .live-banner-group__list .lo-meta--narrative {
+  background: #fff6ea;
+  box-shadow: inset 0 -1px 0 rgba(122, 29, 56, 0.28);
 }
 
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3'] .live-banner-group__list :is(
-  .lo-pcts__side--fav,
-  .lo-gauge__label--ft
+body[data-tclot-festive='christmas'][data-tclot-cracker-red='b'] .live-banner-group__list :is(
+  .lo-meta__text,
+  .lo-meta__sneak,
+  .lo-meta__hero,
+  .lo-meta__villain,
+  .lo-meta__motty
 ) {
-  color: #8a6420;
+  color: #6d1830;
 }
 
-body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3']:not([data-tclot-theme='light']) .live-banner-group__list :is(
-  .lo-pcts__side--fav,
-  .lo-gauge__label--ft
-) {
-  color: #f0d078;
+/* c — richer red, with a gold foil stripe behind the score. */
+body[data-tclot-festive='christmas'][data-tclot-cracker-red='c'] .live-banner-group__list .lo-matchup {
+  background-color: #9a1c38;
+  background-image: linear-gradient(
+    90deg,
+    transparent calc(50% - 8px),
+    #8d6a22 calc(50% - 8px),
+    #fff6d4 calc(50% - 1px),
+    #e4c56a 50%,
+    #8d6a22 calc(50% + 8px),
+    transparent calc(50% + 8px)
+  );
+}
+
+body[data-tclot-festive='christmas'][data-tclot-cracker-red='c']:not([data-tclot-theme='light']) .live-banner-group__list .lo-matchup {
+  background-color: #861832;
 }
 
 @media (min-width: 1081px) {
@@ -944,26 +723,6 @@ body[data-tclot-festive='christmas'][data-tclot-xmas-cards='3']:not([data-tclot-
     height: 28px;
     min-height: 28px;
     max-height: 28px;
-    background-color: transparent;
-    background-image:
-      radial-gradient(circle at 8px 3px, rgba(255, 255, 255, 0.95) 0 1px, transparent 1.3px),
-      radial-gradient(circle at 22px 5px, rgba(255, 255, 255, 0.7) 0 0.8px, transparent 1.1px),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.16) 70%, transparent 100%),
-      linear-gradient(90deg, color-mix(in srgb, #e4c56a 22%, transparent), transparent 24%, transparent 76%, color-mix(in srgb, #e4c56a 16%, transparent));
-    background-size: 36px 10px, 36px 10px, 100% 100%, 100% 100%;
-    background-repeat: repeat-x, repeat-x, no-repeat, no-repeat;
-    background-position: 0 0, 12px 0, 0 0, 0 0;
-    box-shadow: inset 0 -1px 0 color-mix(in srgb, #e4c56a 42%, transparent);
-  }
-
-  body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) .fotmob .live-banner-group__list .lo-meta,
-  body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) .fotmob .live-banner-group__list .lo-meta--narrative {
-    background-image:
-      radial-gradient(circle at 8px 3px, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.3px),
-      radial-gradient(circle at 22px 5px, rgba(255, 255, 255, 0.4) 0 0.8px, transparent 1.1px),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 72%, transparent 100%),
-      linear-gradient(90deg, color-mix(in srgb, #e4c56a 18%, transparent), transparent 26%, transparent 74%, color-mix(in srgb, #e4c56a 12%, transparent));
-    box-shadow: inset 0 -1px 0 color-mix(in srgb, #e4c56a 32%, transparent);
   }
 }
 
