@@ -1,0 +1,236 @@
+/* Win December — script hero and the December-only sections.
+ * The league table reuses the standings table classes, so this file
+ * does not restyle form dots or other semantic colour chips. */
+
+.win-december {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.win-december-hero {
+  padding: 8px 2px 2px;
+}
+
+.win-december-hero__kicker {
+  margin: 0 0 4px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fm-muted);
+}
+
+.win-december-hero__title {
+  margin: 0;
+  font-family: 'Mountains of Christmas', Caveat, 'Segoe Script', cursive;
+  font-weight: 700;
+  font-size: clamp(2.15rem, 6.4vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  color: #8e1d36;
+}
+
+.fotmob:not([data-theme='light']) .win-december-hero__title {
+  color: #f3e2b0;
+}
+
+body[data-tclot-festive='christmas'] .fotmob:not([data-theme='light']) .win-december-hero__title {
+  color: var(--xmas-gold-bright, #e4c56a);
+}
+
+body[data-tclot-festive='christmas'] .fotmob[data-theme='light'] .win-december-hero__title {
+  color: var(--xmas-cranberry, #8e1d36);
+}
+
+.win-december-hero__script {
+  display: inline;
+}
+
+.win-december-hero__ch {
+  display: inline-block;
+  white-space: pre;
+}
+
+.win-december-hero.is-writing .win-december-hero__ch {
+  animation: win-december-ink 0.38s ease-out both;
+}
+
+@keyframes win-december-ink {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.win-december-hero__swoosh {
+  display: block;
+  width: min(100%, 240px);
+  height: 12px;
+  margin: 2px 0 0;
+  color: currentColor;
+  opacity: 0.8;
+}
+
+.win-december-hero__swoosh path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.win-december-hero.is-writing .win-december-hero__swoosh path {
+  stroke-dashoffset: 1;
+  animation: win-december-stroke 1.05s ease-out 1.25s 1 forwards;
+}
+
+@keyframes win-december-stroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win-december-hero.is-writing .win-december-hero__ch,
+  .win-december-hero.is-writing .win-december-hero__swoosh path {
+    animation: none;
+    clip-path: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+.win-december-hero__window {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--fm-muted);
+}
+
+.win-december-empty {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--fm-border);
+  background: var(--fm-card);
+  color: var(--fm-text);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.win-december-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.win-december-highlight {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--fm-border);
+  background: var(--fm-card);
+}
+
+.win-december-highlight .standings-stats-eyebrow {
+  margin-bottom: 6px;
+}
+
+.win-december-highlight__value {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--fm-text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.win-december-highlight__detail {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--fm-muted);
+}
+
+.win-december-mini {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.84rem;
+}
+
+.win-december-mini th,
+.win-december-mini td {
+  padding: 8px 6px;
+  text-align: right;
+  border-bottom: 1px solid var(--fm-border);
+  vertical-align: middle;
+}
+
+.win-december-mini th:first-child,
+.win-december-mini td:first-child {
+  text-align: left;
+}
+
+.win-december-mini th {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fm-muted);
+}
+
+.win-december-mini__team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.win-december-mini__team .team-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.win-december-mini__num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.win-december-waivers__moves {
+  margin: 0;
+  padding: 0 0 8px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--fm-text);
+  overflow-wrap: anywhere;
+}
+
+.win-december-waivers__moves p {
+  margin: 0 0 4px;
+}
+
+.win-december-waivers__label {
+  font-weight: 700;
+  color: var(--fm-muted);
+}
+
+.win-december-note {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--fm-muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 767px) {
+  .win-december-hero {
+    padding-inline: 0;
+  }
+
+  .win-december-highlights {
+    grid-template-columns: 1fr;
+  }
+}

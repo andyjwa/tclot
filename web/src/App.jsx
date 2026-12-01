@@ -588,6 +588,7 @@ import {
 } from './h2hScheduleGw.js'
 import { StandingsScheduleSubview } from './StandingsScheduleSubview.jsx'
 import { StandingsStatsSubview } from './StandingsStatsSubview.jsx'
+import { WinDecemberView } from './WinDecemberView.jsx'
 import { PlayersWorkbench } from './PlayersWorkbench.jsx'
 import { CompactSelectPill } from './CompactSelectPill.jsx'
 import {
@@ -2663,6 +2664,7 @@ function App() {
     gwWeeksAtFirst = [],
     gwWeeksAtLast = [],
     leagueDataBuiltAt = null,
+    fixtures: leagueFixtures = [],
   } = data ?? {}
   const leagueEntries = data?.leagueEntries ?? EMPTY_LEAGUE_ENTRIES
   const [dashboardView, setDashboardView] = useState(initialDashboardViewForViewport) // standings | teamSelection | hall | fplLive | players | more | settings
@@ -2709,15 +2711,14 @@ function App() {
   const [fplLiveLandingGw, setFplLiveLandingGw] = useState(null)
   const [waiverGwView, setWaiverGwView] = useState(null)
   /** latest = rich cards; summary = compact share / screenshot layout */
-  /** Standings sub-tab nav (Phase 2 redesign): `'table' | 'schedule' | 'stats'`.
+  /** Standings sub-tab nav: `'table' | 'schedule' | 'stats' | 'december'`.
    * Persisted in `sessionStorage` so a refresh keeps the user on the
-   * sub-tab they were viewing. Default `'table'`. Earlier `'schedule'
-   * | 'stats'` values still resolve unchanged (forward-compatible). */
+   * sub-tab they were viewing. Default `'table'`. */
   const [standingsSubView, setStandingsSubView] = useState(() => {
     if (typeof window === 'undefined') return 'table'
     try {
       const v = window.sessionStorage.getItem('standingsSubView')
-      if (v === 'table' || v === 'schedule' || v === 'stats') return v
+      if (v === 'table' || v === 'schedule' || v === 'stats' || v === 'december') return v
     } catch {
       /* ignore */
     }
@@ -2845,8 +2846,7 @@ function App() {
   }, [themePref])
 
   /** Persist Standings sub-tab choice in `sessionStorage` so a refresh keeps
-   * the user where they were. Per spec: only persists `schedule` / `stats`
-   * (no `form` value possible). */
+   * the user where they were. */
   useEffect(() => {
     if (typeof window === 'undefined') return
     try {
@@ -3632,6 +3632,20 @@ function App() {
                   >
                     Stats
                   </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    id="tab-standings-december"
+                    aria-selected={standingsSubView === 'december'}
+                    aria-controls="standings-subview-panel"
+                    className={
+                      'subnav__tab' +
+                      (standingsSubView === 'december' ? ' subnav__tab--active' : '')
+                    }
+                    onClick={() => setStandingsSubView('december')}
+                  >
+                    Win December
+                  </button>
                 </div>
               </div>
 
@@ -3641,7 +3655,11 @@ function App() {
                 aria-labelledby={
                   standingsSubView === 'stats'
                     ? 'tab-standings-stats'
-                    : 'tab-standings-schedule'
+                    : standingsSubView === 'schedule'
+                      ? 'tab-standings-schedule'
+                      : standingsSubView === 'december'
+                        ? 'tab-standings-december'
+                        : 'tab-standings-table'
                 }
                 className="standings-subview-panel"
               >
@@ -3952,6 +3970,18 @@ function App() {
                     onResultsFilterChange={setScheduleResultsFilter}
                     typeFilter={scheduleTypeFilter}
                     onTypeFilterChange={setScheduleTypeFilter}
+                  />
+                ) : standingsSubView === 'december' ? (
+                  <WinDecemberView
+                    matches={matches}
+                    fixtures={leagueFixtures}
+                    events={draftBootstrapEvents.events}
+                    waiverRows={waiverOutGwRows}
+                    teams={teamsForFormSelect}
+                    teamLogoMap={teamLogoMap}
+                    kitIndexByEntry={kitIndexByEntry}
+                    colorTheme={colorTheme}
+                    myClubId={myClubId}
                   />
                 ) : (
                   <StandingsStatsSubview
