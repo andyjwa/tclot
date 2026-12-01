@@ -96,6 +96,10 @@
 }
 .lfc-root.is-open .lfc-sheet {
   transform: translateX(0);
+  /* Drop the promoted layer once the sheet has arrived. Leaving
+   * will-change: transform on the open sheet rasterises the header
+   * chips softly on iOS. */
+  will-change: auto;
 }
 .lfc-sheet.is-dragging {
   transition: none;
@@ -157,6 +161,12 @@
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
+  opacity: 1;
+  filter: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  mask-image: none;
+  -webkit-mask-image: none;
 }
 .lfc-fixstrip::-webkit-scrollbar {
   display: none;
