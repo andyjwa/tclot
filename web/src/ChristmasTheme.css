@@ -836,7 +836,49 @@ body[data-tclot-festive='christmas'] .standings-table tbody tr.standings-row--8t
 .tclot-snow.is-gifts .tclot-snow__flake--swap { background-image: var(--xmas-img-present); }
 .tclot-snow.is-canes .tclot-snow__flake--swap { background-image: var(--xmas-img-cane); }
 
-.tclot-snow--paused .tclot-snow__flake {
+/* Gift, tree, Santa, snowman. Most of the cycle is spent above the
+ * screen, so only one or two are falling at once. */
+.tclot-snow__emoji {
+  position: absolute;
+  left: var(--x);
+  top: 0;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  animation: tclot-emoji-fall var(--d) linear var(--delay) infinite;
+}
+
+.tclot-snow__emoji-glyph {
+  display: block;
+  opacity: 0.72;
+  font-family: 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif;
+  animation: tclot-emoji-sway 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes tclot-emoji-fall {
+  0%,
+  64% {
+    transform: translate3d(0, -16vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift), 112vh, 0) rotate(var(--spin));
+    opacity: 1;
+  }
+}
+
+@keyframes tclot-emoji-sway {
+  from { transform: rotate(-8deg) translateX(-2px); }
+  to { transform: rotate(9deg) translateX(3px); }
+}
+
+.tclot-snow--paused .tclot-snow__flake,
+.tclot-snow--paused .tclot-snow__emoji,
+.tclot-snow--paused .tclot-snow__emoji-glyph {
   animation-play-state: paused;
 }
 
@@ -846,11 +888,23 @@ body[data-tclot-festive='christmas'] .standings-table tbody tr.standings-row--8t
   will-change: auto;
 }
 
+.tclot-snow--static .tclot-snow__emoji,
+.tclot-snow--static .tclot-snow__emoji-glyph {
+  animation: none;
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tclot-snow__flake {
     animation: none;
     top: var(--rest);
     will-change: auto;
+  }
+
+  .tclot-snow__emoji,
+  .tclot-snow__emoji-glyph {
+    animation: none;
+    opacity: 0;
   }
 
   body[data-tclot-festive='christmas'] .tile.tile--brand-header::before {

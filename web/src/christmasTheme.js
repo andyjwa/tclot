@@ -92,6 +92,15 @@ const SNOW_FLAKES = Array.from({ length: 28 }, (_, i) => {
   }
 })
 
+/** Rare visitors. Two are in the air at most: each spends most of its
+ * cycle parked above the screen, and the delays keep their falls apart. */
+const SNOW_EMOJIS = [
+  { glyph: '🎁', x: '22%', d: '28s', delay: '0s', drift: '16px', spin: '16deg' },
+  { glyph: '🎄', x: '68%', d: '28s', delay: '-8s', drift: '-14px', spin: '-14deg' },
+  { glyph: '🎅', x: '41%', d: '28s', delay: '-16s', drift: '12px', spin: '12deg' },
+  { glyph: '⛄️', x: '84%', d: '28s', delay: '-24s', drift: '-18px', spin: '-18deg' },
+]
+
 /** Quiet snow, then a short spell of illustrated flakes. */
 const AMBIENT_BEATS = [
   { snow: '', ms: 24000 },
@@ -129,6 +138,20 @@ function mountChristmasSnow(doc, win) {
     el.style.setProperty('--o', flake.o)
     el.style.setProperty('--drift', flake.drift)
     el.style.setProperty('--rest', flake.rest)
+    root.appendChild(el)
+  }
+  for (const emoji of SNOW_EMOJIS) {
+    const el = doc.createElement('span')
+    el.className = 'tclot-snow__emoji'
+    el.style.setProperty('--x', emoji.x)
+    el.style.setProperty('--d', emoji.d)
+    el.style.setProperty('--delay', emoji.delay)
+    el.style.setProperty('--drift', emoji.drift)
+    el.style.setProperty('--spin', emoji.spin)
+    const glyph = doc.createElement('span')
+    glyph.className = 'tclot-snow__emoji-glyph'
+    glyph.textContent = emoji.glyph
+    el.appendChild(glyph)
     root.appendChild(el)
   }
   doc.body.appendChild(root)
