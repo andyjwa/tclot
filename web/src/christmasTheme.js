@@ -13,11 +13,8 @@
  *   ?theme=dark&festive=christmas   dark mode and the coat together
  *   ?festive=0                      force off (beats the date window)
  *
- * Live Scores cards are crackers while the coat is on. A temporary
- * mockup switches the cranberry paper:
- *   (omitted) and ?crackerRed=a   deep cranberry wrap
- *   ?crackerRed=b                  cranberry with a cream header band
- *   ?crackerRed=c                  richer red with a gold foil stripe
+ * Live Scores cards are cranberry crackers while the coat is on:
+ * pinched ends, gold foil, and the winning score hung as a bauble.
  *
  * Later, without a query param:
  *   - Flip CHRISTMAS_THEME_AUTO to true to enable it from 1 Dec through 6 Jan.
@@ -74,13 +71,6 @@ export function resolveChristmasTheme({
   if (stored === 'christmas') return true
   if (auto && isChristmasWindow(now)) return true
   return false
-}
-
-/** @param {string} [search] @returns {'' | 'a' | 'b' | 'c'} */
-export function resolveCrackerRed(search = '') {
-  const value = new URLSearchParams(search).get('crackerRed')
-  if (value === 'a' || value === 'b' || value === 'c') return value
-  return ''
 }
 
 /** Fixed positions so a reload doesn't reshuffle the sky. */
@@ -220,14 +210,10 @@ export function applyChristmasTheme(win = window) {
   if (!on) {
     delete doc.body.dataset.tclotFestive
     delete doc.body.dataset.tclotBanner
-    delete doc.body.dataset.tclotCrackerRed
     return false
   }
   doc.body.dataset.tclotFestive = 'christmas'
   delete doc.body.dataset.tclotBanner
-  const crackerRed = resolveCrackerRed(win.location.search)
-  if (crackerRed) doc.body.dataset.tclotCrackerRed = crackerRed
-  else delete doc.body.dataset.tclotCrackerRed
   /* The boot script in index.html paints an inline canvas colour. An inline
    * style beats the stylesheet, so drop it and let ChristmasTheme.css follow
    * light/dark as the toggle changes. */

@@ -333,8 +333,9 @@ body[data-tclot-festive='christmas'] {
     url('./assets/christmas/xmas-banner-640.jpg') type('image/jpeg') 1x,
     url('./assets/christmas/xmas-banner-960.jpg') type('image/jpeg') 2x
   );
-  --xmas-banner-pos: center 54%;
+  --xmas-banner-pos: center 12%;
   --xmas-img-hat: url('./assets/christmas/hat.webp');
+  --xmas-img-coal: url('./assets/christmas/coal.webp');
   --xmas-img-holly: url('./assets/christmas/holly.webp');
   --xmas-img-present: url('./assets/christmas/present.webp');
   --xmas-img-cane: url('./assets/christmas/cane.webp');
@@ -352,7 +353,7 @@ body[data-tclot-festive='christmas'] {
       url('./assets/christmas/xmas-banner-960.jpg') type('image/jpeg') 1x,
       url('./assets/christmas/xmas-banner-1280.jpg') type('image/jpeg') 2x
     );
-    --xmas-banner-pos: center 34%;
+    --xmas-banner-pos: center 10.5%;
   }
 }
 
@@ -374,10 +375,10 @@ body[data-tclot-festive='christmas'] .tile.tile--brand-header::before {
   z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(90deg, rgba(18, 4, 10, 0.18) 0%, rgba(18, 4, 10, 0.18) 62%, rgba(18, 4, 10, 0.5) 100%),
-    linear-gradient(180deg, rgba(28, 6, 14, 0.5) 0%, rgba(28, 6, 14, 0.28) 48%, rgba(28, 6, 14, 0.55) 100%),
+    linear-gradient(90deg, rgba(18, 4, 10, 0.06) 0%, rgba(18, 4, 10, 0.06) 72%, rgba(18, 4, 10, 0.28) 100%),
+    linear-gradient(180deg, rgba(28, 6, 14, 0.08) 0%, rgba(28, 6, 14, 0.1) 46%, rgba(28, 6, 14, 0.46) 100%),
     var(--xmas-banner);
-  background-size: cover, cover;
+  background-size: cover, cover, cover;
   background-position: center, center, var(--xmas-banner-pos);
   background-repeat: no-repeat;
   animation: tclot-banner-drift 52s ease-in-out infinite alternate;
@@ -389,8 +390,20 @@ body[data-tclot-festive='christmas'] .tile.tile--brand-header > * {
 }
 
 @keyframes tclot-banner-drift {
-  from { background-position: center, center, center 48%; }
-  to { background-position: center, center, center 58%; }
+  from { background-position: center, center, center 10%; }
+  to { background-position: center, center, center 15%; }
+}
+
+@keyframes tclot-banner-drift-desk {
+  from { background-position: center, center, center 10%; }
+  to { background-position: center, center, center 11.5%; }
+}
+
+@media (min-width: 1081px) {
+  body[data-tclot-festive='christmas'] .tile.tile--brand-header::before {
+    animation-name: tclot-banner-drift-desk;
+    background-position: center, center, center 10.5%;
+  }
 }
 
 body[data-tclot-festive='christmas'] .brand-header__status-strip {
@@ -416,12 +429,14 @@ body[data-tclot-festive='christmas'] .brand-header__pill {
 body[data-tclot-festive='christmas'] .brand-header__pill::after {
   content: '';
   position: absolute;
-  top: -12px;
-  right: 8px;
-  width: 26px;
-  height: 20px;
+  left: 9px;
+  top: -3px;
+  width: 18px;
+  height: 13px;
   background: var(--xmas-img-hat) center / contain no-repeat;
-  filter: drop-shadow(0 1px 2px rgba(20, 6, 12, 0.45));
+  transform: rotate(-14deg);
+  transform-origin: 40% 100%;
+  filter: drop-shadow(0 1px 1px rgba(20, 6, 12, 0.45));
   pointer-events: none;
 }
 
@@ -542,8 +557,7 @@ body[data-tclot-festive='christmas'] .live-banner-group__list :is(
 }
 
 /* Cracker cards. Pinched ends, gold foil twists, winning score as a
- * bauble. The paper is cranberry. ?crackerRed picks a temporary mockup;
- * omitted (and "a") is the deep wrap. The clip does not change the box. */
+ * bauble, deep cranberry wrap. The clip does not change the box. */
 body[data-tclot-festive='christmas'] .live-banner-group__list .lo-matchup {
   position: relative;
   border-color: transparent;
@@ -680,41 +694,6 @@ body[data-tclot-festive='christmas'] .live-banner-group__list .lo-hdr__half--win
     linear-gradient(#c9a24a, #c9a24a) center bottom / 1px 7px no-repeat;
 }
 
-/* b — cranberry barrel, cream header band. Ink on the band, cream below. */
-body[data-tclot-festive='christmas'][data-tclot-cracker-red='b'] .live-banner-group__list .lo-meta,
-body[data-tclot-festive='christmas'][data-tclot-cracker-red='b'] .live-banner-group__list .lo-meta--narrative {
-  background: #fff6ea;
-  box-shadow: inset 0 -1px 0 rgba(122, 29, 56, 0.28);
-}
-
-body[data-tclot-festive='christmas'][data-tclot-cracker-red='b'] .live-banner-group__list :is(
-  .lo-meta__text,
-  .lo-meta__sneak,
-  .lo-meta__hero,
-  .lo-meta__villain,
-  .lo-meta__motty
-) {
-  color: #6d1830;
-}
-
-/* c — richer red, with a gold foil stripe behind the score. */
-body[data-tclot-festive='christmas'][data-tclot-cracker-red='c'] .live-banner-group__list .lo-matchup {
-  background-color: #9a1c38;
-  background-image: linear-gradient(
-    90deg,
-    transparent calc(50% - 8px),
-    #8d6a22 calc(50% - 8px),
-    #fff6d4 calc(50% - 1px),
-    #e4c56a 50%,
-    #8d6a22 calc(50% + 8px),
-    transparent calc(50% + 8px)
-  );
-}
-
-body[data-tclot-festive='christmas'][data-tclot-cracker-red='c']:not([data-tclot-theme='light']) .live-banner-group__list .lo-matchup {
-  background-color: #861832;
-}
-
 @media (min-width: 1081px) {
   body[data-tclot-festive='christmas'] .fotmob .live-banner-group__list .lo-meta,
   body[data-tclot-festive='christmas'] .fotmob .live-banner-group__list .lo-meta--narrative {
@@ -774,6 +753,24 @@ body[data-tclot-festive='christmas'] .live-fixture-pts--lead {
 
 body[data-tclot-festive='christmas'] .standings-table tbody tr.standings-row--leader .team-name {
   animation: tclot-gold-shimmer 3.6s ease-in-out infinite;
+}
+
+/* 1st place wears the painted hat. 8th place is a lump of coal.
+ * The rank numeral stays in the cell for screen readers. */
+body[data-tclot-festive='christmas'] .standings-table tbody tr:is(.standings-row--leader, .standings-row--1st) > td.col-rank {
+  color: transparent;
+  background-image: var(--xmas-img-hat);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 18px 14px;
+}
+
+body[data-tclot-festive='christmas'] .standings-table tbody tr.standings-row--8th > td.col-rank {
+  color: transparent;
+  background-image: var(--xmas-img-coal);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 15px 15px;
 }
 
 /* ------------------------------------------------------------------ */
