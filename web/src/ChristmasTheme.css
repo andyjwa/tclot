@@ -496,23 +496,31 @@ body[data-tclot-festive='christmas'] .lfc-card__top > * {
   z-index: 1;
 }
 
-/* Other-match pills sit on the painted header. A near-solid cranberry
- * fill keeps the score readable over the reindeer. */
+/* Other-match pills sit on the painted header. A solid cream fill
+ * with dark cranberry type stays readable over the reindeer. */
 body[data-tclot-festive='christmas'] .lfc-fixstrip__chip {
-  background: rgba(54, 10, 22, 0.94);
-  border-color: rgba(255, 247, 234, 0.34);
-  color: #fff7ea;
+  background: #fbf6ee;
+  background-color: #fbf6ee;
+  border-color: rgba(58, 18, 32, 0.22);
+  color: #3a1220;
+  box-shadow: 0 1px 2px rgba(20, 6, 12, 0.28);
+  opacity: 1;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 
 body[data-tclot-festive='christmas'] .lfc-fixstrip__chip:active {
-  background: #5c1830;
+  background: #f3eadc;
+  background-color: #f3eadc;
 }
 
 body[data-tclot-festive='christmas'] .lfc-fixstrip__ab,
 body[data-tclot-festive='christmas'] .lfc-fixstrip__score {
-  color: #fff7ea;
+  color: #3a1220;
+}
+
+body[data-tclot-festive='christmas'] .lfc-fixstrip__score {
+  font-weight: 800;
 }
 
 /* Player-table milestone chips keep the Scorebook scale: green for a
