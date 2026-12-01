@@ -425,24 +425,7 @@ body[data-tclot-festive='christmas'] .brand-header__pill::after {
   pointer-events: none;
 }
 
-body[data-tclot-festive='christmas'] .live-banner-group__title {
-  position: relative;
-}
-
-body[data-tclot-festive='christmas'] .live-banner-group__title::after {
-  content: '';
-  position: absolute;
-  left: calc(100% + 6px);
-  top: 50%;
-  width: 28px;
-  height: 28px;
-  transform: translateY(-54%);
-  background: var(--xmas-img-holly) center / contain no-repeat;
-  filter: drop-shadow(0 1px 1px rgba(20, 6, 12, 0.35));
-  pointer-events: none;
-}
-
-/* Live dot stays a small cranberry bauble. Holly sits beside the title. */
+/* Live dot stays a small cranberry bauble. */
 body[data-tclot-festive='christmas'] .brand-header__status-dot,
 body[data-tclot-festive='christmas'] .subnav__dot,
 body[data-tclot-festive='christmas'] .live-banner-group__live-dot {
@@ -496,11 +479,115 @@ body[data-tclot-festive='christmas'] .lfc-card__top > * {
   z-index: 1;
 }
 
-/* Score cards: a cranberry edge and a gold hairline. Outline and inset
- * shadow do not change the card's box. */
-body[data-tclot-festive='christmas'] .lo-matchup {
-  border-color: color-mix(in srgb, var(--xmas-cranberry) 48%, var(--fm-border));
-  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--xmas-cranberry) 72%, #e4c56a);
+/* Live Scores cards: no cranberry rail. Award washes and name pills are
+ * flattened so every card has the same structure; the gold score is the
+ * winner mark. The header band is one line tall even when a message is
+ * present. */
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-matchup {
+  border-color: var(--fm-border);
+  box-shadow: none;
+  background-image: none;
+}
+
+body[data-tclot-festive='christmas'] .tclot-rail__card.is-selected {
+  border-color: #c9a24a;
+  box-shadow: inset 0 0 0 1px #c9a24a;
+}
+
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta,
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--narrative {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+  height: 28px;
+  min-height: 28px;
+  max-height: 28px;
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+  background-color: transparent;
+  background-image:
+    radial-gradient(circle at 8px 3px, rgba(255, 255, 255, 0.95) 0 1px, transparent 1.3px),
+    radial-gradient(circle at 22px 5px, rgba(255, 255, 255, 0.7) 0 0.8px, transparent 1.1px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.16) 70%, transparent 100%),
+    linear-gradient(90deg, color-mix(in srgb, #e4c56a 22%, transparent), transparent 24%, transparent 76%, color-mix(in srgb, #e4c56a 16%, transparent));
+  background-size: 36px 10px, 36px 10px, 100% 100%, 100% 100%;
+  background-repeat: repeat-x, repeat-x, no-repeat, no-repeat;
+  background-position: 0 0, 12px 0, 0 0, 0 0;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, #e4c56a 42%, transparent);
+}
+
+body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) .live-banner-group__list .lo-meta,
+body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) .live-banner-group__list .lo-meta--narrative {
+  background-image:
+    radial-gradient(circle at 8px 3px, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.3px),
+    radial-gradient(circle at 22px 5px, rgba(255, 255, 255, 0.4) 0 0.8px, transparent 1.1px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 72%, transparent 100%),
+    linear-gradient(90deg, color-mix(in srgb, #e4c56a 18%, transparent), transparent 26%, transparent 74%, color-mix(in srgb, #e4c56a 12%, transparent));
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, #e4c56a 32%, transparent);
+}
+
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta__text--end {
+  grid-column: 3;
+  justify-self: end;
+}
+
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta__narrative,
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta__sneak,
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta__hero,
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta__villain,
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta__motty {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1;
+  max-width: 100%;
+}
+
+body[data-tclot-festive='christmas'] .live-banner-group__list :is(
+  .lo-hdr__name--villain,
+  .lo-hdr__name--hero,
+  .lo-hdr__name--motty,
+  .lo-hdr__name--sneak
+) {
+  flex: initial;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--fm-text);
+  font-weight: 600;
+}
+
+@media (min-width: 1081px) {
+  body[data-tclot-festive='christmas'] .fotmob .live-banner-group__list .lo-meta,
+  body[data-tclot-festive='christmas'] .fotmob .live-banner-group__list .lo-meta--narrative {
+    margin: -16px -20px 10px;
+    padding: 0 20px;
+    height: 28px;
+    min-height: 28px;
+    max-height: 28px;
+    background-color: transparent;
+    background-image:
+      radial-gradient(circle at 8px 3px, rgba(255, 255, 255, 0.95) 0 1px, transparent 1.3px),
+      radial-gradient(circle at 22px 5px, rgba(255, 255, 255, 0.7) 0 0.8px, transparent 1.1px),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.16) 70%, transparent 100%),
+      linear-gradient(90deg, color-mix(in srgb, #e4c56a 22%, transparent), transparent 24%, transparent 76%, color-mix(in srgb, #e4c56a 16%, transparent));
+    background-size: 36px 10px, 36px 10px, 100% 100%, 100% 100%;
+    background-repeat: repeat-x, repeat-x, no-repeat, no-repeat;
+    background-position: 0 0, 12px 0, 0 0, 0 0;
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, #e4c56a 42%, transparent);
+  }
+
+  body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) .fotmob .live-banner-group__list .lo-meta,
+  body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) .fotmob .live-banner-group__list .lo-meta--narrative {
+    background-image:
+      radial-gradient(circle at 8px 3px, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.3px),
+      radial-gradient(circle at 22px 5px, rgba(255, 255, 255, 0.4) 0 0.8px, transparent 1.1px),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 72%, transparent 100%),
+      linear-gradient(90deg, color-mix(in srgb, #e4c56a 18%, transparent), transparent 26%, transparent 74%, color-mix(in srgb, #e4c56a 12%, transparent));
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, #e4c56a 32%, transparent);
+  }
 }
 
 body[data-tclot-festive='christmas'] .dashboard-content .tile:not(.tile--brand-header) {
