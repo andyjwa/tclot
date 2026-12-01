@@ -378,11 +378,12 @@ function WaiverSwapList({ moves }) {
   ))
 }
 
-/** One team's season, newest gameweek first. Each gameweek starts collapsed. */
+/** One team's season, newest gameweek first. Sections start open so the
+ *  team reads as one list with GW headings, and a tap collapses a week. */
 function WeeklyWaiverGameweeks({ gameweeks }) {
-  const [openGw, setOpenGw] = useState(() => new Set())
+  const [closedGw, setClosedGw] = useState(() => new Set())
   const toggle = (gw) =>
-    setOpenGw((prev) => {
+    setClosedGw((prev) => {
       const next = new Set(prev)
       if (next.has(gw)) next.delete(gw)
       else next.add(gw)
@@ -392,7 +393,7 @@ function WeeklyWaiverGameweeks({ gameweeks }) {
   return (
     <div className="waivers-weekly-gws">
       {(gameweeks || []).map((section) => {
-        const isOpen = openGw.has(section.gw)
+        const isOpen = !closedGw.has(section.gw)
         const label = gameWeekShortLabel(section.gw)
         return (
           <div className={'waivers-weekly-gw' + (isOpen ? ' is-open' : '')} key={section.gw}>
@@ -428,8 +429,8 @@ function WeeklyWaiverGameweeks({ gameweeks }) {
 /** Tap-a-team tiles (phone By team + iPad/desktop By team).
  *  `defaultExpanded`: iPad/desktop start open; phone stays collapsed until tapped.
  *  Expanded mode tracks a `closed` set so new GW teams stay open by default.
- *  `byGameweek`: team row count is the season total; the open body is gameweek
- *  sections (newest first), each collapsed until tapped. */
+ *  `byGameweek`: team row count is the season total; the open body is one
+ *  list of gameweeks (newest first). Each week starts open and collapses on tap. */
 function WeeklyWaiversTiles({
   groups,
   teamLogoMap,

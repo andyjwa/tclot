@@ -454,7 +454,7 @@
   padding: 0 var(--space-3) var(--space-3);
 }
 /* By team · All gameweeks: nested cream rows, same chevron and count pill
- * as the team header. Each gameweek starts collapsed. */
+ * as the team header. Sections start open and collapse on tap. */
 .waivers-weekly-gws {
   display: flex;
   flex-direction: column;
