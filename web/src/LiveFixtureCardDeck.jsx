@@ -9,6 +9,11 @@ import {
 import { createPortal } from 'react-dom';
 import { LiveFixtureCard } from './LiveFixtureCard.jsx';
 import { LiveFixtureChipStrip } from './LiveFixtureChipStrip.jsx';
+import {
+  HeaderStripSwitcher,
+  HeaderStripTicker,
+} from './LiveFixtureHeaderStripMock.jsx';
+import { headerStripVariant } from './headerStripVariant.js';
 import { FIXTURE_CARD_TABS } from './liveFixtureCardTabs.js';
 import { useOverlayDismissal } from './overlayStack.js';
 import {
@@ -207,7 +212,7 @@ export function LiveFixtureCardDeck({
       deck.querySelectorAll('.lfc-panes')[indexRef.current] ?? null;
 
     const onDown = (e) => {
-      if (e.target.closest('.lfc-fixstrip, .lfc-sheet-head')) return;
+      if (e.target.closest('.lfc-fixstrip, .lfc-sheet-head, .lfc-hs-b')) return;
       active = true;
       axis = null;
       mode = null;
@@ -346,6 +351,9 @@ export function LiveFixtureCardDeck({
 
   if (!mounted) return null;
 
+  // Phone mockups only. No param keeps the current chip strip.
+  const headerStrip = headerStripVariant();
+
   return createPortal(
     <div
       className={'fotmob lfc-root' + (shown ? ' is-open' : '')}
@@ -364,7 +372,12 @@ export function LiveFixtureCardDeck({
         aria-modal="true"
         aria-label="Live fixture"
       >
-        <div className="lfc-sheet-head">
+        <div
+          className={
+            'lfc-sheet-head' +
+            (headerStrip === 'c' ? ' lfc-sheet-head--switcher' : '')
+          }
+        >
           <button
             type="button"
             className="lfc-back"
@@ -373,7 +386,21 @@ export function LiveFixtureCardDeck({
           >
             <span aria-hidden="true">‹</span>
           </button>
-          {N > 1 ? (
+          {headerStrip === 'a' && N > 1 ? (
+            <HeaderStripTicker
+              fixtures={fixtures}
+              activeIndex={index}
+              onSelectFixture={setIndex}
+            />
+          ) : null}
+          {headerStrip === 'c' && N > 1 ? (
+            <HeaderStripSwitcher
+              fixtures={fixtures}
+              activeIndex={index}
+              onSelectFixture={setIndex}
+            />
+          ) : null}
+          {headerStrip == null && N > 1 ? (
             <LiveFixtureChipStrip
               fixtures={fixtures}
               activeIndex={index}
@@ -383,7 +410,7 @@ export function LiveFixtureCardDeck({
         </div>
         <div className="lfc-viewport">
           <div ref={deckRef} className="lfc-deck">
-            {fixtures.map((fx) => (
+            {fixtures.map((fx, i) => (
               <div className="lfc-page" key={fx.key}>
                 <LiveFixtureCard
                   fixture={fx}
@@ -391,6 +418,15 @@ export function LiveFixtureCardDeck({
                   tab={activeTabId}
                   onTabChange={handleTabChange}
                   compactHeader
+                  otherMatches={
+                    headerStrip === 'b'
+                      ? {
+                          fixtures,
+                          activeIndex: i,
+                          onSelectFixture: setIndex,
+                        }
+                      : null
+                  }
                 />
               </div>
             ))}
