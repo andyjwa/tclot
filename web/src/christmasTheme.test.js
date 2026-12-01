@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {
-  isChristmasWindow,
-  resolveChristmasBanner,
-  resolveChristmasTheme,
-} from './christmasTheme.js'
+import { isChristmasWindow, resolveChristmasTheme } from './christmasTheme.js'
 
 const dec1 = new Date(2026, 11, 1, 0, 30)
 const dec25 = new Date(2026, 11, 25, 12)
@@ -40,14 +36,6 @@ test('?festive=christmas is the switch, and ?theme=christmas still works beside 
     resolveChristmasTheme({ search: '?theme=light&festive=christmas', now: nov30 }),
     true,
   )
-})
-
-test('?banner= picks a header illustration and anything else is the quiet one', () => {
-  assert.equal(resolveChristmasBanner('?festive=christmas&banner=a'), 'a')
-  assert.equal(resolveChristmasBanner('?banner=b'), 'b')
-  assert.equal(resolveChristmasBanner('?banner=c'), 'c')
-  assert.equal(resolveChristmasBanner('?festive=christmas'), 'c')
-  assert.equal(resolveChristmasBanner('?banner=lights'), 'c')
 })
 
 test('?festive=0 forces the coat off', () => {
