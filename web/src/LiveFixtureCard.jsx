@@ -6,6 +6,7 @@ import { LiveFixtureKeyStats } from './LiveFixtureKeyStats.jsx';
 import { LiveFixtureH2hBars } from './LiveFixtureH2hBars.jsx';
 import { LiveFixtureOdds } from './LiveFixtureOdds.jsx';
 import { LiveFixtureMatchSplit } from './LiveFixtureMatchSplit.jsx';
+import { OtherMatchesRow } from './LiveFixtureHeaderStripMock.jsx';
 import { FIXTURE_CARD_TABS } from './liveFixtureCardTabs.js';
 
 /** Per-side caption beneath the team name in the scorehead. */
@@ -39,8 +40,10 @@ function teamSubText(remaining, isLeader, settled) {
  *   onTabChange?: (id: string) => void,
  *   onBack?: () => void,
  *   compactHeader?: boolean,
+ *   otherMatches?: { fixtures: object[], activeIndex: number, onSelectFixture: (i: number) => void } | null,
  * }} props
  * @param compactHeader When true, deck renders back + fixture strip; card uses compact scorehead.
+ * @param otherMatches Temporary `?headerStrip=b` row. Null leaves the Match tab unchanged.
  */
 export function LiveFixtureCard({
   fixture,
@@ -49,6 +52,7 @@ export function LiveFixtureCard({
   onTabChange,
   onBack,
   compactHeader = false,
+  otherMatches = null,
 }) {
   const [localTab, setLocalTab] = useState('match');
   const [side, setSide] = useState('home');
@@ -279,6 +283,14 @@ export function LiveFixtureCard({
           style={{ transform: `translateX(${-tabIdx * 100}%)` }}
         >
           <div className="lfc-card__scroll lfc-pane" inert={activeTab !== 'match'}>
+            {otherMatches ? (
+              <OtherMatchesRow
+                fixtures={otherMatches.fixtures}
+                activeIndex={otherMatches.activeIndex}
+                onSelectFixture={otherMatches.onSelectFixture}
+                ctx={ctx}
+              />
+            ) : null}
             <LiveFixtureMatchSplit
               fixture={fixture}
               ctx={ctx}

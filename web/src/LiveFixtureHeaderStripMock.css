@@ -1,0 +1,309 @@
+/* Temporary fixture-header mockups (?headerStrip=a|b|c).
+   The default chip strip (.lfc-fixstrip) is untouched. */
+
+/* ---- A: crisp ticker on the green header ---- */
+.lfc-hs-a {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.lfc-hs-a__scroller {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 2px;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+.lfc-hs-a__scroller::-webkit-scrollbar {
+  display: none;
+}
+.lfc-hs-a__chip {
+  appearance: none;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1.5px solid #fdfaf0;
+  background: transparent;
+  color: #fdfaf0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+.lfc-hs-a__chip.is-current {
+  background: #fdfaf0;
+  color: #17402f;
+  border-color: #fdfaf0;
+}
+.lfc-hs-a__score {
+  font-weight: 800;
+}
+.lfc-hs-a__chip:focus-visible {
+  outline: 2px solid #ffd27a;
+  outline-offset: 1px;
+}
+/* Fade the chips themselves so a score leaving the row dissolves
+   instead of ending on a hard clip. */
+.lfc-hs-a.is-overflow-right .lfc-hs-a__scroller {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+.lfc-hs-a.is-overflow-left .lfc-hs-a__scroller {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 18px);
+  mask-image: linear-gradient(to right, transparent, #000 18px);
+}
+.lfc-hs-a.is-overflow-left.is-overflow-right .lfc-hs-a__scroller {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 18px,
+    #000 calc(100% - 28px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 18px,
+    #000 calc(100% - 28px),
+    transparent
+  );
+}
+
+.lfc-hs-live {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffd27a;
+  flex: none;
+}
+.lfc-hs-a__chip.is-current .lfc-hs-live {
+  background: #b8860b;
+}
+
+/* ---- B: cream score cards under the Match tab ---- */
+.lfc-hs-b {
+  margin: 0 0 12px;
+  touch-action: manipulation;
+}
+.lfc-hs-b__label {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #17402f;
+}
+.fotmob:not([data-theme='light']) .lfc-hs-b__label {
+  color: #fdfaf0;
+}
+.lfc-hs-b__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.lfc-hs-b__card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px 6px 7px;
+  border-radius: 10px;
+  border: 1px solid var(--fm-border, #ddd5b8);
+  background: var(--fm-card, #fdfaf0);
+  color: var(--fm-text-strong, #1a231a);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lfc-hs-b__card:focus-visible {
+  outline: 2px solid #17402f;
+  outline-offset: 1px;
+}
+.lfc-hs-b__side {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 600;
+}
+.lfc-hs-b__side.is-win {
+  font-weight: 800;
+}
+.lfc-hs-b__card .team-avatar-frame--sm {
+  width: 18px;
+  height: 18px;
+}
+.lfc-hs-b__ab {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+.lfc-hs-b__pts {
+  flex: none;
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* ---- C: prev / next with a results menu ---- */
+.lfc-sheet-head--switcher {
+  position: relative;
+  z-index: 4;
+  overflow: visible;
+  gap: 8px;
+  padding-right: 8px;
+}
+.lfc-hs-c {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.lfc-hs-c__side {
+  appearance: none;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: #fdfaf0;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+.lfc-hs-c__side--next {
+  justify-content: flex-end;
+}
+.lfc-hs-c__score {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.lfc-hs-c__chev {
+  flex: none;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+}
+.lfc-hs-c__menu-btn {
+  appearance: none;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1.5px solid #fdfaf0;
+  background: transparent;
+  color: #fdfaf0;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lfc-hs-c__menu-btn.is-open,
+.lfc-hs-c__side:focus-visible,
+.lfc-hs-c__menu-btn:focus-visible {
+  outline: 2px solid #ffd27a;
+  outline-offset: 1px;
+}
+@media (max-width: 380px) {
+  .lfc-hs-c__side {
+    font-size: 11.5px;
+  }
+  .lfc-hs-c__score {
+    gap: 3px;
+  }
+  .lfc-hs-a__chip {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+}
+.lfc-hs-c__menu-btn.is-open {
+  background: #fdfaf0;
+  color: #17402f;
+}
+.lfc-hs-c__menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: #fdfaf0;
+  color: #17402f;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(18, 32, 24, 0.28);
+}
+.lfc-hs-c__option {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lfc-hs-c__option.is-current {
+  background: #17402f;
+  color: #fdfaf0;
+}
+.lfc-hs-c__option-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.lfc-hs-c__option-names {
+  font-size: 11px;
+  font-weight: 600;
+  color: #3e5a49;
+}
+.lfc-hs-c__option.is-current .lfc-hs-c__option-names {
+  color: #fdfaf0;
+}
+.lfc-hs-c__now {
+  margin-left: 6px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 9px;
+}
