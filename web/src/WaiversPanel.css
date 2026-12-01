@@ -8,8 +8,9 @@
 .waivers-player {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 2px;
   min-width: 0;
+  width: 100%;
 }
 .waivers-player-with-fa {
   display: inline-flex;
@@ -44,42 +45,51 @@
   color: var(--text-muted);
 }
 .waivers-crest--out { opacity: 0.85; }
-.waivers-player__name {
-  font-size: var(--text-md);
+.waivers-player__name,
+button.player-history-name-btn.waivers-player__name {
+  flex: 1 1 auto;
+  font-size: 11px;
   font-weight: 600;
   color: var(--text-strong);
-  white-space: nowrap;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
   min-width: 0;
 }
 /* Fixed-width arrow box so the in/out arrows form a clean vertical column and
  * every club badge lines up just to the right of it, row-to-row. */
 .waivers-dir {
-  font-size: var(--text-sm);
+  font-size: 10px;
   font-weight: 800;
   flex: 0 0 auto;
-  width: 0.85em;
+  width: 0.65em;
   text-align: center;
 }
 .waivers-dir--in { color: var(--data-positive); }
 .waivers-dir--out { color: var(--data-negative); }
 
-/* Boxed short-position badge (GKP / DEF / MID / FWD) beside the player
- * name — same recipe as the player-detail hero badge
- * (`.pdetail-p__hero-pos` in PlayerDetailView.css): cream surface,
- * 1px border, monospace caps. Sized small so it never grows the row. */
-.waivers-pos-chip {
+/* Single-letter position square (G/D/M/F). On a swap with one shared
+ * position it sits at the left edge of the row, before the in-arrow. */
+.waivers-pos-chip,
+.position-chip.waivers-pos-letter {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  height: 15px;
-  padding: 0 4px;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  padding: 0;
   font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
   font-size: 9px;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   background: var(--surface-2);
   color: var(--text-muted);
   border: 1px solid var(--border);
@@ -503,10 +513,24 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2);
+  gap: 4px;
+  padding: 6px;
   border-radius: var(--r-sm);
   background: var(--wv-inset, var(--surface-2));
+}
+/* Shared position sits on the left edge, before the in-arrow. */
+.waivers-swap--shared-pos {
+  grid-template-columns: auto 1fr 1fr;
+}
+.waivers-io {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.waivers-io > .waivers-player {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 /* iPad/desktop By team uses the same single-column tiles as phone. Cap the
  * In/Out swap row so it keeps phone-like density instead of stretching the
@@ -517,72 +541,7 @@
     max-width: 28rem;
   }
 }
-/* Dense 2-col swap inside mobile tiles: tighten the player cells so real
- * (longer) player names keep more room before truncating, and drop the
- * name down a size step so two players + arrows + position letters
- * comfortably co-exist on one row at 360px viewports. */
-.waivers-swap .waivers-player { gap: var(--space-1); }
-.waivers-swap .waivers-player__name { font-size: var(--text-sm); }
-
-/* Temporary `?swapRow=` mock for every weekly swap row (All swaps, By team,
- * one gameweek, and All). Default layout above is unchanged when the param
- * is absent. Both options use a single-letter square position chip. */
-.waivers-swap-row--a .waivers-pos-letter,
-.waivers-swap-row--b .waivers-pos-letter {
-  width: 14px;
-  height: 14px;
-  min-width: 14px;
-  padding: 0;
-  letter-spacing: 0;
-  font-size: 9px;
-  line-height: 1;
-  border-radius: 3px;
-  box-sizing: border-box;
-}
-.waivers-swap-row--a .waivers-swap,
-.waivers-swap-row--b .waivers-swap {
-  gap: 4px;
-  padding: 6px;
-}
-.waivers-swap-row--a .waivers-swap .waivers-player,
-.waivers-swap-row--a .waivers-weekly__table .waivers-player {
-  width: 100%;
-  gap: 1px;
-}
-.waivers-swap-row--b .waivers-swap .waivers-player,
-.waivers-swap-row--b .waivers-weekly__table .waivers-player {
-  width: 100%;
-  gap: 2px;
-}
-.waivers-swap-row--a .waivers-dir,
-.waivers-swap-row--b .waivers-dir {
-  width: 0.7em;
-}
-/* (a) Current one-line row, tightened so the name keeps the free space. */
-.waivers-swap-row--a .waivers-swap .waivers-player__name,
-.waivers-swap-row--a .waivers-weekly__table .waivers-player__name {
-  flex: 1 1 auto;
-}
-/* (b) Smaller name, compacted arrow, and a second line when the name
- * needs it. The button's default `display: inline` would ignore the clamp. */
-.waivers-swap-row--b .waivers-dir {
-  font-size: 10px;
-  width: 0.65em;
-}
-.waivers-swap-row--b .waivers-swap .waivers-player__name,
-.waivers-swap-row--b .waivers-weekly__table .waivers-player__name,
-.waivers-swap-row--b .waivers-swap button.player-history-name-btn.waivers-player__name,
-.waivers-swap-row--b .waivers-weekly__table button.player-history-name-btn.waivers-player__name {
-  flex: 1 1 auto;
-  font-size: 11px;
-  line-height: 1.15;
-  white-space: normal;
-  overflow-wrap: break-word;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
+/* Swap rows use the compact player cell (11px name, 14px crest, 2px gap). */
 
 /* ── Section 3 · first-picks table (fixed-height scroller) ── */
 .waivers-first { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
@@ -805,11 +764,15 @@
   justify-self: center;
   min-width: 0;
 }
-.waivers-share .waivers-pos-chip {
-  height: 15px;
-  padding: 0 3px;
+.waivers-share .waivers-pos-chip,
+.waivers-share .position-chip.waivers-pos-letter,
+.waivers-share .waivers-pos-letter {
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  padding: 0;
   font-size: 9px;
-  letter-spacing: 0.03em;
+  letter-spacing: 0;
 }
 .waivers-share__player {
   display: flex;
@@ -817,17 +780,17 @@
   gap: 5px;
   min-width: 0;
 }
-.waivers-share__crest {
+.waivers-share__crest,
+.waivers-share__crest--out {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
   border-radius: var(--r-circle);
   overflow: hidden;
 }
-.waivers-share__crest--out { width: 16px; height: 16px; }
 .waivers-share__crest img,
 .waivers-share__crest .pl-kit-badge { width: 100%; height: 100%; object-fit: contain; }
 .waivers-share__crest .pl-kit-fallback {
@@ -838,9 +801,14 @@
 .waivers-share__name {
   flex: 1 1 0;
   font-weight: 600;
-  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
   min-width: 0;
 }
 .waivers-share__name--out { color: var(--text-muted); font-weight: 500; }
@@ -873,7 +841,7 @@
 }
 /* Density presets: stack tight; scale type/crests as row count grows. */
 .waivers-share--airy { font-size: var(--text-sm); }
-.waivers-share--airy .waivers-share__name { font-size: var(--text-sm); }
+.waivers-share--airy .waivers-share__name { font-size: 11px; }
 .waivers-share--airy .waivers-share__marker { font-size: var(--text-sm); }
 .waivers-share--compact { font-size: var(--text-xs); }
 .waivers-share--compact .waivers-share__row {
@@ -886,11 +854,13 @@
 .waivers-share--compact .waivers-share__owner { gap: 2px; }
 .waivers-share--compact .waivers-share__owner-abbr { font-size: 8px; }
 .waivers-share--compact .waivers-pos-chip {
+  width: 14px;
   height: 14px;
-  padding: 0 3px;
-  font-size: 8px;
+  min-width: 14px;
+  padding: 0;
+  font-size: 9px;
 }
-.waivers-share--compact .waivers-share__crest { width: 16px; height: 16px; }
+.waivers-share--compact .waivers-share__crest,
 .waivers-share--compact .waivers-share__crest--out { width: 14px; height: 14px; }
 .waivers-share--compact .waivers-share__tag { padding: 1px 3px; }
 .waivers-share--compact .waivers-share__name { font-size: var(--text-xs); }
@@ -910,12 +880,14 @@
 .waivers-share--dense .waivers-share__owner { gap: 2px; }
 .waivers-share--dense .waivers-share__owner-abbr { font-size: 8px; }
 .waivers-share--dense .waivers-pos-chip {
-  height: 13px;
-  padding: 0 2px;
-  font-size: 8px;
+  width: 14px;
+  height: 14px;
+  min-width: 14px;
+  padding: 0;
+  font-size: 9px;
 }
-.waivers-share--dense .waivers-share__crest { width: 14px; height: 14px; }
-.waivers-share--dense .waivers-share__crest--out { width: 12px; height: 12px; }
+.waivers-share--dense .waivers-share__crest,
+.waivers-share--dense .waivers-share__crest--out { width: 14px; height: 14px; }
 .waivers-share--dense .waivers-share__tag { padding: 0 2px; font-size: 9px; }
 .waivers-share--dense .waivers-share__name { font-size: 11px; line-height: 1.15; }
 .waivers-share--dense .waivers-share__marker { font-size: 11px; }
