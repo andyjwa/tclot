@@ -1,0 +1,662 @@
+/*
+ * Temporary Live Scores card mockups.
+ * Switch with ?cardStyle=a|b|c|d on the TCLOT tab. No param keeps production.
+ * Scoped to .live-banner-group-tile so Live Odds and the match header stay put.
+ *
+ * A — solid header green, cream type, gold for the leading score.
+ * B — lifted surface, shadow, score chip, accent bar on the leading side.
+ * C — green band for ranks and taunts, split sage / warm body.
+ * D — compact full-width rows with solid fills and dividers.
+ */
+
+/* ---------------------------------------------------------------- A/B/C shell
+   Desktop otherwise flattens these into one cream slab. While a mockup is
+   on, each fixture is its own card again and the Live Scores title stays. */
+body .fotmob .live-banner-group-tile--style-a,
+body .fotmob .live-banner-group-tile--style-b,
+body .fotmob .live-banner-group-tile--style-c {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 16px !important;
+  overflow: visible !important;
+}
+
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__head,
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__head,
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__head {
+  padding: 0 0 2px !important;
+  border-bottom: 0 !important;
+}
+
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list,
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list,
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list {
+  gap: 10px;
+}
+
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-matchup,
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-matchup,
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-matchup {
+  margin: 0;
+  overflow: hidden;
+  border-top: 0;
+  background-image: none;
+}
+
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-matchup--nav:hover,
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-matchup--nav:focus-within,
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-matchup--nav:hover,
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-matchup--nav:focus-within,
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-matchup--nav:hover,
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-matchup--nav:focus-within,
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup--nav:hover,
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup--nav:focus-within {
+  border-color: inherit;
+}
+
+/* ============================================================ A
+   Solid racing green (the header band). Same card in light and dark;
+   a mint edge keeps it from sinking into the dark page. */
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-matchup {
+  background: #17402f;
+  border: 1px solid #17402f;
+  border-radius: 14px;
+  box-shadow: 0 8px 18px rgba(23, 64, 47, 0.16);
+  color: #f4f6f0;
+}
+
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-a .live-banner-group__list .lo-matchup {
+  background: #1b4a36;
+  border-color: #8fc9a8;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+}
+
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-matchup__head {
+  padding: 11px 12px 12px;
+}
+
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-meta {
+  margin: 0 0 10px;
+  padding: 0;
+  background: transparent;
+}
+
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-meta__text {
+  color: rgba(244, 246, 240, 0.78);
+}
+
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-meta__villain {
+  color: #e4d8ff;
+}
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-meta__hero {
+  color: #f6d7a8;
+}
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-meta__motty {
+  color: #f3d48a;
+}
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-meta__sneak {
+  color: #d5e7b0;
+}
+
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-hdr__name {
+  color: #f4f6f0;
+}
+
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-hdr__name--villain {
+  background: #e4d8ff;
+  color: #2a2140;
+}
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-hdr__name--hero {
+  background: #f6d7a8;
+  color: #3d2a08;
+}
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-hdr__name--motty {
+  background: #f3d48a;
+  color: #3d2c08;
+}
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-hdr__name--sneak {
+  background: #d5e7b0;
+  color: #1c2910;
+}
+
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-hdr__score {
+  color: #f8faf4;
+}
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-hdr__sep {
+  color: rgba(244, 246, 240, 0.55);
+}
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-hdr__half--winner {
+  background: #e8c56b;
+  box-shadow: 0 0 0 0.15em #e8c56b;
+  color: #17402f;
+}
+
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-hdr__crest .team-avatar-frame {
+  box-shadow: 0 0 0 2px rgba(244, 246, 240, 0.55);
+}
+
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-gauge__label {
+  color: rgba(244, 246, 240, 0.72);
+}
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-gauge__label--ft {
+  color: #f4f6f0;
+}
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-gauge__side {
+  background: rgba(244, 246, 240, 0.2);
+}
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-gauge__fill,
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-gauge__fill--ft {
+  background: #d7e8c4;
+}
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-gauge__notch {
+  background: rgba(244, 246, 240, 0.45);
+}
+
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-matchup--nav:hover,
+body .fotmob .live-banner-group-tile--style-a .live-banner-group__list .lo-matchup--nav:focus-within {
+  background: #1d4d38;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-a .live-banner-group__list .lo-matchup--nav:hover,
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-a .live-banner-group__list .lo-matchup--nav:focus-within {
+  background: #226044;
+}
+
+/* ============================================================ B
+   Lifted paper (light) or lifted green surface (dark), a solid score
+   chip, and a bar on the outer edge of whichever side is leading. */
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-matchup {
+  background: #fffcf6;
+  border: 1px solid rgba(23, 64, 47, 0.08);
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(23, 64, 47, 0.1);
+  color: #1a231a;
+}
+
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-matchup {
+  background: #24312a;
+  border-color: #3e5648;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+  color: #f4f6f0;
+}
+
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-matchup--lead-home {
+  border-left: 5px solid #17402f;
+}
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-matchup--lead-away {
+  border-right: 5px solid #17402f;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-matchup--lead-home {
+  border-left-color: #e2c16a;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-matchup--lead-away {
+  border-right-color: #e2c16a;
+}
+
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-matchup__head {
+  padding: 10px 12px 12px;
+}
+
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-meta {
+  margin: 0 0 8px;
+  padding: 0;
+  background: transparent;
+}
+
+/* Long taunts wrap in the middle. Ranks and FT keep their width. */
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-meta--narrative {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-meta__villain,
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-meta__hero,
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-meta__motty,
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-meta__sneak {
+  white-space: normal;
+}
+
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-meta__text {
+  color: #6d6a52;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-meta__text {
+  color: rgba(235, 236, 222, 0.72);
+}
+
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__name {
+  color: #1a231a;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__name {
+  color: #f4f6f0;
+}
+
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__score {
+  width: auto;
+  padding: 2px 5px 3px;
+  border-radius: 8px;
+  background: #17402f;
+  color: #f4f6f0;
+  font-size: 1rem;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__score {
+  background: #f6f1e2;
+  color: #17402f;
+}
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__sep {
+  color: rgba(244, 246, 240, 0.7);
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__sep {
+  color: rgba(23, 64, 47, 0.45);
+}
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__half--winner {
+  background: #e8c56b;
+  box-shadow: none;
+  color: #17402f;
+  border-radius: 0.28em;
+  padding: 0 0.12em;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__half--winner {
+  background: #17402f;
+  box-shadow: none;
+  color: #f6d98a;
+}
+
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-gauge__label {
+  color: #6d6a52;
+}
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-gauge__label--ft {
+  color: #17402f;
+}
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-gauge__side {
+  background: rgba(23, 64, 47, 0.14);
+}
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-gauge__fill,
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-gauge__fill--ft {
+  background: #17402f;
+}
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-gauge__notch {
+  background: rgba(23, 64, 47, 0.35);
+}
+
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-gauge__label {
+  color: rgba(235, 236, 222, 0.7);
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-gauge__label--ft {
+  color: #e2c16a;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-gauge__side {
+  background: rgba(244, 246, 240, 0.16);
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-gauge__fill,
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-gauge__fill--ft {
+  background: #8fc9a8;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-gauge__notch {
+  background: rgba(244, 246, 240, 0.4);
+}
+
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-matchup--nav:hover,
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-matchup--nav:focus-within {
+  background: #fff;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-matchup--nav:hover,
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-matchup--nav:focus-within {
+  background: #2c3b33;
+}
+
+/* Name pills mix against --fm-card, which is the page card, not this
+   lifted surface. Repaint them so they stay readable on the new fill. */
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__name--villain {
+  background: #e4d8f5;
+  color: #4c3d72;
+}
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__name--hero {
+  background: #f6e2bf;
+  color: #8a4e08;
+}
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__name--motty {
+  background: #f3ddaa;
+  color: #7a5610;
+}
+body .fotmob .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__name--sneak {
+  background: #dce6c4;
+  color: #3a4a22;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__name--villain {
+  background: #3a3350;
+  color: #e4d8ff;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__name--hero {
+  background: #4a3a1c;
+  color: #f6d7a8;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__name--motty {
+  background: #4a3c18;
+  color: #f3d48a;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-b .live-banner-group__list .lo-hdr__name--sneak {
+  background: #2e3b22;
+  color: #d5e7b0;
+}
+
+/* ============================================================ C
+   Green band holds ranks, the taunt and FT. The body splits sage
+   toward the home side and warm gold toward the away side. */
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-matchup {
+  border: 1px solid #d5ccb0;
+  border-radius: 14px;
+  background: #f7f4ea;
+  box-shadow: 0 1px 2px rgba(23, 64, 47, 0.06);
+}
+
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-matchup {
+  border-color: #3e5648;
+  background: #1e2620;
+  box-shadow: none;
+}
+
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-matchup__head {
+  padding: 0 0 12px;
+  /* Tint lives at the outer edges so the score and names sit on one paper. */
+  background: linear-gradient(
+    90deg,
+    #d7e6d6 0%,
+    #f7f4ea 32%,
+    #f7f4ea 68%,
+    #f3e4c4 100%
+  );
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-matchup__head {
+  background: linear-gradient(
+    90deg,
+    #2a4636 0%,
+    #1e2620 34%,
+    #1e2620 66%,
+    #3a3224 100%
+  );
+}
+
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-meta {
+  margin: 0 0 12px;
+  padding: 8px 14px 9px;
+  background: #17402f;
+  border-bottom: 1px solid rgba(232, 197, 107, 0.45);
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-meta {
+  background: #123528;
+  border-bottom-color: rgba(226, 193, 106, 0.55);
+}
+
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-meta__text {
+  color: rgba(244, 246, 240, 0.82);
+}
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-meta__villain {
+  color: #e4d8ff;
+}
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-meta__hero {
+  color: #f6d7a8;
+}
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-meta__motty {
+  color: #f3d48a;
+}
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-meta__sneak {
+  color: #d5e7b0;
+}
+
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr,
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-gauge {
+  margin-left: 12px;
+  margin-right: 12px;
+}
+
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr__name {
+  color: #1a231a;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr__name {
+  color: #f4f6f0;
+}
+
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr__score {
+  color: #1a231a;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr__score {
+  color: #f8faf4;
+}
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr__half--winner {
+  background: #17402f;
+  box-shadow: 0 0 0 0.14em #17402f;
+  color: #f4f6f0;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr__half--winner {
+  background: #e8c56b;
+  box-shadow: 0 0 0 0.14em #e8c56b;
+  color: #17402f;
+}
+
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr__name--villain {
+  background: #e4d8f5;
+  color: #4c3d72;
+}
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr__name--hero {
+  background: #f6e2bf;
+  color: #8a4e08;
+}
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr__name--motty {
+  background: #f3ddaa;
+  color: #7a5610;
+}
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr__name--sneak {
+  background: #dce6c4;
+  color: #3a4a22;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr__name--villain {
+  background: #3d3554;
+  color: #e4d8ff;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr__name--hero,
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr__name--motty {
+  background: #4a3c18;
+  color: #f6d7a8;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-hdr__name--sneak {
+  background: #314228;
+  color: #d5e7b0;
+}
+
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-gauge__label {
+  color: #5e624e;
+}
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-gauge__label--ft {
+  color: #17402f;
+}
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-gauge__side {
+  background: rgba(23, 64, 47, 0.16);
+}
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-gauge__fill,
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-gauge__fill--ft {
+  background: #17402f;
+}
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-gauge__notch {
+  background: rgba(23, 64, 47, 0.4);
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-gauge__label {
+  color: rgba(235, 236, 222, 0.7);
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-gauge__label--ft {
+  color: #e2c16a;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-gauge__side {
+  background: rgba(244, 246, 240, 0.16);
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-gauge__fill,
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-gauge__fill--ft {
+  background: #8fc9a8;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-gauge__notch {
+  background: rgba(244, 246, 240, 0.45);
+}
+
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-matchup--nav:hover .lo-matchup__head,
+body .fotmob .live-banner-group-tile--style-c .live-banner-group__list .lo-matchup--nav:focus-within .lo-matchup__head {
+  filter: brightness(0.98);
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-matchup--nav:hover .lo-matchup__head,
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-c .live-banner-group__list .lo-matchup--nav:focus-within .lo-matchup__head {
+  filter: brightness(1.08);
+}
+
+/* ============================================================ D
+   One slab of full-width rows. Phone draws the slab; desktop keeps
+   the existing section card and only changes the rows inside it. */
+body .fotmob .live-banner-group-tile--style-d {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__head {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list {
+  gap: 0;
+  border: 1px solid #c9bf9a;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fbf7ec;
+}
+
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list {
+  border-color: #4a5e50;
+  background: #1e2620;
+}
+
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid #c9bf9a;
+  background: #fbf7ec;
+  background-image: none;
+  box-shadow: none;
+}
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup:first-child {
+  border-top: 0;
+}
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup:nth-child(even) {
+  background: #f3ecda;
+}
+
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup {
+  border-top-color: #4a5e50;
+  background: #1e2620;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup:nth-child(even) {
+  background: #26312a;
+}
+
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup__head {
+  padding: 8px 14px 10px;
+}
+
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-meta {
+  margin: 0 0 6px;
+  padding: 0;
+  background: transparent;
+}
+
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-gauge {
+  margin-top: 6px;
+}
+
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-hdr__score {
+  width: auto;
+  min-width: 4.4em;
+  padding: 2px 7px 3px;
+  border-radius: 6px;
+  background: #17402f;
+  color: #f4f6f0;
+}
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-hdr__sep {
+  color: rgba(244, 246, 240, 0.7);
+}
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-hdr__half--winner {
+  background: #e8c56b;
+  box-shadow: 0 0 0 0.1em #e8c56b;
+  color: #17402f;
+  border-radius: 0.25em;
+}
+
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-gauge__label {
+  color: #6d6a52;
+}
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-gauge__label--ft {
+  color: #17402f;
+}
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-gauge__side {
+  background: rgba(23, 64, 47, 0.14);
+}
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-gauge__fill,
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-gauge__fill--ft {
+  background: #17402f;
+}
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-gauge__notch {
+  background: rgba(23, 64, 47, 0.35);
+}
+
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list .lo-hdr__name {
+  color: #f4f6f0;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list .lo-meta__text {
+  color: rgba(235, 236, 222, 0.72);
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list .lo-gauge__label {
+  color: rgba(235, 236, 222, 0.7);
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list .lo-gauge__label--ft {
+  color: #e2c16a;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list .lo-gauge__side {
+  background: rgba(244, 246, 240, 0.16);
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list .lo-gauge__fill,
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list .lo-gauge__fill--ft {
+  background: #8fc9a8;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list .lo-gauge__notch {
+  background: rgba(244, 246, 240, 0.4);
+}
+
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup--nav:hover,
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup--nav:focus-within {
+  background: #fffdf8;
+}
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup:nth-child(even).lo-matchup--nav:hover,
+body .fotmob .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup:nth-child(even).lo-matchup--nav:focus-within {
+  background: #efe6d0;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup--nav:hover,
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup--nav:focus-within {
+  background: #2a3830;
+}
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup:nth-child(even).lo-matchup--nav:hover,
+body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__list .lo-matchup:nth-child(even).lo-matchup--nav:focus-within {
+  background: #314038;
+}
+
+@media (min-width: 1081px) {
+  body .fotmob .live-banner-group-tile--style-d {
+    padding: 0 !important;
+  }
+  body .fotmob .live-banner-group-tile--style-d .live-banner-group__head {
+    padding: 16px 20px !important;
+    border-bottom: 1px solid #c9bf9a !important;
+  }
+  body .fotmob[data-theme='dark'] .live-banner-group-tile--style-d .live-banner-group__head {
+    border-bottom-color: #4a5e50 !important;
+  }
+  body .fotmob .live-banner-group-tile--style-d .live-banner-group__list {
+    border: 0;
+    border-radius: 0;
+  }
+}

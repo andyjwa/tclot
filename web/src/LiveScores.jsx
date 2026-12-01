@@ -56,14 +56,30 @@ import { effectiveStartersForCard } from './liveFixtureCardDerivations.js';
 import { teamProjection, anyFixtureLive } from './liveBlend.js';
 import {
   computeManagerForm,
+  liveFixtureLead,
   liveGwOutcomeDot,
   projectedH2HPoints,
 } from './liveScoresDerivations.js';
+import './LiveScoresCardStyles.css';
 import {
   readTclotViewState,
   patchTclotViewState,
   fixtureIndexFromViewState,
 } from './tclotViewState.js';
+
+/** Temporary Live Scores card mockups. `?cardStyle=a|b|c|d` only. */
+const LIVE_SCORES_CARD_STYLES = new Set(['a', 'b', 'c', 'd']);
+
+function liveScoresCardStyle() {
+  if (typeof window === 'undefined') return '';
+  try {
+    const id = new URLSearchParams(window.location.search).get('cardStyle');
+    const key = id ? id.toLowerCase() : '';
+    return LIVE_SCORES_CARD_STYLES.has(key) ? key : '';
+  } catch {
+    return '';
+  }
+}
 
 /**
  * Live H2H win probabilities for one fixture from the forecast blend — the
@@ -1139,6 +1155,7 @@ export function LiveScores({
   );
 
   const useFixtureLayout = gwMatches.length > 0;
+  const cardStyle = liveScoresCardStyle();
 
   const liveSectionLabel = projectionsOnly ? 'Projections' : 'Live gameweek';
 
@@ -1162,8 +1179,9 @@ export function LiveScores({
    * legacy full-width takeover, which the split replaces.
    */
   const desktopSplit =
-    !mobileNarrowViewport && useFixtureLayout && !projectionsOnly;
-  const pageOpen = !mobileNarrowViewport && !desktopSplit && cardDeckIndex != null;
+    !mobileNarrowViewport && useFixtureLayout && !projectionsOnly && !cardStyle;
+  const pageOpen =
+    !mobileNarrowViewport && !desktopSplit && !cardStyle && cardDeckIndex != null;
 
   /**
    * List scroll position captured when the fixture page opens, so Back
@@ -1298,9 +1316,12 @@ export function LiveScores({
       return
     }
     // Desktop opens on the first matchup so the detail panel is never empty.
-    // Phones stay on the list until a row is tapped.
-    if (!mobileNarrowViewport && useFixtureLayout && !projectionsOnly) setCardDeckIndex(0)
-  }, [cardFixtures, gameweek, mobileNarrowViewport, useFixtureLayout, projectionsOnly])
+    // Phones stay on the list until a row is tapped. A card-style mockup
+    // stays on the list at every width.
+    if (!cardStyle && !mobileNarrowViewport && useFixtureLayout && !projectionsOnly) {
+      setCardDeckIndex(0)
+    }
+  }, [cardFixtures, gameweek, mobileNarrowViewport, useFixtureLayout, projectionsOnly, cardStyle])
 
   useEffect(() => {
     if (cardDeckIndex != null) {
@@ -1513,7 +1534,10 @@ export function LiveScores({
       ) : null}
       {useFixtureLayout ? (
         <section
-          className="tile tile--compact live-banner-group-tile"
+          className={
+            'tile tile--compact live-banner-group-tile' +
+            (cardStyle ? ` live-banner-group-tile--style-${cardStyle}` : '')
+          }
           aria-label={`Gameweek ${gameweek} head-to-head fixtures`}
         >
           <div className="tile-head-row tile-head-row--tight live-banner-group__head">
@@ -1582,6 +1606,7 @@ export function LiveScores({
               const awaySneak = douchebagSneakEntryIds.has(awayId);
 
               const fixtureKey = `${homeId}-${awayId}-${gameweek}`;
+              const scoreLead = liveFixtureLead(homeLive, awayLive);
 
               // Hero defeat / villain victory narrative status adds the
               // tinted avatar ring on whichever crest carries the status,
@@ -1636,6 +1661,9 @@ export function LiveScores({
                     homeHero || awayHero ? 'lo-matchup--hero-defeat' : null,
                     homeMotty || awayMotty ? 'lo-matchup--motty' : null,
                     homeSneak || awaySneak ? 'lo-matchup--sneak' : null,
+                    scoreLead === 'home' ? 'lo-matchup--lead-home' : null,
+                    scoreLead === 'away' ? 'lo-matchup--lead-away' : null,
+                    scoreLead === 'tie' ? 'lo-matchup--tie' : null,
                   ]
                     .filter(Boolean)
                     .join(' ')}
