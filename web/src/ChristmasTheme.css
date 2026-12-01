@@ -522,7 +522,7 @@ body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--narrativ
   padding-bottom: 0;
   overflow: hidden;
   background: rgba(40, 6, 16, 0.22);
-  box-shadow: inset 0 -1px 0 rgba(228, 197, 106, 0.35);
+  box-shadow: inset 0 -1px 0 rgba(255, 247, 234, 0.14);
 }
 
 body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta__text--end {
@@ -556,8 +556,9 @@ body[data-tclot-festive='christmas'] .live-banner-group__list :is(
   font-weight: 600;
 }
 
-/* Cracker cards. Pinched ends, gold foil twists, winning score as a
- * bauble, deep cranberry wrap. The clip does not change the box. */
+/* Cracker cards. Pinched ends and a deep cranberry wrap. No entrance
+ * motion and no gold edge: the ends are a darker red fading to a faint
+ * white so they sit in the paper. The clip does not change the box. */
 body[data-tclot-festive='christmas'] .live-banner-group__list .lo-matchup {
   position: relative;
   border-color: transparent;
@@ -587,7 +588,9 @@ body[data-tclot-festive='christmas'] .live-banner-group__list .lo-matchup {
     8px 50%,
     0 36%
   );
-  filter: drop-shadow(0 0 0.4px rgba(228, 197, 106, 0.7));
+  filter: none;
+  animation: none;
+  transition: none;
 }
 
 body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) .live-banner-group__list .lo-matchup {
@@ -607,24 +610,28 @@ body[data-tclot-festive='christmas'] .live-banner-group__list .lo-matchup::after
   z-index: 2;
   top: 0;
   bottom: 0;
-  width: 9px;
+  width: 8px;
   pointer-events: none;
-  background: repeating-linear-gradient(
-    115deg,
-    rgba(255, 243, 210, 0.12) 0 2px,
-    rgba(201, 162, 74, 0.72) 2px 3px,
-    rgba(255, 243, 210, 0.7) 3px 4px
-  );
+  animation: none;
+  transition: none;
 }
 
 body[data-tclot-festive='christmas'] .live-banner-group__list .lo-matchup::before {
   left: 0;
-  box-shadow: inset -1px 0 0 rgba(246, 227, 164, 0.85);
+  background: linear-gradient(
+    90deg,
+    rgba(36, 6, 14, 0.55),
+    rgba(255, 247, 234, 0.16)
+  );
 }
 
 body[data-tclot-festive='christmas'] .live-banner-group__list .lo-matchup::after {
   right: 0;
-  box-shadow: inset 1px 0 0 rgba(246, 227, 164, 0.85);
+  background: linear-gradient(
+    270deg,
+    rgba(36, 6, 14, 0.55),
+    rgba(255, 247, 234, 0.16)
+  );
 }
 
 body[data-tclot-festive='christmas'] .live-banner-group__list :is(
