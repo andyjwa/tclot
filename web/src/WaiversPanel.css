@@ -453,6 +453,52 @@
   gap: var(--space-2);
   padding: 0 var(--space-3) var(--space-3);
 }
+/* By team · All gameweeks: nested cream rows, same chevron and count pill
+ * as the team header. Each gameweek starts collapsed. */
+.waivers-weekly-gws {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-3);
+}
+.waivers-weekly-gw {
+  border: 1px solid var(--wv-border, var(--border));
+  border-radius: var(--r-md);
+  background: var(--wv-inset, var(--surface-2));
+  overflow: hidden;
+}
+.waivers-weekly-gw__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.waivers-weekly-gw__label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text-strong);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.waivers-weekly-gw .waivers-weekly-tile__count {
+  background: var(--wv-card, var(--surface));
+}
+.waivers-weekly-gw__moves {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-2);
+}
+.waivers-weekly-gw__moves .waivers-swap {
+  background: var(--wv-card, var(--surface));
+}
 .waivers-swap {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -466,7 +512,8 @@
  * In/Out swap row so it keeps phone-like density instead of stretching the
  * two columns across the full content width. */
 @media (min-width: 768px) {
-  .waivers-weekly-tile__moves .waivers-swap {
+  .waivers-weekly-tile__moves .waivers-swap,
+  .waivers-weekly-gw__moves .waivers-swap {
     max-width: 28rem;
   }
 }
