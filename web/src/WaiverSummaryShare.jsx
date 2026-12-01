@@ -42,26 +42,34 @@ function shareCardDensity(rowCount) {
   return 'airy'
 }
 
-/** Draft waivers are same-position swaps — one GKP/DEF/MID/FWD label per row. */
-function shareMovePos(row) {
-  const raw = row?.pickedPos || row?.droppedPos
-  return raw ? String(raw).toUpperCase() : ''
+const POS_LETTER = { GKP: 'G', DEF: 'D', MID: 'M', FWD: 'F' }
+
+function posLabel(pos) {
+  return pos ? String(pos).toUpperCase() : ''
+}
+
+/** One letter when in and out share a position. Null when they differ. */
+function sharedSharePos(row) {
+  const a = posLabel(row?.pickedPos)
+  const b = posLabel(row?.droppedPos)
+  if (a && b && a !== b) return null
+  return a || b || ''
 }
 
 function SharePos({ pos }) {
   if (!pos) return <span className="waivers-share__pos" aria-hidden="true" />
+  const label = posLabel(pos)
+  const letter = POS_LETTER[label] || label.charAt(0)
   return (
-    <span
-      className={`waivers-share__pos waivers-pos-chip waivers-pos-chip--${pos}`}
-      title={pos}
-      aria-label={pos}
-    >
-      {pos}
+    <span className="waivers-share__pos waivers-pos-chip waivers-pos-letter" title={label} aria-label={label}>
+      {letter}
     </span>
   )
 }
 
-function SharePlayer({ badgeUrl, teamShort, name, out = false }) {
+function SharePlayer({ badgeUrl, teamShort, name, pos, out = false }) {
+  const label = posLabel(pos)
+  const letter = label ? POS_LETTER[label] || label.charAt(0) : ''
   return (
     <span className={out ? 'waivers-share__player waivers-share__player--out' : 'waivers-share__player'}>
       <span className={out ? 'waivers-share__crest waivers-share__crest--out' : 'waivers-share__crest'}>
@@ -70,6 +78,11 @@ function SharePlayer({ badgeUrl, teamShort, name, out = false }) {
       <span className={out ? 'waivers-share__name waivers-share__name--out' : 'waivers-share__name'}>
         {name ?? '—'}
       </span>
+      {letter ? (
+        <span className="waivers-pos-chip waivers-pos-letter" title={label} aria-label={label}>
+          {letter}
+        </span>
+      ) : null}
     </span>
   )
 }
@@ -119,7 +132,7 @@ function WaiverShareCard({
       <ol className="waivers-share__list">
         {rows.map((r) => {
           const isFa = r.transactionKind === 'f'
-          const pos = shareMovePos(r)
+          const shared = sharedSharePos(r)
           return (
             <li className="waivers-share__row" key={r.transactionId}>
               <span className="waivers-share__marker tabular">
@@ -131,17 +144,19 @@ function WaiverShareCard({
                   ''
                 )}
               </span>
-              <SharePos pos={pos} />
+              <SharePos pos={shared} />
               <SharePlayer
                 badgeUrl={r.pickedBadgeUrl}
                 teamShort={r.pickedTeamShort}
                 name={r.pickedName}
+                pos={shared ? undefined : r.pickedPos}
               />
               <span className="waivers-share__arrow" aria-hidden="true">←</span>
               <SharePlayer
                 badgeUrl={r.droppedBadgeUrl}
                 teamShort={r.droppedTeamShort}
                 name={r.droppedName}
+                pos={shared ? undefined : r.droppedPos}
                 out
               />
               <ShareOwner
