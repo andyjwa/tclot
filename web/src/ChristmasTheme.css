@@ -1,0 +1,538 @@
+/*
+ * TCLOT Christmas coat — opt-in (`?theme=christmas`), off by default.
+ * ============================================================================
+ * A presentation layer only. Selectors here change colours, a snow overlay,
+ * and a few decorations. They do not change layout, spacing, type size, or
+ * component structure. Delete this file, its import in main.jsx, and
+ * christmasTheme.js to restore the Scorebook shell exactly.
+ *
+ * Switch:
+ *   ?theme=christmas                 coat on, colour mode unchanged
+ *   ?theme=dark&festive=christmas    coat on in dark (light works the same)
+ *   ?festive=0                       force off
+ *   CHRISTMAS_THEME_AUTO in christmasTheme.js
+ *                                    date window, 1 Dec through 6 Jan
+ *   localStorage tclot-festive       'christmas' | 'off' for a future toggle
+ *
+ * Palette, mapped onto the existing tokens:
+ *   deep pine    header, light-mode chrome
+ *   cranberry    losses, the live bauble
+ *   gold         winner highlight, nav underline, dark-mode chrome
+ *   snow         light surfaces
+ *   night pine   dark surfaces
+ *
+ * The snow layer is position:fixed, pointer-events:none, and paused while
+ * the tab is hidden. prefers-reduced-motion parks the flakes and stops the
+ * shimmer.
+ * ============================================================================
+ */
+
+/* ------------------------------------------------------------------ */
+/* Palette                                                             */
+/* ------------------------------------------------------------------ */
+
+body[data-tclot-festive='christmas'],
+body[data-tclot-paint='1'][data-tclot-festive='christmas'] {
+  --xmas-pine: #0e3328;
+  --xmas-pine-ink: #143d30;
+  --xmas-holly: #0f7a45;
+  --xmas-holly-bright: #3dbe7a;
+  --xmas-cranberry: #9e2438;
+  --xmas-cranberry-bright: #e07a88;
+  --xmas-gold: #a87b18;
+  --xmas-gold-bright: #e4c56a;
+  --xmas-snow: #f4f7f5;
+  --xmas-snow-card: #fffcf8;
+  --xmas-snow-2: #e7eeea;
+  --xmas-night: #0e1512;
+  --xmas-night-card: #18211d;
+  --xmas-night-2: #222c27;
+  --xmas-night-line: #3c4a43;
+  --xmas-snow-line: #d9e2dc;
+  /* Clumps along the bottom edge of a pine band. background-color stays
+   * the solid pine so iOS still samples an opaque status bar. */
+  --xmas-snowcap:
+    radial-gradient(11px 6px at 6% 100%, rgba(255, 252, 248, 0.95) 0 40%, transparent 72%),
+    radial-gradient(16px 8px at 18% 100%, rgba(255, 252, 248, 0.8) 0 38%, transparent 72%),
+    radial-gradient(9px 5px at 31% 100%, rgba(255, 252, 248, 0.9) 0 42%, transparent 72%),
+    radial-gradient(18px 8px at 47% 100%, rgba(255, 252, 248, 0.75) 0 36%, transparent 72%),
+    radial-gradient(10px 5px at 62% 100%, rgba(255, 252, 248, 0.92) 0 40%, transparent 72%),
+    radial-gradient(15px 7px at 76% 100%, rgba(255, 252, 248, 0.82) 0 38%, transparent 72%),
+    radial-gradient(8px 5px at 88% 100%, rgba(255, 252, 248, 0.95) 0 42%, transparent 72%),
+    radial-gradient(13px 6px at 96% 100%, rgba(255, 252, 248, 0.7) 0 36%, transparent 72%),
+    linear-gradient(to top, rgba(255, 252, 248, 0.28), transparent 14px);
+  --tclot-header-grad: var(--xmas-pine);
+  --tclot-header-solid: var(--xmas-pine);
+}
+
+/* Canvas behind the banner. The boot script's inline colour is cleared in
+ * christmasTheme.js so this can follow the coat. */
+html:has(body[data-tclot-festive='christmas']) {
+  background-color: var(--xmas-pine, #0e3328);
+}
+
+/* Dark body shell */
+body[data-tclot-festive='christmas']:not([data-tclot-theme='light']),
+body[data-tclot-paint='1'][data-tclot-festive='christmas']:not([data-tclot-theme='light']) {
+  --text: rgba(244, 247, 242, 0.94);
+  --text-h: #f7fbf8;
+  --bg: var(--xmas-night);
+  --border: var(--xmas-night-line);
+  background-color: var(--xmas-night);
+}
+
+/* Light body shell — snow, not warm paper */
+body[data-tclot-festive='christmas'][data-tclot-theme='light'],
+body[data-tclot-paint='1'][data-tclot-festive='christmas'][data-tclot-theme='light'] {
+  --text: rgba(22, 36, 28, 0.92);
+  --text-h: #14241c;
+  --bg: var(--xmas-snow);
+  --border: var(--xmas-snow-line);
+  background-color: var(--xmas-snow);
+}
+
+/* Phone: the body canvas is the pine band so the status bar matches. */
+@media (max-width: 1080px) {
+  body[data-tclot-festive='christmas'],
+  body[data-tclot-festive='christmas'][data-tclot-theme='light'],
+  body[data-tclot-paint='1'][data-tclot-festive='christmas'],
+  body[data-tclot-paint='1'][data-tclot-festive='christmas'][data-tclot-theme='light'],
+  body[data-tclot-paint='1'][data-tclot-festive='christmas']:not([data-tclot-theme='light']) {
+    background-color: var(--xmas-pine, #0e3328);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* .fotmob — dark                                                      */
+/* ------------------------------------------------------------------ */
+
+body[data-tclot-festive='christmas'] .fotmob,
+body[data-tclot-paint='1'][data-tclot-festive='christmas'] .fotmob {
+  --fm-bg: var(--xmas-night);
+  --fm-card: var(--xmas-night-card);
+  --fm-border: var(--xmas-night-line);
+  --fm-text: rgba(244, 247, 242, 0.94);
+  --fm-text-strong: #f7fbf8;
+  --fm-muted: rgba(226, 232, 224, 0.72);
+  --fm-surface-2: var(--xmas-night-2);
+  --fm-row-hi: #28332d;
+  --fm-table-head: var(--xmas-night-2);
+  --fm-standings-cut: #4d5c54;
+
+  --tclot-logo-purple: var(--xmas-gold-bright);
+  --fm-dashboard-nav-active-bg: var(--xmas-pine);
+  --fm-dashboard-nav-active-glow: 0 3px 20px rgba(14, 51, 40, 0.55);
+  --fm-nav-hover-bg: color-mix(in srgb, var(--xmas-gold-bright) 16%, transparent);
+  --fm-nav-hover-border: var(--xmas-gold-bright);
+  --fm-nav-hover-text: #f3e2b0;
+  --dash-nav-tab-active: #f7fbf8;
+  --dash-nav-tab-line: var(--xmas-gold-bright);
+  --dash-nav-tab-idle: rgba(244, 247, 242, 0.82);
+  --pill-active-bg: color-mix(in srgb, rgba(228, 197, 106, 0.28) 58%, var(--fm-card));
+  --pill-active-fg: var(--fm-text-strong);
+  --pill-active-border: color-mix(in srgb, var(--xmas-gold-bright) 55%, var(--fm-border));
+  --pill-idle-hover-bg: rgba(255, 255, 255, 0.06);
+  --brand: var(--xmas-gold-bright);
+  --brand-tint: color-mix(in srgb, var(--xmas-gold-bright) 20%, transparent);
+  --brand-grad: var(--xmas-pine);
+
+  --fm-win: var(--xmas-holly-bright);
+  --fm-draw: var(--xmas-gold-bright);
+  --fm-loss: var(--xmas-cranberry-bright);
+  --fm-loss-dot: #d46574;
+  --fm-pitch: var(--xmas-holly-bright);
+  --fm-accent: var(--xmas-holly-bright);
+  --fm-accent-gradient: var(--xmas-holly-bright);
+  --fm-dash-gradient: var(--xmas-holly-bright);
+  --fm-accent-glow: 0 3px 18px rgba(61, 190, 122, 0.28);
+  --fm-standings-8th-bg: color-mix(in srgb, var(--xmas-cranberry-bright) 12%, var(--xmas-night-card));
+  --data-positive: var(--xmas-holly-bright);
+  --data-negative: #d46574;
+  --data-neutral: #aeb8b0;
+  --data-warning: var(--xmas-gold-bright);
+  --positive: var(--data-positive);
+  --negative: var(--data-negative);
+
+  --bg: var(--xmas-night);
+  --surface: var(--xmas-night-card);
+  --surface-2: var(--xmas-night-2);
+  --border: var(--xmas-night-line);
+  --text: #e7f0ea;
+  --text-strong: #f7fbf8;
+  --text-muted: #b7c4bb;
+  --row-hi: #28332d;
+}
+
+/* ------------------------------------------------------------------ */
+/* .fotmob — light                                                     */
+/* ------------------------------------------------------------------ */
+
+body[data-tclot-festive='christmas'] .fotmob[data-theme='light'],
+body[data-tclot-paint='1'][data-tclot-festive='christmas'] .fotmob[data-theme='light'] {
+  --fm-bg: var(--xmas-snow);
+  --fm-card: var(--xmas-snow-card);
+  --fm-border: var(--xmas-snow-line);
+  --fm-text: rgba(22, 36, 28, 0.92);
+  --fm-text-strong: #14241c;
+  --fm-muted: #5c6b62;
+  --fm-surface-2: var(--xmas-snow-2);
+  --fm-row-hi: #eef3f0;
+  --fm-table-head: var(--xmas-snow-2);
+  --fm-standings-cut: #c5d0c9;
+
+  --tclot-logo-purple: var(--xmas-pine-ink);
+  --fm-dashboard-nav-active-bg: var(--xmas-pine);
+  --fm-dashboard-nav-active-glow: 0 2px 14px rgba(14, 51, 40, 0.28);
+  --fm-nav-hover-bg: color-mix(in srgb, var(--xmas-pine) 8%, var(--xmas-snow-card));
+  --fm-nav-hover-border: var(--xmas-pine);
+  --fm-nav-hover-text: var(--xmas-pine);
+  --dash-nav-tab-active: #14241c;
+  --dash-nav-tab-line: var(--xmas-gold);
+  --dash-nav-tab-idle: rgba(22, 36, 28, 0.68);
+  --pill-active-bg: #e5efe8;
+  --pill-active-fg: #14241c;
+  --pill-active-border: color-mix(in srgb, var(--xmas-pine) 36%, var(--xmas-snow-line));
+  --pill-idle-hover-bg: rgba(20, 36, 28, 0.05);
+  --brand: var(--xmas-pine-ink);
+  --brand-tint: color-mix(in srgb, var(--xmas-pine) 11%, transparent);
+  --brand-grad: var(--xmas-pine);
+
+  --fm-win: var(--xmas-holly);
+  --fm-draw: var(--xmas-gold);
+  --fm-loss: var(--xmas-cranberry);
+  --fm-loss-dot: var(--xmas-cranberry);
+  --fm-pitch: var(--xmas-holly);
+  --fm-accent: var(--xmas-holly);
+  --fm-accent-gradient: var(--xmas-holly);
+  --fm-dash-gradient: var(--xmas-holly);
+  --fm-accent-glow: 0 2px 14px rgba(15, 122, 69, 0.22);
+  --fm-standings-8th-bg: color-mix(in srgb, var(--xmas-cranberry) 8%, var(--xmas-snow-card));
+  --data-positive: var(--xmas-holly);
+  --data-negative: var(--xmas-cranberry);
+  --data-neutral: #6d7a72;
+  --data-warning: var(--xmas-gold);
+  --positive: var(--data-positive);
+  --negative: var(--data-negative);
+
+  --bg: var(--xmas-snow);
+  --surface: var(--xmas-snow-card);
+  --surface-2: var(--xmas-snow-2);
+  --border: var(--xmas-snow-line);
+  --text: #1c2b22;
+  --text-strong: #14241c;
+  --text-muted: #5c6b62;
+  --row-hi: #eef3f0;
+}
+
+/* Draw-dot letter stays dark ink on gold in both modes (the paint layer
+ * sets this; gold is too light for white type). */
+body[data-tclot-festive='christmas'] .form-dot--draw {
+  color: #1a2318;
+}
+
+/* ------------------------------------------------------------------ */
+/* Portals that redeclare their own tokens                             */
+/* ------------------------------------------------------------------ */
+
+body[data-tclot-festive='christmas'] .player-detail-overlay-shell,
+body[data-tclot-festive='christmas'] .live-player-slide,
+body[data-tclot-paint='1'][data-tclot-festive='christmas'] .player-detail-overlay-shell,
+body[data-tclot-paint='1'][data-tclot-festive='christmas'] .live-player-slide {
+  --fm-surface: var(--xmas-snow-card);
+  --fm-surface-0: var(--xmas-snow-card);
+  --fm-card: var(--xmas-snow-card);
+  --fm-bg: var(--xmas-snow);
+  --fm-bg-root: var(--xmas-snow);
+  --fm-text: rgba(22, 36, 28, 0.92);
+  --fm-text-strong: #14241c;
+  --fm-muted: #5c6b62;
+  --fm-border: var(--xmas-snow-line);
+  --fm-table-head: var(--xmas-snow-2);
+  --fm-surface-2: var(--xmas-snow-2);
+  --tclot-logo-purple: var(--xmas-pine-ink);
+  --fm-pitch: var(--xmas-holly);
+  --fm-accent: var(--xmas-holly);
+  --fm-win: var(--xmas-holly);
+  --fm-loss: var(--xmas-cranberry);
+  --fm-loss-dot: var(--xmas-cranberry);
+}
+
+body[data-tclot-festive='christmas'][data-tclot-theme='dark'] .player-detail-overlay-shell,
+body[data-tclot-festive='christmas'][data-tclot-theme='dark'] .live-player-slide,
+body[data-tclot-paint='1'][data-tclot-festive='christmas'][data-tclot-theme='dark'] .player-detail-overlay-shell,
+body[data-tclot-paint='1'][data-tclot-festive='christmas'][data-tclot-theme='dark'] .live-player-slide {
+  --fm-surface: var(--xmas-night-card);
+  --fm-surface-0: var(--xmas-night-card);
+  --fm-card: var(--xmas-night-card);
+  --fm-bg: var(--xmas-night);
+  --fm-bg-root: var(--xmas-night);
+  --fm-text: rgba(244, 247, 242, 0.94);
+  --fm-text-strong: #f7fbf8;
+  --fm-muted: rgba(226, 232, 224, 0.72);
+  --fm-border: var(--xmas-night-line);
+  --fm-table-head: var(--xmas-night-2);
+  --fm-surface-2: var(--xmas-night-2);
+  --tclot-logo-purple: var(--xmas-gold-bright);
+  --fm-pitch: var(--xmas-holly-bright);
+  --fm-accent: var(--xmas-holly-bright);
+  --fm-win: var(--xmas-holly-bright);
+  --fm-loss: var(--xmas-cranberry-bright);
+  --fm-loss-dot: #d46574;
+}
+
+body[data-tclot-festive='christmas'] .tc-card,
+body[data-tclot-paint='1'][data-tclot-festive='christmas'] .tc-card {
+  --tc-brand: var(--xmas-pine-ink);
+  --tc-surface: var(--xmas-snow-card);
+  --tc-surface-2: var(--xmas-snow-2);
+  --tc-border: var(--xmas-snow-line);
+  --tc-text: rgba(22, 36, 28, 0.92);
+  --tc-text-strong: #14241c;
+  --tc-text-muted: #5c6b62;
+  --tc-pos: var(--xmas-holly);
+  --tc-neg: var(--xmas-cranberry);
+}
+
+body[data-tclot-festive='christmas'][data-tclot-theme='dark'] .tc-card,
+body[data-tclot-paint='1'][data-tclot-festive='christmas'][data-tclot-theme='dark'] .tc-card {
+  --tc-brand: var(--xmas-gold-bright);
+  --tc-surface: var(--xmas-night-card);
+  --tc-surface-2: var(--xmas-night-2);
+  --tc-border: var(--xmas-night-line);
+  --tc-text: rgba(244, 247, 242, 0.94);
+  --tc-text-strong: #f7fbf8;
+  --tc-text-muted: rgba(226, 232, 224, 0.72);
+  --tc-pos: var(--xmas-holly-bright);
+  --tc-neg: #d46574;
+}
+
+body[data-tclot-festive='christmas'] .league-info-modal-shell,
+body[data-tclot-paint='1'][data-tclot-festive='christmas'] .league-info-modal-shell {
+  --brand: var(--xmas-gold-bright);
+  --surface: var(--xmas-night-card);
+  --surface-2: var(--xmas-night-2);
+  --border: var(--xmas-night-line);
+  --text: #e7f0ea;
+  --text-strong: #f7fbf8;
+  --text-muted: #b7c4bb;
+}
+
+body[data-tclot-festive='christmas'][data-tclot-theme='light'] .league-info-modal-shell,
+body[data-tclot-paint='1'][data-tclot-festive='christmas'][data-tclot-theme='light'] .league-info-modal-shell {
+  --brand: var(--xmas-pine-ink);
+  --surface: var(--xmas-snow-card);
+  --surface-2: var(--xmas-snow-2);
+  --border: var(--xmas-snow-line);
+  --text: #1c2b22;
+  --text-strong: #14241c;
+  --text-muted: #5c6b62;
+}
+
+/* ------------------------------------------------------------------ */
+/* Header: deeper pine, frost along the lower edge, holly on the pill */
+/* ------------------------------------------------------------------ */
+
+body[data-tclot-festive='christmas'] .tile.tile--brand-header,
+body[data-tclot-paint='1'][data-tclot-festive='christmas'] .tile.tile--brand-header,
+body[data-tclot-paint='1'][data-tclot-festive='christmas'] .fotmob[data-theme='light'] .tile.tile--brand-header {
+  background-color: var(--xmas-pine);
+  background-image: var(--xmas-snowcap);
+  color: #f7fbf8;
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 252, 248, 0.55),
+    0 1px 0 rgba(0, 0, 0, 0.18);
+}
+
+body[data-tclot-festive='christmas'] .brand-header__pill {
+  position: relative;
+}
+
+/* Sprig sits on the rim of the existing pill. Absolute, so the pill's
+ * size and the hit target stay put. */
+body[data-tclot-festive='christmas'] .brand-header__pill::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: 8px;
+  width: 14px;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath fill='%231f6b3a' d='M2.2 8.2C2 5 4.2 2.2 7.4 2.2c.2 2.2-.2 4-1.6 5.4-1.4.4-2.8.6-3.6.6z'/%3E%3Cpath fill='%230f5a30' d='M13.8 8.2C14 5 11.8 2.2 8.6 2.2c-.2 2.2.2 4 1.6 5.4 1.4.4 2.8.6 3.6.6z'/%3E%3Cpath fill='%231f6b3a' d='M8 7.2c-1.6 1.4-2.2 3-1.6 4.2 1.8-.2 3-.8 3.6-2 .4-1.2.2-2-.2-2.6-.4.2-1 .3-1.8.4z'/%3E%3Ccircle fill='%23f2f6f3' cx='5.4' cy='10.4' r='1.15'/%3E%3Ccircle fill='%23c53648' cx='5.4' cy='10.4' r='0.85'/%3E%3Ccircle fill='%23f2f6f3' cx='10.5' cy='10.1' r='1.15'/%3E%3Ccircle fill='%23a32036' cx='10.5' cy='10.1' r='0.85'/%3E%3Ccircle fill='%23f2f6f3' cx='8' cy='8.5' r='1.25'/%3E%3Ccircle fill='%23d4566a' cx='8' cy='8.5' r='0.9'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Live dots become cranberry baubles. The header one (only while a
+ * gameweek is live) and the Live Scores heading one (always on that
+ * tab) each get a small hat. */
+body[data-tclot-festive='christmas'] .brand-header__status-dot,
+body[data-tclot-festive='christmas'] .subnav__dot {
+  --nav-pulse-dot-fill: var(--xmas-cranberry-bright);
+}
+
+body[data-tclot-festive='christmas'] .live-banner-group__live-dot {
+  position: relative;
+  background: var(--xmas-cranberry-bright);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--xmas-cranberry-bright) 28%, transparent);
+  overflow: visible;
+}
+
+body[data-tclot-festive='christmas'] .brand-header__status-dot {
+  position: relative;
+  overflow: visible;
+}
+
+body[data-tclot-festive='christmas'] .brand-header__status-dot::after,
+body[data-tclot-festive='christmas'] .live-banner-group__live-dot::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 11px;
+  height: 8px;
+  transform: translateX(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23c53648' d='M1.2 6.2 5.2 1.4c.3-.4.9-.4 1.2 0l2.2 2.6 1.6 2.2H1.2z'/%3E%3Crect fill='%23f7fbf8' x='0.4' y='5.6' width='9.2' height='1.8' rx='0.9'/%3E%3Ccircle fill='%23f7fbf8' cx='9.6' cy='5.2' r='1.35'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Gold underline on the in-page tabs (they follow --tclot-logo-purple,
+ * which stays pine in light mode so the rest of the chrome does too). */
+body[data-tclot-festive='christmas'] .subnav:not(.li-subnav) .subnav__tab--active::after {
+  background: var(--xmas-gold-bright);
+}
+
+body[data-tclot-festive='christmas'] .fotmob[data-theme='light'] .subnav:not(.li-subnav) .subnav__tab--active::after {
+  background: var(--xmas-gold);
+}
+
+/* Mobile live chip: holly fill, snow or night ink. */
+body[data-tclot-festive='christmas'] .fotmob .mobile-tab-bar {
+  --tab-live-chip-fg: #0e1512;
+}
+
+body[data-tclot-festive='christmas'] .fotmob[data-theme='light'] .mobile-tab-bar {
+  --tab-live-chip-fg: #f7fbf8;
+}
+
+/* ------------------------------------------------------------------ */
+/* Match header frost + score shimmer. Colour only — no geometry.     */
+/* ------------------------------------------------------------------ */
+
+body[data-tclot-festive='christmas'] .lfc-card__top,
+body[data-tclot-festive='christmas'] .lfc-sheet-head {
+  background-color: var(--xmas-pine, #0e3328);
+  background-image: var(--xmas-snowcap);
+  box-shadow: inset 0 -1px 0 rgba(255, 252, 248, 0.45);
+}
+
+@keyframes tclot-gold-shimmer {
+  0%,
+  100% {
+    text-shadow: 0 0 0 rgba(228, 197, 106, 0);
+  }
+  50% {
+    text-shadow: 0 0 10px rgba(228, 197, 106, 0.7);
+  }
+}
+
+body[data-tclot-festive='christmas'] :is(.lfc-team__score, .lfc-cside__score, .lfxp-hero__score) {
+  animation: tclot-gold-shimmer 3.6s ease-in-out infinite;
+}
+
+/* Winner glass was a brand tint. Recolour it gold and let it breathe.
+ * The spread stays the same size the score grid already reserves. */
+@keyframes tclot-winner-twinkle {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0.15em color-mix(in srgb, var(--xmas-gold-bright) 34%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 0.15em color-mix(in srgb, var(--xmas-gold-bright) 62%, transparent),
+      0 0 8px rgba(228, 197, 106, 0.45);
+  }
+}
+
+body[data-tclot-festive='christmas'] :is(
+    .live-banner-row__score-half--winner,
+    .lo-hdr__half--winner
+  ) {
+  background: color-mix(in srgb, var(--xmas-gold-bright) 34%, transparent);
+  box-shadow: 0 0 0 0.15em color-mix(in srgb, var(--xmas-gold-bright) 40%, transparent);
+  animation: tclot-winner-twinkle 2.8s ease-in-out infinite;
+}
+
+body[data-tclot-festive='christmas'] .live-fixture-pts--lead {
+  animation: tclot-gold-shimmer 3.6s ease-in-out infinite;
+}
+
+body[data-tclot-festive='christmas'] .standings-table tbody tr.standings-row--leader .team-name {
+  animation: tclot-gold-shimmer 3.6s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/* Snow overlay                                                        */
+/* ------------------------------------------------------------------ */
+
+.tclot-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 10080;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+}
+
+.tclot-snow__flake {
+  position: absolute;
+  left: var(--x);
+  top: -12px;
+  width: var(--s);
+  height: var(--s);
+  margin-left: calc(var(--s) * -0.5);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--o);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.55);
+  animation: tclot-snow-fall var(--d) linear var(--delay) infinite;
+  will-change: transform;
+}
+
+@keyframes tclot-snow-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0);
+  }
+  100% {
+    transform: translate3d(var(--drift), 110vh, 0);
+  }
+}
+
+.tclot-snow--paused .tclot-snow__flake {
+  animation-play-state: paused;
+}
+
+.tclot-snow--static .tclot-snow__flake {
+  animation: none;
+  top: var(--rest);
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tclot-snow__flake {
+    animation: none;
+    top: var(--rest);
+    will-change: auto;
+  }
+
+  body[data-tclot-festive='christmas'] :is(
+      .lfc-team__score,
+      .lfc-cside__score,
+      .lfxp-hero__score,
+      .live-fixture-pts--lead,
+      .standings-table tbody tr.standings-row--leader .team-name,
+      .live-banner-row__score-half--winner,
+      .lo-hdr__half--winner
+    ) {
+    animation: none;
+  }
+}

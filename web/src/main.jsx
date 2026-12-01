@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './PaintPreview.css'
 import './CeefaxTheme.css'
+import './ChristmasTheme.css'
 import App from './App.jsx'
+import { applyChristmasTheme } from './christmasTheme.js'
 import { Mockup } from './Mockup.jsx'
 import { GameweekStatesMockup } from './GameweekStatesMockup.jsx'
 import { RebrandGallery } from './RebrandGallery.jsx'
@@ -50,8 +52,9 @@ const isStartingMockup =
 // "Scorebook" theme (PaintPreview.css) — token-level coat of paint on the
 // real app. Now the DEFAULT for everyone. `?paint=0` is a kill switch that
 // sticks via localStorage; `?paint=1` re-enables (clears the kill switch).
-// `?theme=light|dark|system` force-sets the stored colour theme, mainly
-// for screenshots/review.
+// `?theme=light|dark|system|ceefax` force-sets the stored colour theme,
+// mainly for screenshots/review. `?theme=christmas` is a separate coat
+// (see christmasTheme.js) and does not write `tclot-theme`.
 if (typeof window !== 'undefined') {
   const params = new URLSearchParams(window.location.search)
   const paint = params.get('paint')
@@ -81,6 +84,10 @@ if (typeof window !== 'undefined') {
       .querySelector("meta[name='theme-color']")
       ?.setAttribute('content', '#17402f')
   }
+  // Christmas coat. Runs after the paint flag so it can retint the
+  // status-bar colour. Off unless `?theme=christmas` (or the date/toggle
+  // path in christmasTheme.js) asks for it.
+  applyChristmasTheme()
 }
 
 createRoot(document.getElementById('root')).render(
