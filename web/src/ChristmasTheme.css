@@ -12,7 +12,7 @@
  *   ?theme=dark&festive=christmas    coat on in dark (light works the same)
  *   ?festive=0                       force off
  *   CHRISTMAS_THEME_AUTO in christmasTheme.js
- *                                    date window, 1 Dec through 6 Jan
+ *                                    on for 1–31 Dec, Toronto time
  *   localStorage tclot-festive       'christmas' | 'off' for a future toggle
  *
  * Palette, mapped onto the existing tokens:

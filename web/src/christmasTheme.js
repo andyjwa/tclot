@@ -1,5 +1,6 @@
 /**
- * Christmas coat of paint — opt-in, off by default.
+ * Christmas coat of paint. On by itself for December in Toronto, and
+ * whenever `?festive=christmas` (or `?theme=christmas`) is set.
  *
  * This is a presentation switch only. It sets `data-tclot-festive="christmas"`
  * on `<body>` (ChristmasTheme.css remaps the tokens, paints the header
@@ -14,14 +15,15 @@
  *   ?festive=0                      force off (beats the date window)
  *
  * Live Scores cards are cranberry crackers while the coat is on:
- * pinched ends, gold foil, and the winning score hung as a bauble.
+ * pinched ends, and the winning score hung as a bauble.
  *
- * Later, without a query param:
- *   - Flip CHRISTMAS_THEME_AUTO to true to enable it from 1 Dec through 6 Jan.
- *   - Or a settings toggle can write localStorage `tclot-festive`:
- *       'christmas'  on
- *       'off'        off, including during the date window
- *       (remove)     follow CHRISTMAS_THEME_AUTO
+ * With no query param, CHRISTMAS_THEME_AUTO turns the coat on for all of
+ * December in Toronto (America/Toronto), 1 Dec through 31 Dec inclusive.
+ * `?festive=christmas` still forces it on any day. A settings toggle can
+ * write localStorage `tclot-festive`:
+ *   'christmas'  on
+ *   'off'        off, including during December
+ *   (remove)     follow CHRISTMAS_THEME_AUTO
  */
 
 /** Cranberry header band and the browser theme-color. */
@@ -31,20 +33,37 @@ export const CHRISTMAS_HEADER = '#8e1d36'
 export const SCOREBOOK_HEADER = '#17402f'
 
 /**
- * When true, the coat turns itself on between 1 December and 6 January
- * (Twelfth Night) unless the visitor has opted out. Left false for the mockup.
+ * When true, the coat turns itself on for every day of December in
+ * Toronto, unless the visitor has opted out.
  */
-export const CHRISTMAS_THEME_AUTO = false
+export const CHRISTMAS_THEME_AUTO = true
 
 export const CHRISTMAS_FESTIVE_STORAGE_KEY = 'tclot-festive'
 
+const TORONTO_TIME_ZONE = 'America/Toronto'
+
+/**
+ * Calendar month (1–12) and day in Toronto, so the window does not follow
+ * the visitor's own timezone.
+ *
+ * @param {Date} date
+ * @returns {{ month: number, day: number }}
+ */
+export function torontoCalendar(date) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: TORONTO_TIME_ZONE,
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date)
+  const month = Number(parts.find((part) => part.type === 'month')?.value)
+  const day = Number(parts.find((part) => part.type === 'day')?.value)
+  return { month, day }
+}
+
 /** @param {Date} date */
 export function isChristmasWindow(date) {
-  const month = date.getMonth()
-  const day = date.getDate()
-  if (month === 11 && day >= 1) return true
-  if (month === 0 && day <= 6) return true
-  return false
+  const { month, day } = torontoCalendar(date)
+  return month === 12 && day >= 1 && day <= 31
 }
 
 /**
