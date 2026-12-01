@@ -13,6 +13,12 @@
  *   ?theme=dark&festive=christmas   dark mode and the coat together
  *   ?festive=0                      force off (beats the date window)
  *
+ * Live Scores card treatments, only while the coat is on. Omitted keeps
+ * the frosted header that shipped with the coat:
+ *   ?xmasCards=1   wrapped present
+ *   ?xmasCards=2   frosted ice
+ *   ?xmasCards=3   cracker and bauble
+ *
  * Later, without a query param:
  *   - Flip CHRISTMAS_THEME_AUTO to true to enable it from 1 Dec through 6 Jan.
  *   - Or a settings toggle can write localStorage `tclot-festive`:
@@ -68,6 +74,13 @@ export function resolveChristmasTheme({
   if (stored === 'christmas') return true
   if (auto && isChristmasWindow(now)) return true
   return false
+}
+
+/** @param {string} [search] @returns {'' | '1' | '2' | '3'} */
+export function resolveXmasCards(search = '') {
+  const value = new URLSearchParams(search).get('xmasCards')
+  if (value === '1' || value === '2' || value === '3') return value
+  return ''
 }
 
 /** Fixed positions so a reload doesn't reshuffle the sky. */
@@ -207,10 +220,14 @@ export function applyChristmasTheme(win = window) {
   if (!on) {
     delete doc.body.dataset.tclotFestive
     delete doc.body.dataset.tclotBanner
+    delete doc.body.dataset.tclotXmasCards
     return false
   }
   doc.body.dataset.tclotFestive = 'christmas'
   delete doc.body.dataset.tclotBanner
+  const xmasCards = resolveXmasCards(win.location.search)
+  if (xmasCards) doc.body.dataset.tclotXmasCards = xmasCards
+  else delete doc.body.dataset.tclotXmasCards
   /* The boot script in index.html paints an inline canvas colour. An inline
    * style beats the stylesheet, so drop it and let ChristmasTheme.css follow
    * light/dark as the toggle changes. */

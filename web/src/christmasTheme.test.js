@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { isChristmasWindow, resolveChristmasTheme } from './christmasTheme.js'
+import { isChristmasWindow, resolveChristmasTheme, resolveXmasCards } from './christmasTheme.js'
 
 const dec1 = new Date(2026, 11, 1, 0, 30)
 const dec25 = new Date(2026, 11, 25, 12)
@@ -36,6 +36,14 @@ test('?festive=christmas is the switch, and ?theme=christmas still works beside 
     resolveChristmasTheme({ search: '?theme=light&festive=christmas', now: nov30 }),
     true,
   )
+})
+
+test('xmasCards picks a Live Scores treatment and anything else keeps the default', () => {
+  assert.equal(resolveXmasCards('?festive=christmas&xmasCards=1'), '1')
+  assert.equal(resolveXmasCards('?xmasCards=2'), '2')
+  assert.equal(resolveXmasCards('?xmasCards=3'), '3')
+  assert.equal(resolveXmasCards('?festive=christmas'), '')
+  assert.equal(resolveXmasCards('?xmasCards=4'), '')
 })
 
 test('?festive=0 forces the coat off', () => {
