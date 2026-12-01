@@ -6,11 +6,12 @@
  * non-interactive snow overlay. It does not write `tclot-theme`, so Light /
  * Dark / System / Ceefax keep working underneath it.
  *
- * Turn it on for a mockup:
- *   ?theme=christmas
- *   ?festive=christmas    (or ?festive=1)
- *   ?theme=dark&festive=christmas   — colour mode and the coat together
- *   ?festive=0                      — force off (beats the date window)
+ * `?theme=` is already the light/dark/system/ceefax switch, so the coat
+ * has its own parameter. Both of these turn the coat on:
+ *   ?festive=christmas              preferred — composes with ?theme=light|dark
+ *   ?theme=christmas                also on, and does not write tclot-theme
+ *   ?theme=dark&festive=christmas   dark mode and the coat together
+ *   ?festive=0                      force off (beats the date window)
  *
  * Later, without a query param:
  *   - Flip CHRISTMAS_THEME_AUTO to true to enable it from 1 Dec through 6 Jan.
@@ -20,8 +21,8 @@
  *       (remove)     follow CHRISTMAS_THEME_AUTO
  */
 
-/** Deep pine. Matches the Christmas header band and the browser theme-color. */
-export const CHRISTMAS_HEADER = '#0e3328'
+/** Cranberry header band and the browser theme-color. */
+export const CHRISTMAS_HEADER = '#8e1d36'
 
 /** Scorebook racing green, used when the Christmas coat is off. */
 export const SCOREBOOK_HEADER = '#17402f'
@@ -69,23 +70,21 @@ export function resolveChristmasTheme({
   return false
 }
 
-/** A few flakes. Positions are fixed so a reload doesn't reshuffle the sky. */
-const SNOW_FLAKES = [
-  { x: '7%', d: '13s', delay: '-2s', s: '3px', o: '0.85', drift: '14px', rest: '18%' },
-  { x: '16%', d: '17s', delay: '-9s', s: '2px', o: '0.55', drift: '-10px', rest: '46%' },
-  { x: '24%', d: '11s', delay: '-4s', s: '4px', o: '0.7', drift: '18px', rest: '72%' },
-  { x: '33%', d: '15s', delay: '-12s', s: '2px', o: '0.45', drift: '8px', rest: '28%' },
-  { x: '41%', d: '12.5s', delay: '-6s', s: '3px', o: '0.75', drift: '-16px', rest: '84%' },
-  { x: '49%', d: '16s', delay: '-1s', s: '5px', o: '0.4', drift: '12px', rest: '12%' },
-  { x: '57%', d: '14s', delay: '-8s', s: '2px', o: '0.65', drift: '-8px', rest: '58%' },
-  { x: '64%', d: '18s', delay: '-14s', s: '3px', o: '0.5', drift: '20px', rest: '36%' },
-  { x: '72%', d: '12s', delay: '-3s', s: '4px', o: '0.72', drift: '-12px', rest: '8%' },
-  { x: '79%', d: '15.5s', delay: '-11s', s: '2px', o: '0.48', drift: '10px', rest: '66%' },
-  { x: '86%', d: '13.5s', delay: '-5s', s: '3px', o: '0.8', drift: '-18px', rest: '24%' },
-  { x: '93%', d: '17.5s', delay: '-7s', s: '2px', o: '0.42', drift: '6px', rest: '78%' },
-  { x: '12%', d: '19s', delay: '-15s', s: '2px', o: '0.35', drift: '22px', rest: '52%' },
-  { x: '68%', d: '10.5s', delay: '-0.5s', s: '3px', o: '0.6', drift: '-6px', rest: '90%' },
-]
+/** Fixed positions so a reload doesn't reshuffle the sky. */
+const SNOW_FLAKES = Array.from({ length: 34 }, (_, i) => {
+  const col = i % 17
+  const row = i < 17 ? 0 : 1
+  const size = i % 8 === 0 ? 9 : i % 3 === 0 ? 7 : 5
+  return {
+    x: `${3 + col * 5.6 + row * 2.4}%`,
+    d: `${7 + (i % 7) * 0.9}s`,
+    delay: `${-1 * ((i * 0.55) % 8)}s`,
+    s: `${size}px`,
+    o: `${0.62 + (i % 5) * 0.06}`,
+    drift: `${(i % 2 === 0 ? 1 : -1) * (14 + (i % 5) * 5)}px`,
+    rest: `${6 + ((i * 19) % 84)}%`,
+  }
+})
 
 /**
  * Fixed, click-through snowfall. CSS does the motion. The animation pauses

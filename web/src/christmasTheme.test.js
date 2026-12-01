@@ -22,13 +22,20 @@ test('the coat stays off by default, including inside the window', () => {
   assert.equal(resolveChristmasTheme({ search: '?theme=light', now: dec1 }), false)
 })
 
-test('?theme=christmas and ?festive= turn the coat on without a date', () => {
+test('?festive=christmas is the switch, and ?theme=christmas still works beside light/dark', () => {
   assert.equal(resolveChristmasTheme({ search: '?theme=christmas', now: jan7 }), true)
+  assert.equal(resolveChristmasTheme({ search: '?festive=christmas', now: nov30 }), true)
+  assert.equal(resolveChristmasTheme({ search: '?festive=1', now: nov30 }), true)
+  assert.equal(resolveChristmasTheme({ search: '?theme=light', now: dec25 }), false)
+  assert.equal(resolveChristmasTheme({ search: '?theme=dark', now: dec25 }), false)
   assert.equal(
     resolveChristmasTheme({ search: '?theme=dark&festive=christmas', now: nov30 }),
     true,
   )
-  assert.equal(resolveChristmasTheme({ search: '?festive=1', now: nov30 }), true)
+  assert.equal(
+    resolveChristmasTheme({ search: '?theme=light&festive=christmas', now: nov30 }),
+    true,
+  )
 })
 
 test('?festive=0 forces the coat off', () => {

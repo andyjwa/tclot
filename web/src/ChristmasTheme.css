@@ -6,8 +6,9 @@
  * component structure. Delete this file, its import in main.jsx, and
  * christmasTheme.js to restore the Scorebook shell exactly.
  *
- * Switch:
- *   ?theme=christmas                 coat on, colour mode unchanged
+ * Switch (`?theme=` is already light/dark/system/ceefax):
+ *   ?festive=christmas               coat on; composes with ?theme=light|dark
+ *   ?theme=christmas                 also on, and does not write tclot-theme
  *   ?theme=dark&festive=christmas    coat on in dark (light works the same)
  *   ?festive=0                       force off
  *   CHRISTMAS_THEME_AUTO in christmasTheme.js
@@ -15,11 +16,11 @@
  *   localStorage tclot-festive       'christmas' | 'off' for a future toggle
  *
  * Palette, mapped onto the existing tokens:
- *   deep pine    header, light-mode chrome
- *   cranberry    losses, the live bauble
- *   gold         winner highlight, nav underline, dark-mode chrome
+ *   cranberry    header band, light-mode chrome, losses
+ *   holly green  wins
+ *   gold         winner highlight, nav underline, dark-mode chrome, lights
  *   snow         light surfaces
- *   night pine   dark surfaces
+ *   night        dark surfaces
  *
  * The snow layer is position:fixed, pointer-events:none, and paused while
  * the tab is hidden. prefers-reduced-motion parks the flakes and stops the
@@ -33,11 +34,11 @@
 
 body[data-tclot-festive='christmas'],
 body[data-tclot-paint='1'][data-tclot-festive='christmas'] {
-  --xmas-pine: #0e3328;
-  --xmas-pine-ink: #143d30;
+  --xmas-header: #8e1d36;
+  --xmas-header-deep: #6d152c;
   --xmas-holly: #0f7a45;
   --xmas-holly-bright: #3dbe7a;
-  --xmas-cranberry: #9e2438;
+  --xmas-cranberry: #8e1d36;
   --xmas-cranberry-bright: #e07a88;
   --xmas-gold: #a87b18;
   --xmas-gold-bright: #e4c56a;
@@ -49,26 +50,17 @@ body[data-tclot-paint='1'][data-tclot-festive='christmas'] {
   --xmas-night-2: #222c27;
   --xmas-night-line: #3c4a43;
   --xmas-snow-line: #d9e2dc;
-  /* Clumps along the bottom edge of a pine band. background-color stays
-   * the solid pine so iOS still samples an opaque status bar. */
-  --xmas-snowcap:
-    radial-gradient(11px 6px at 6% 100%, rgba(255, 252, 248, 0.95) 0 40%, transparent 72%),
-    radial-gradient(16px 8px at 18% 100%, rgba(255, 252, 248, 0.8) 0 38%, transparent 72%),
-    radial-gradient(9px 5px at 31% 100%, rgba(255, 252, 248, 0.9) 0 42%, transparent 72%),
-    radial-gradient(18px 8px at 47% 100%, rgba(255, 252, 248, 0.75) 0 36%, transparent 72%),
-    radial-gradient(10px 5px at 62% 100%, rgba(255, 252, 248, 0.92) 0 40%, transparent 72%),
-    radial-gradient(15px 7px at 76% 100%, rgba(255, 252, 248, 0.82) 0 38%, transparent 72%),
-    radial-gradient(8px 5px at 88% 100%, rgba(255, 252, 248, 0.95) 0 42%, transparent 72%),
-    radial-gradient(13px 6px at 96% 100%, rgba(255, 252, 248, 0.7) 0 36%, transparent 72%),
-    linear-gradient(to top, rgba(255, 252, 248, 0.28), transparent 14px);
-  --tclot-header-grad: var(--xmas-pine);
-  --tclot-header-solid: var(--xmas-pine);
+  /* Icicles and a gold ribbon, painted inside the existing band.
+   * background-color stays the solid cranberry so iOS samples an opaque bar. */
+  --xmas-icicles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='14' viewBox='0 0 72 14'%3E%3Crect width='72' height='4' fill='%23f6efe2'/%3E%3Crect width='7' height='4' fill='%23e4c56a'/%3E%3Crect x='14' width='7' height='4' fill='%23e4c56a'/%3E%3Crect x='28' width='7' height='4' fill='%23e4c56a'/%3E%3Crect x='42' width='7' height='4' fill='%23e4c56a'/%3E%3Crect x='56' width='7' height='4' fill='%23e4c56a'/%3E%3Cpath fill='%23fffef8' d='M3 4l4 10 4-10M18 4l3 7 3-7M34 4l5 10 5-10M52 4l3.5 8 3.5-8M64 4l2.5 6 2.5-6'/%3E%3C/svg%3E");
+  --tclot-header-grad: var(--xmas-header);
+  --tclot-header-solid: var(--xmas-header);
 }
 
 /* Canvas behind the banner. The boot script's inline colour is cleared in
  * christmasTheme.js so this can follow the coat. */
 html:has(body[data-tclot-festive='christmas']) {
-  background-color: var(--xmas-pine, #0e3328);
+  background-color: var(--xmas-header, #8e1d36);
 }
 
 /* Dark body shell */
@@ -91,14 +83,14 @@ body[data-tclot-paint='1'][data-tclot-festive='christmas'][data-tclot-theme='lig
   background-color: var(--xmas-snow);
 }
 
-/* Phone: the body canvas is the pine band so the status bar matches. */
+/* Phone: the body canvas is the cranberry band so the status bar matches. */
 @media (max-width: 1080px) {
   body[data-tclot-festive='christmas'],
   body[data-tclot-festive='christmas'][data-tclot-theme='light'],
   body[data-tclot-paint='1'][data-tclot-festive='christmas'],
   body[data-tclot-paint='1'][data-tclot-festive='christmas'][data-tclot-theme='light'],
   body[data-tclot-paint='1'][data-tclot-festive='christmas']:not([data-tclot-theme='light']) {
-    background-color: var(--xmas-pine, #0e3328);
+    background-color: var(--xmas-header, #8e1d36);
   }
 }
 
@@ -120,8 +112,8 @@ body[data-tclot-paint='1'][data-tclot-festive='christmas'] .fotmob {
   --fm-standings-cut: #4d5c54;
 
   --tclot-logo-purple: var(--xmas-gold-bright);
-  --fm-dashboard-nav-active-bg: var(--xmas-pine);
-  --fm-dashboard-nav-active-glow: 0 3px 20px rgba(14, 51, 40, 0.55);
+  --fm-dashboard-nav-active-bg: var(--xmas-header);
+  --fm-dashboard-nav-active-glow: 0 3px 20px rgba(142, 29, 54, 0.45);
   --fm-nav-hover-bg: color-mix(in srgb, var(--xmas-gold-bright) 16%, transparent);
   --fm-nav-hover-border: var(--xmas-gold-bright);
   --fm-nav-hover-text: #f3e2b0;
@@ -134,7 +126,7 @@ body[data-tclot-paint='1'][data-tclot-festive='christmas'] .fotmob {
   --pill-idle-hover-bg: rgba(255, 255, 255, 0.06);
   --brand: var(--xmas-gold-bright);
   --brand-tint: color-mix(in srgb, var(--xmas-gold-bright) 20%, transparent);
-  --brand-grad: var(--xmas-pine);
+  --brand-grad: var(--xmas-header);
 
   --fm-win: var(--xmas-holly-bright);
   --fm-draw: var(--xmas-gold-bright);
@@ -180,22 +172,22 @@ body[data-tclot-paint='1'][data-tclot-festive='christmas'] .fotmob[data-theme='l
   --fm-table-head: var(--xmas-snow-2);
   --fm-standings-cut: #c5d0c9;
 
-  --tclot-logo-purple: var(--xmas-pine-ink);
-  --fm-dashboard-nav-active-bg: var(--xmas-pine);
-  --fm-dashboard-nav-active-glow: 0 2px 14px rgba(14, 51, 40, 0.28);
-  --fm-nav-hover-bg: color-mix(in srgb, var(--xmas-pine) 8%, var(--xmas-snow-card));
-  --fm-nav-hover-border: var(--xmas-pine);
-  --fm-nav-hover-text: var(--xmas-pine);
+  --tclot-logo-purple: var(--xmas-cranberry);
+  --fm-dashboard-nav-active-bg: var(--xmas-header);
+  --fm-dashboard-nav-active-glow: 0 2px 14px rgba(142, 29, 54, 0.28);
+  --fm-nav-hover-bg: color-mix(in srgb, var(--xmas-cranberry) 8%, var(--xmas-snow-card));
+  --fm-nav-hover-border: var(--xmas-cranberry);
+  --fm-nav-hover-text: var(--xmas-cranberry);
   --dash-nav-tab-active: #14241c;
   --dash-nav-tab-line: var(--xmas-gold);
   --dash-nav-tab-idle: rgba(22, 36, 28, 0.68);
-  --pill-active-bg: #e5efe8;
+  --pill-active-bg: #f8e4e8;
   --pill-active-fg: #14241c;
-  --pill-active-border: color-mix(in srgb, var(--xmas-pine) 36%, var(--xmas-snow-line));
+  --pill-active-border: color-mix(in srgb, var(--xmas-cranberry) 42%, var(--xmas-snow-line));
   --pill-idle-hover-bg: rgba(20, 36, 28, 0.05);
-  --brand: var(--xmas-pine-ink);
-  --brand-tint: color-mix(in srgb, var(--xmas-pine) 11%, transparent);
-  --brand-grad: var(--xmas-pine);
+  --brand: var(--xmas-cranberry);
+  --brand-tint: color-mix(in srgb, var(--xmas-cranberry) 12%, transparent);
+  --brand-grad: var(--xmas-header);
 
   --fm-win: var(--xmas-holly);
   --fm-draw: var(--xmas-gold);
@@ -249,7 +241,7 @@ body[data-tclot-paint='1'][data-tclot-festive='christmas'] .live-player-slide {
   --fm-border: var(--xmas-snow-line);
   --fm-table-head: var(--xmas-snow-2);
   --fm-surface-2: var(--xmas-snow-2);
-  --tclot-logo-purple: var(--xmas-pine-ink);
+  --tclot-logo-purple: var(--xmas-cranberry);
   --fm-pitch: var(--xmas-holly);
   --fm-accent: var(--xmas-holly);
   --fm-win: var(--xmas-holly);
@@ -282,7 +274,7 @@ body[data-tclot-paint='1'][data-tclot-festive='christmas'][data-tclot-theme='dar
 
 body[data-tclot-festive='christmas'] .tc-card,
 body[data-tclot-paint='1'][data-tclot-festive='christmas'] .tc-card {
-  --tc-brand: var(--xmas-pine-ink);
+  --tc-brand: var(--xmas-cranberry);
   --tc-surface: var(--xmas-snow-card);
   --tc-surface-2: var(--xmas-snow-2);
   --tc-border: var(--xmas-snow-line);
@@ -319,7 +311,7 @@ body[data-tclot-paint='1'][data-tclot-festive='christmas'] .league-info-modal-sh
 
 body[data-tclot-festive='christmas'][data-tclot-theme='light'] .league-info-modal-shell,
 body[data-tclot-paint='1'][data-tclot-festive='christmas'][data-tclot-theme='light'] .league-info-modal-shell {
-  --brand: var(--xmas-pine-ink);
+  --brand: var(--xmas-cranberry);
   --surface: var(--xmas-snow-card);
   --surface-2: var(--xmas-snow-2);
   --border: var(--xmas-snow-line);
@@ -329,19 +321,63 @@ body[data-tclot-paint='1'][data-tclot-festive='christmas'][data-tclot-theme='lig
 }
 
 /* ------------------------------------------------------------------ */
-/* Header: deeper pine, frost along the lower edge, holly on the pill */
+/* Header: cranberry band, fairy lights, icicles. No size change.     */
 /* ------------------------------------------------------------------ */
 
 body[data-tclot-festive='christmas'] .tile.tile--brand-header,
 body[data-tclot-paint='1'][data-tclot-festive='christmas'] .tile.tile--brand-header,
 body[data-tclot-paint='1'][data-tclot-festive='christmas'] .fotmob[data-theme='light'] .tile.tile--brand-header {
-  background-color: var(--xmas-pine);
-  background-image: var(--xmas-snowcap);
-  color: #f7fbf8;
-  box-shadow:
-    inset 0 -1px 0 rgba(255, 252, 248, 0.55),
-    0 1px 0 rgba(0, 0, 0, 0.18);
+  position: relative;
+  background-color: var(--xmas-header);
+  background-image: none;
+  color: #fffaf4;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
 }
+
+body[data-tclot-festive='christmas'] .brand-header__status-strip {
+  background-color: var(--xmas-header-deep);
+  background-image: var(--xmas-icicles);
+  background-repeat: repeat-x;
+  background-position: bottom left;
+  background-size: 72px 14px;
+  border-top-color: rgba(255, 250, 244, 0.28);
+  color: rgba(255, 250, 244, 0.92);
+}
+
+/* Lights sit in the band's existing top padding. Two strings blink out of
+ * phase. Absolute, so the row height does not change. */
+body[data-tclot-festive='christmas'] .tile.tile--brand-header::before,
+body[data-tclot-festive='christmas'] .tile.tile--brand-header::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: 2px;
+  height: 8px;
+  pointer-events: none;
+  background-repeat: repeat-x;
+}
+
+body[data-tclot-festive='christmas'] .tile.tile--brand-header::before {
+  background-image: radial-gradient(circle at 8px 4px, #fff8dc 0 1.1px, #f2c14d 1.5px, #ff5a68 2.7px, transparent 3.5px);
+  background-size: 28px 8px;
+  animation: tclot-lights 1.5s ease-in-out infinite;
+}
+
+body[data-tclot-festive='christmas'] .tile.tile--brand-header::after {
+  background-image: radial-gradient(circle at 22px 4px, #fff 0 1.1px, #e7ffe9 1.5px, #2f9a52 2.7px, transparent 3.5px);
+  background-size: 28px 8px;
+  animation: tclot-lights 1.5s ease-in-out infinite;
+  animation-delay: -0.75s;
+}
+
+@keyframes tclot-lights {
+  0%,
+  100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
 
 body[data-tclot-festive='christmas'] .brand-header__pill {
   position: relative;
@@ -418,11 +454,27 @@ body[data-tclot-festive='christmas'] .fotmob[data-theme='light'] .mobile-tab-bar
 /* Match header frost + score shimmer. Colour only — no geometry.     */
 /* ------------------------------------------------------------------ */
 
-body[data-tclot-festive='christmas'] .lfc-card__top,
 body[data-tclot-festive='christmas'] .lfc-sheet-head {
-  background-color: var(--xmas-pine, #0e3328);
-  background-image: var(--xmas-snowcap);
-  box-shadow: inset 0 -1px 0 rgba(255, 252, 248, 0.45);
+  background-color: var(--xmas-header, #8e1d36);
+  background-image: none;
+}
+
+body[data-tclot-festive='christmas'] .lfc-card__top {
+  background-color: var(--xmas-header, #8e1d36);
+  background-image: none;
+}
+
+/* Score cards: a cranberry edge and a gold hairline. Outline and inset
+ * shadow do not change the card's box. */
+body[data-tclot-festive='christmas'] .lo-matchup {
+  border-color: color-mix(in srgb, var(--xmas-cranberry) 62%, var(--fm-border));
+  box-shadow:
+    inset 3px 0 0 var(--xmas-cranberry),
+    inset 0 2px 0 var(--xmas-gold-bright);
+}
+
+body[data-tclot-festive='christmas'] .dashboard-content .tile:not(.tile--brand-header) {
+  border-color: color-mix(in srgb, var(--xmas-cranberry) 38%, var(--fm-border));
 }
 
 @keyframes tclot-gold-shimmer {
@@ -444,12 +496,12 @@ body[data-tclot-festive='christmas'] :is(.lfc-team__score, .lfc-cside__score, .l
 @keyframes tclot-winner-twinkle {
   0%,
   100% {
-    box-shadow: 0 0 0 0.15em color-mix(in srgb, var(--xmas-gold-bright) 34%, transparent);
+    box-shadow: 0 0 0 0.15em #f0d078;
   }
   50% {
     box-shadow:
-      0 0 0 0.15em color-mix(in srgb, var(--xmas-gold-bright) 62%, transparent),
-      0 0 8px rgba(228, 197, 106, 0.45);
+      0 0 0 0.15em #ffe7a3,
+      0 0 10px rgba(240, 208, 120, 0.85);
   }
 }
 
@@ -457,8 +509,9 @@ body[data-tclot-festive='christmas'] :is(
     .live-banner-row__score-half--winner,
     .lo-hdr__half--winner
   ) {
-  background: color-mix(in srgb, var(--xmas-gold-bright) 34%, transparent);
-  box-shadow: 0 0 0 0.15em color-mix(in srgb, var(--xmas-gold-bright) 40%, transparent);
+  background: #f0d078;
+  color: #3a2608;
+  box-shadow: 0 0 0 0.15em #f0d078;
   animation: tclot-winner-twinkle 2.8s ease-in-out infinite;
 }
 
@@ -493,7 +546,10 @@ body[data-tclot-festive='christmas'] .standings-table tbody tr.standings-row--le
   border-radius: 50%;
   background: #fff;
   opacity: var(--o);
-  box-shadow: 0 0 4px rgba(255, 255, 255, 0.55);
+  /* A cool ring so a white flake still reads on snow and on the red band. */
+  box-shadow:
+    0 0 0 1px rgba(30, 42, 58, 0.22),
+    0 1px 2px rgba(16, 24, 36, 0.35);
   animation: tclot-snow-fall var(--d) linear var(--delay) infinite;
   will-change: transform;
 }
@@ -524,6 +580,12 @@ body[data-tclot-festive='christmas'] .standings-table tbody tr.standings-row--le
     will-change: auto;
   }
 
+  body[data-tclot-festive='christmas'] .tile.tile--brand-header::before,
+  body[data-tclot-festive='christmas'] .tile.tile--brand-header::after {
+    animation: none;
+    opacity: 1;
+  }
+
   body[data-tclot-festive='christmas'] :is(
       .lfc-team__score,
       .lfc-cside__score,
@@ -534,5 +596,25 @@ body[data-tclot-festive='christmas'] .standings-table tbody tr.standings-row--le
       .lo-hdr__half--winner
     ) {
     animation: none;
+  }
+}
+
+/* Desktop match hero is transparent in the calm shell. Fill that same box
+ * with the cranberry band and keep its padding. */
+@media (min-width: 1081px) {
+  body[data-tclot-festive='christmas']:not([data-tclot-theme='ceefax']) .lfx-page .lfxp-head {
+    background-color: var(--xmas-header, #8e1d36);
+    background-image: none;
+    color: #fffaf4;
+  }
+
+  body[data-tclot-festive='christmas']:not([data-tclot-theme='ceefax']) .lfx-page .lfxp-hero__name,
+  body[data-tclot-festive='christmas']:not([data-tclot-theme='ceefax']) .lfx-page .lfxp-hero__score {
+    color: #fffaf4;
+  }
+
+  body[data-tclot-festive='christmas']:not([data-tclot-theme='ceefax']) .lfx-page .lfxp-hero__sub,
+  body[data-tclot-festive='christmas']:not([data-tclot-theme='ceefax']) .lfx-page .lfxp-hero__status {
+    color: rgba(255, 250, 244, 0.78);
   }
 }

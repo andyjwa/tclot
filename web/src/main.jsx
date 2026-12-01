@@ -53,8 +53,9 @@ const isStartingMockup =
 // real app. Now the DEFAULT for everyone. `?paint=0` is a kill switch that
 // sticks via localStorage; `?paint=1` re-enables (clears the kill switch).
 // `?theme=light|dark|system|ceefax` force-sets the stored colour theme,
-// mainly for screenshots/review. `?theme=christmas` is a separate coat
-// (see christmasTheme.js) and does not write `tclot-theme`.
+// mainly for screenshots/review. The Christmas coat is a separate query
+// (`?festive=christmas`, and also `?theme=christmas`) and does not write
+// `tclot-theme`. See christmasTheme.js.
 if (typeof window !== 'undefined') {
   const params = new URLSearchParams(window.location.search)
   const paint = params.get('paint')
