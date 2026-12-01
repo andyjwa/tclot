@@ -50,9 +50,6 @@ body[data-tclot-paint='1'][data-tclot-festive='christmas'] {
   --xmas-night-2: #222c27;
   --xmas-night-line: #3c4a43;
   --xmas-snow-line: #d9e2dc;
-  /* Icicles and a gold ribbon, painted inside the existing band.
-   * background-color stays the solid cranberry so iOS samples an opaque bar. */
-  --xmas-icicles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='14' viewBox='0 0 72 14'%3E%3Crect width='72' height='4' fill='%23f6efe2'/%3E%3Crect width='7' height='4' fill='%23e4c56a'/%3E%3Crect x='14' width='7' height='4' fill='%23e4c56a'/%3E%3Crect x='28' width='7' height='4' fill='%23e4c56a'/%3E%3Crect x='42' width='7' height='4' fill='%23e4c56a'/%3E%3Crect x='56' width='7' height='4' fill='%23e4c56a'/%3E%3Cpath fill='%23fffef8' d='M3 4l4 10 4-10M18 4l3 7 3-7M34 4l5 10 5-10M52 4l3.5 8 3.5-8M64 4l2.5 6 2.5-6'/%3E%3C/svg%3E");
   --tclot-header-grad: var(--xmas-header);
   --tclot-header-solid: var(--xmas-header);
 }
@@ -321,13 +318,13 @@ body[data-tclot-paint='1'][data-tclot-festive='christmas'][data-tclot-theme='lig
 }
 
 /* ------------------------------------------------------------------ */
-/* Header: cranberry band, fairy lights, icicles. No size change.     */
+/* Header stays a flat cranberry band. Illustrations are a separate   */
+/* overlay (#tclot-banner) so they never change the band's box.       */
 /* ------------------------------------------------------------------ */
 
 body[data-tclot-festive='christmas'] .tile.tile--brand-header,
 body[data-tclot-paint='1'][data-tclot-festive='christmas'] .tile.tile--brand-header,
 body[data-tclot-paint='1'][data-tclot-festive='christmas'] .fotmob[data-theme='light'] .tile.tile--brand-header {
-  position: relative;
   background-color: var(--xmas-header);
   background-image: none;
   color: #fffaf4;
@@ -336,99 +333,125 @@ body[data-tclot-paint='1'][data-tclot-festive='christmas'] .fotmob[data-theme='l
 
 body[data-tclot-festive='christmas'] .brand-header__status-strip {
   background-color: var(--xmas-header-deep);
-  background-image: var(--xmas-icicles);
-  background-repeat: repeat-x;
-  background-position: bottom left;
-  background-size: 72px 14px;
-  border-top-color: rgba(255, 250, 244, 0.28);
+  background-image: none;
+  border-top-color: rgba(255, 250, 244, 0.22);
   color: rgba(255, 250, 244, 0.92);
 }
 
-/* Lights sit in the band's existing top padding. Two strings blink out of
- * phase. Absolute, so the row height does not change. */
-body[data-tclot-festive='christmas'] .tile.tile--brand-header::before,
-body[data-tclot-festive='christmas'] .tile.tile--brand-header::after {
-  content: '';
+.tclot-banner {
   position: absolute;
-  z-index: 3;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tclot-banner svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tclot-banner__art--a,
+.tclot-banner__flyby {
+  position: absolute;
   left: 0;
-  right: 0;
-  top: 2px;
-  height: 8px;
-  pointer-events: none;
-  background-repeat: repeat-x;
+  top: 10px;
+  width: 168px;
+  height: 40px;
 }
 
-body[data-tclot-festive='christmas'] .tile.tile--brand-header::before {
-  background-image: radial-gradient(circle at 8px 4px, #fff8dc 0 1.1px, #f2c14d 1.5px, #ff5a68 2.7px, transparent 3.5px);
-  background-size: 28px 8px;
-  animation: tclot-lights 1.5s ease-in-out infinite;
+.tclot-banner__art--a {
+  animation: tclot-sleigh-loop 34s linear infinite;
 }
 
-body[data-tclot-festive='christmas'] .tile.tile--brand-header::after {
-  background-image: radial-gradient(circle at 22px 4px, #fff 0 1.1px, #e7ffe9 1.5px, #2f9a52 2.7px, transparent 3.5px);
-  background-size: 28px 8px;
-  animation: tclot-lights 1.5s ease-in-out infinite;
-  animation-delay: -0.75s;
+.tclot-banner__flyby {
+  transform: translate3d(110vw, 0, 0);
 }
 
-@keyframes tclot-lights {
-  0%,
-  100% { opacity: 1; }
-  50% { opacity: 0.35; }
+.tclot-banner__flyby.is-flying {
+  animation: tclot-sleigh-once 8.5s linear forwards;
 }
 
-
-body[data-tclot-festive='christmas'] .brand-header__pill {
-  position: relative;
+@keyframes tclot-sleigh-loop {
+  0% { transform: translate3d(46vw, 0, 0); }
+  16% { transform: translate3d(-48vw, 0, 0); }
+  100% { transform: translate3d(-48vw, 0, 0); }
 }
 
-/* Sprig sits on the rim of the existing pill. Absolute, so the pill's
- * size and the hit target stay put. */
-body[data-tclot-festive='christmas'] .brand-header__pill::after {
-  content: '';
+@keyframes tclot-sleigh-once {
+  from { transform: translate3d(105vw, 0, 0); }
+  to { transform: translate3d(-48vw, 0, 0); }
+}
+
+.tclot-banner__art--b {
   position: absolute;
-  top: -5px;
-  right: 8px;
-  width: 14px;
-  height: 12px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath fill='%231f6b3a' d='M2.2 8.2C2 5 4.2 2.2 7.4 2.2c.2 2.2-.2 4-1.6 5.4-1.4.4-2.8.6-3.6.6z'/%3E%3Cpath fill='%230f5a30' d='M13.8 8.2C14 5 11.8 2.2 8.6 2.2c-.2 2.2.2 4 1.6 5.4 1.4.4 2.8.6 3.6.6z'/%3E%3Cpath fill='%231f6b3a' d='M8 7.2c-1.6 1.4-2.2 3-1.6 4.2 1.8-.2 3-.8 3.6-2 .4-1.2.2-2-.2-2.6-.4.2-1 .3-1.8.4z'/%3E%3Ccircle fill='%23f2f6f3' cx='5.4' cy='10.4' r='1.15'/%3E%3Ccircle fill='%23c53648' cx='5.4' cy='10.4' r='0.85'/%3E%3Ccircle fill='%23f2f6f3' cx='10.5' cy='10.1' r='1.15'/%3E%3Ccircle fill='%23a32036' cx='10.5' cy='10.1' r='0.85'/%3E%3Ccircle fill='%23f2f6f3' cx='8' cy='8.5' r='1.25'/%3E%3Ccircle fill='%23d4566a' cx='8' cy='8.5' r='0.9'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-  pointer-events: none;
+  left: 50%;
+  width: 132px;
+  height: 34px;
+  transform: translateX(-50%);
 }
 
-/* Live dots become cranberry baubles. The header one (only while a
- * gameweek is live) and the Live Scores heading one (always on that
- * tab) each get a small hat. */
+.tclot-banner__hat,
+.tclot-banner__spark {
+  position: absolute;
+}
+
+.tclot-banner__hat {
+  width: 26px;
+  height: 18px;
+}
+
+.tclot-banner__spark {
+  width: 12px;
+  height: 12px;
+  animation: tclot-spark 2.8s ease-in-out infinite;
+}
+
+@keyframes tclot-spark {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.tclot-banner__peek {
+  position: absolute;
+  top: 0;
+  left: 46%;
+  width: 40px;
+  height: 30px;
+  transform: translate3d(0, -32px, 0);
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tclot-banner__peek.is-peeking {
+  transform: translate3d(0, 4px, 0);
+}
+
+.tclot-banner--paused .tclot-banner__art--a,
+.tclot-banner--paused .tclot-banner__flyby,
+.tclot-banner--paused .tclot-banner__spark {
+  animation-play-state: paused;
+}
+
+.tclot-banner--still .tclot-banner__art--a {
+  animation: none;
+  transform: translate3d(46vw, 0, 0);
+}
+
+.tclot-banner--still .tclot-banner__spark {
+  animation: none;
+  opacity: 1;
+}
+
+/* Live dot stays a cranberry bauble. No hat. */
 body[data-tclot-festive='christmas'] .brand-header__status-dot,
-body[data-tclot-festive='christmas'] .subnav__dot {
+body[data-tclot-festive='christmas'] .subnav__dot,
+body[data-tclot-festive='christmas'] .live-banner-group__live-dot {
   --nav-pulse-dot-fill: var(--xmas-cranberry-bright);
 }
 
 body[data-tclot-festive='christmas'] .live-banner-group__live-dot {
-  position: relative;
   background: var(--xmas-cranberry-bright);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--xmas-cranberry-bright) 28%, transparent);
-  overflow: visible;
-}
-
-body[data-tclot-festive='christmas'] .brand-header__status-dot {
-  position: relative;
-  overflow: visible;
-}
-
-body[data-tclot-festive='christmas'] .brand-header__status-dot::after,
-body[data-tclot-festive='christmas'] .live-banner-group__live-dot::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: -6px;
-  width: 11px;
-  height: 8px;
-  transform: translateX(-50%);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23c53648' d='M1.2 6.2 5.2 1.4c.3-.4.9-.4 1.2 0l2.2 2.6 1.6 2.2H1.2z'/%3E%3Crect fill='%23f7fbf8' x='0.4' y='5.6' width='9.2' height='1.8' rx='0.9'/%3E%3Ccircle fill='%23f7fbf8' cx='9.6' cy='5.2' r='1.35'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-  pointer-events: none;
 }
 
 /* Gold underline on the in-page tabs (they follow --tclot-logo-purple,
@@ -563,6 +586,22 @@ body[data-tclot-festive='christmas'] .standings-table tbody tr.standings-row--le
   }
 }
 
+.tclot-snow.is-stars .tclot-snow__flake--swap,
+.tclot-snow.is-gifts .tclot-snow__flake--swap,
+.tclot-snow.is-canes .tclot-snow__flake--swap {
+  width: 13px;
+  height: 13px;
+  border-radius: 0;
+  box-shadow: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+.tclot-snow.is-stars .tclot-snow__flake--swap { background-image: var(--xmas-star); }
+.tclot-snow.is-gifts .tclot-snow__flake--swap { background-image: var(--xmas-gift); }
+.tclot-snow.is-canes .tclot-snow__flake--swap { background-image: var(--xmas-cane); }
+
 .tclot-snow--paused .tclot-snow__flake {
   animation-play-state: paused;
 }
@@ -580,8 +619,17 @@ body[data-tclot-festive='christmas'] .standings-table tbody tr.standings-row--le
     will-change: auto;
   }
 
-  body[data-tclot-festive='christmas'] .tile.tile--brand-header::before,
-  body[data-tclot-festive='christmas'] .tile.tile--brand-header::after {
+  .tclot-banner__flyby,
+  .tclot-banner__peek {
+    display: none;
+  }
+
+  .tclot-banner__art--a {
+    animation: none;
+    transform: translate3d(46vw, 0, 0);
+  }
+
+  .tclot-banner__spark {
     animation: none;
     opacity: 1;
   }
