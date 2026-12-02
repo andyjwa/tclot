@@ -95,9 +95,271 @@ body[data-tclot-festive='christmas'] .fotmob[data-theme='light'] .win-december-h
 
 @media (prefers-reduced-motion: reduce) {
   .win-december-hero.is-writing .win-december-hero__ch,
-  .win-december-hero.is-writing .win-december-hero__swoosh path {
+  .win-december-hero.is-writing .win-december-hero__swoosh path,
+  .win-december-hero.is-writing .win-december-hero__phrase,
+  .win-december-hero--opt-3.is-writing .win-december-hero__script::after,
+  .wd-pen text,
+  .wd-spark,
+  .wd-snow {
     animation: none;
     clip-path: none;
+    stroke-dashoffset: 0;
+    filter: none;
+    transform: none;
+  }
+
+  .wd-pen text {
+    fill: currentColor;
+    stroke: none;
+  }
+}
+
+.win-december-hero__option {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--fm-text-strong);
+}
+
+/* Comparison headings. The default (no ?wdfont) rules above are untouched. */
+.win-december-hero--opt-2 .win-december-hero__title {
+  font-family: Pacifico, cursive;
+  font-weight: 400;
+  font-size: clamp(1.65rem, 4.5vw, 2.8rem);
+  line-height: 1.35;
+}
+
+.win-december-hero--opt-2.is-writing .win-december-hero__ch {
+  animation: wd-pop 0.55s cubic-bezier(0.18, 0.8, 0.2, 1.15) both;
+}
+
+.win-december-hero--opt-3 .win-december-hero__title {
+  font-family: 'Kaushan Script', cursive;
+  font-weight: 400;
+  font-size: clamp(1.85rem, 5vw, 3.15rem);
+  line-height: 1.35;
+}
+
+.win-december-hero--opt-3 .win-december-hero__script {
+  position: relative;
+  display: inline-block;
+}
+
+.win-december-hero--opt-3.is-writing .win-december-hero__phrase {
+  display: inline-block;
+  animation: win-december-ink 1.35s ease-out both;
+}
+
+.win-december-hero--opt-3.is-writing .win-december-hero__script::after {
+  content: '';
+  position: absolute;
+  top: -8%;
+  bottom: -8%;
+  left: -40%;
+  width: 22%;
+  background: linear-gradient(90deg, transparent, rgba(255, 236, 160, 0.95), transparent);
+  pointer-events: none;
+  opacity: 0;
+  animation: wd-sheen 1.05s ease-in-out 1.15s 1 forwards;
+}
+
+.win-december-hero--opt-4 .win-december-hero__title {
+  font-family: Lobster, cursive;
+  font-weight: 400;
+  font-size: clamp(1.75rem, 4.8vw, 2.95rem);
+  line-height: 1.3;
+}
+
+.win-december-hero--opt-4 .win-december-hero__ch {
+  background-image: repeating-linear-gradient(
+    100deg,
+    #8e1d36 0 6px,
+    #f6f1e6 6px 9px,
+    #0f7a45 9px 13px,
+    #8e1d36 13px 20px
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.fotmob:not([data-theme='light']) .win-december-hero--opt-4 .win-december-hero__ch {
+  background-image: repeating-linear-gradient(
+    100deg,
+    #e4c56a 0 6px,
+    #fff6d8 6px 9px,
+    #3dbe7a 9px 13px,
+    #e4c56a 13px 20px
+  );
+}
+
+.win-december-hero--opt-4.is-writing .win-december-hero__ch {
+  animation: wd-pop 0.48s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.win-december-hero--opt-5 .win-december-hero__title {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: clamp(1.7rem, 4.2vw, 2.7rem);
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+
+.win-december-hero--opt-5 .win-december-hero__script {
+  position: relative;
+  display: inline-block;
+}
+
+.win-december-hero--opt-5.is-writing .win-december-hero__ch {
+  animation: wd-frost 0.7s ease-out both;
+}
+
+.wd-pen {
+  display: block;
+  width: min(100%, 920px);
+  height: auto;
+  overflow: visible;
+}
+
+.wd-pen text {
+  font-family: 'Great Vibes', cursive;
+  font-size: 86px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.win-december-hero--opt-1.is-writing .wd-pen text {
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 1.2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 2400;
+  stroke-dashoffset: 2400;
+  animation: wd-pen-draw 2.7s ease-out 1 forwards;
+}
+
+.wd-spark,
+.wd-snow {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.wd-spark {
+  width: 7px;
+  height: 7px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: #e4c56a;
+  box-shadow: 0 0 0 2px rgba(255, 248, 220, 0.85);
+}
+
+.win-december-hero--opt-3.is-writing .wd-spark {
+  animation: wd-spark 0.85s ease-out 1 both;
+}
+
+.wd-snow {
+  top: -6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(80, 90, 100, 0.35);
+}
+
+.win-december-hero--opt-5.is-writing .wd-snow {
+  animation: wd-snow-fall 1.15s ease-in 1 forwards;
+}
+
+@keyframes wd-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(0.55em) scale(0.55);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-0.14em) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes wd-frost {
+  from {
+    opacity: 0;
+    transform: translateY(-0.3em);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes wd-sheen {
+  0% {
+    left: -40%;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    left: 130%;
+    opacity: 0;
+  }
+}
+
+@keyframes wd-spark {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5) translateY(-8px);
+  }
+}
+
+@keyframes wd-snow-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.7;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes wd-pen-draw {
+  0% {
+    fill: transparent;
+    stroke-dashoffset: 2400;
+  }
+  70% {
+    fill: transparent;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    fill: currentColor;
+    stroke-width: 0.4px;
     stroke-dashoffset: 0;
   }
 }
