@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { Fragment, useMemo, useState, useSyncExternalStore } from 'react'
 import { TeamAvatar } from './TeamAvatar'
 import { ClickableTeamName, useTeamDetailOverlayOptional } from './TeamDetailOverlay.jsx'
 import { SortArrow } from './SortArrow'
@@ -6,18 +6,10 @@ import { isMyClub } from './myClub.js'
 import { useMobileNarrowViewport } from './usePortraitMobile'
 import { firstWord, standingsMobileTeamName } from './teamNameUtils.js'
 import { buildDecemberStats } from './decemberStats.js'
-import {
-  WIN_DECEMBER_FONT_OPTIONS,
-  ensureWinDecemberOptionFonts,
-  parseWinDecemberFont,
-} from './winDecemberFont.js'
 import './WinDecember.css'
 
 const HEADLINE = 'Win December, Win the League'
 const SORT_KEYS = ['gf', 'ga', 'gd', 'total']
-
-const FONT_HREF =
-  'https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap'
 
 function subscribeReducedMotion(onChange) {
   const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -31,16 +23,6 @@ function reducedMotionSnapshot() {
 
 function usePrefersReducedMotion() {
   return useSyncExternalStore(subscribeReducedMotion, reducedMotionSnapshot, () => false)
-}
-
-function ensureDecemberFont() {
-  if (typeof document === 'undefined') return
-  if (document.head.querySelector('link[data-win-december-font]')) return
-  const link = document.createElement('link')
-  link.rel = 'stylesheet'
-  link.href = FONT_HREF
-  link.dataset.winDecemberFont = '1'
-  document.head.appendChild(link)
 }
 
 function joinTeams(names) {
@@ -134,124 +116,27 @@ function ceefaxZebra(rowIdx, colorTheme) {
   return rowIdx % 2 === 0 ? 'standings-row--ceefax-odd' : 'standings-row--ceefax-even'
 }
 
-function useWinDecemberFontOption() {
-  return useState(() =>
-    parseWinDecemberFont(typeof window === 'undefined' ? '' : window.location.search),
-  )[0]
-}
-
-function HeadlineLetters({ reduce, delayMs }) {
-  if (reduce) return HEADLINE
-  return HEADLINE.split('').map((char, index) => (
-    <span
-      key={`${char}-${index}`}
-      className="win-december-hero__ch"
-      style={{ animationDelay: `${index * delayMs}ms` }}
-    >
-      {char}
-    </span>
-  ))
-}
-
-function PenStrokeTitle() {
-  return (
-    <h2 className="win-december-hero__title win-december-hero__title--pen">
-      <span className="visually-hidden">{HEADLINE}</span>
-      <svg className="wd-pen" viewBox="0 0 1080 128" aria-hidden="true" focusable="false">
-        <text x="4" y="96">{HEADLINE}</text>
-      </svg>
-    </h2>
-  )
-}
-
-function Sparkles() {
-  const sparks = [
-    { left: '8%', top: '18%', delay: '1.45s' },
-    { left: '36%', top: '6%', delay: '1.7s' },
-    { left: '58%', top: '22%', delay: '1.55s' },
-    { left: '74%', top: '4%', delay: '1.85s' },
-    { left: '92%', top: '16%', delay: '1.62s' },
-  ]
-  return sparks.map((spark) => (
-    <i
-      key={spark.left}
-      className="wd-spark"
-      style={{ left: spark.left, top: spark.top, animationDelay: spark.delay }}
-    />
-  ))
-}
-
-function SnowDust() {
-  const flakes = [
-    { left: '6%', delay: '0.15s' },
-    { left: '22%', delay: '0.35s' },
-    { left: '41%', delay: '0.05s' },
-    { left: '57%', delay: '0.45s' },
-    { left: '73%', delay: '0.22s' },
-    { left: '88%', delay: '0.5s' },
-  ]
-  return flakes.map((flake) => (
-    <i
-      key={flake.left}
-      className="wd-snow"
-      style={{ left: flake.left, animationDelay: flake.delay }}
-    />
-  ))
-}
-
 function WinDecemberHero({ gwLabel }) {
   const reduce = usePrefersReducedMotion()
-  const fontOption = useWinDecemberFontOption()
-  const option = WIN_DECEMBER_FONT_OPTIONS.find((item) => item.id === fontOption) ?? null
-  useEffect(() => {
-    if (option) ensureWinDecemberOptionFonts()
-    else ensureDecemberFont()
-  }, [option])
-  const writing = reduce ? '' : ' is-writing'
-  const variant = option ? ` win-december-hero--opt-${option.id}` : ''
   return (
-    <header className={'win-december-hero' + variant + writing}>
+    <header className={'win-december-hero' + (reduce ? '' : ' is-writing')}>
       <p className="win-december-hero__kicker">Win December</p>
-      {option ? (
-        <p className="win-december-hero__option">
-          {`Option ${option.id} · ${option.name} · ${option.motion}`}
-        </p>
-      ) : null}
-      {option?.id === 1 ? (
-        <PenStrokeTitle />
-      ) : (
-        <h2 className="win-december-hero__title">
-          <span className="visually-hidden">{HEADLINE}</span>
-          <span className="win-december-hero__script" aria-hidden="true">
-            {option == null ? (
-              <HeadlineLetters reduce={reduce} delayMs={48} />
-            ) : option.id === 3 ? (
-              <span className="win-december-hero__phrase">{HEADLINE}</span>
-            ) : (
-              <HeadlineLetters reduce={reduce} delayMs={option.id === 2 ? 52 : option.id === 5 ? 34 : 40} />
-            )}
-            {option?.id === 3 && !reduce ? <Sparkles /> : null}
-            {option?.id === 5 && !reduce ? <SnowDust /> : null}
-          </span>
-        </h2>
-      )}
-      {option ? null : (
-        <svg
-          className="win-december-hero__swoosh"
-          viewBox="0 0 240 12"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            d="M2 8 C 28 3, 52 11, 88 6 S 150 2, 238 7"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            pathLength="1"
-          />
-        </svg>
-      )}
+      <h2 className="win-december-hero__title">
+        <span className="visually-hidden">{HEADLINE}</span>
+        <span className="win-december-hero__script" aria-hidden="true">
+          {reduce
+            ? HEADLINE
+            : HEADLINE.split('').map((char, index) => (
+                <span
+                  key={`${char}-${index}`}
+                  className="win-december-hero__ch"
+                  style={{ animationDelay: `${index * 52}ms` }}
+                >
+                  {char}
+                </span>
+              ))}
+        </span>
+      </h2>
       <p className="win-december-hero__window">
         {gwLabel
           ? `December gameweeks, from match dates in Toronto · ${gwLabel}`
@@ -273,7 +158,7 @@ function HighlightCard({ label, value, detail }) {
 
 /**
  * Standings → Win December. The tab is available all season. The hero
- * uses the Christmas script face; the coat itself stays on the existing
+ * uses Pacifico with a one-shot letter pop; the coat itself stays on the existing
  * festive switch.
  *
  * @param {object} props
