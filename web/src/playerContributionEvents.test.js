@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   buildLatestDropByElementOut,
   buildOwnerByElementId,
+  pointsFeedWaiverDrop,
+  squadsForPointsFeed,
   buildTrackedElementIdSet,
   buildTrackedElementIdSetWithFixtures,
   compareContributionEventsAsc,
@@ -217,6 +219,94 @@ test('buildOwnerByElementId — displayStarters wins over original bench', () =>
   const m = buildOwnerByElementId(squads);
   assert.equal(m.get(41).onFantasyBench, false);
   assert.equal(m.get(1).onFantasyBench, true);
+});
+
+test('points feed — player dropped then later added by another team shows the new owner', () => {
+  const wirtz = 366;
+  const allSquads = [
+    {
+      leagueEntryId: 4898,
+      teamName: 'Toronto Gimli',
+      starters: [],
+      bench: [],
+    },
+    {
+      leagueEntryId: 18279,
+      teamName: 'Mordor S.F.G',
+      starters: [],
+      bench: [],
+    },
+    {
+      leagueEntryId: 6849,
+      teamName: 'Rokesly Regorasu',
+      starters: [{ element: wirtz }],
+      bench: [],
+    },
+  ];
+  const drops = [
+    {
+      element_out: wirtz,
+      entry: 4895,
+      gameweek: 6,
+      transactionId: 15597210,
+      teamName: 'Toronto Gimli',
+    },
+  ];
+  const drop = buildLatestDropByElementOut(drops).get(wirtz);
+  assert.equal(drop.gameweek, 6);
+  assert.equal(drop.teamName, 'Toronto Gimli');
+
+  // The open desktop matchup used to be the only squads passed in. Gimli vs
+  // Mordor does not include Rokesly, so Wirtz looked unowned and kept GW6.
+  const openFixtureIds = new Set([4898, 18279]);
+  const fixtureOnly = allSquads.filter((s) =>
+    openFixtureIds.has(s.leagueEntryId)
+  );
+  const staleOwner = buildOwnerByElementId(fixtureOnly).get(wirtz) ?? null;
+  assert.equal(staleOwner, null);
+  assert.equal(pointsFeedWaiverDrop(staleOwner, drop)?.gw, 6);
+  assert.equal(
+    pointsFeedWaiverDrop(staleOwner, drop)?.dropperTeamName,
+    'Toronto Gimli'
+  );
+
+  const owner = buildOwnerByElementId(squadsForPointsFeed(allSquads)).get(wirtz);
+  assert.equal(owner.teamName, 'Rokesly Regorasu');
+  assert.equal(owner.leagueEntryId, 6849);
+  assert.equal(pointsFeedWaiverDrop(owner, drop), null);
+});
+
+test('points feed — a player who is still unowned keeps the latest drop', () => {
+  const munoz = 377;
+  const squads = [
+    {
+      leagueEntryId: 6849,
+      teamName: 'Rokesly Regorasu',
+      starters: [{ element: 366 }],
+      bench: [],
+    },
+  ];
+  const drop = buildLatestDropByElementOut([
+    {
+      element_out: munoz,
+      entry: 30692,
+      gameweek: 2,
+      transactionId: 1,
+      teamName: 'Seoul Shire',
+    },
+    {
+      element_out: munoz,
+      entry: 44841,
+      gameweek: 4,
+      transactionId: 2,
+      teamName: 'Brampton Balrogs',
+    },
+  ]).get(munoz);
+  const owner = buildOwnerByElementId(squadsForPointsFeed(squads)).get(munoz) ?? null;
+  const waiver = pointsFeedWaiverDrop(owner, drop);
+  assert.equal(owner, null);
+  assert.equal(waiver.gw, 4);
+  assert.equal(waiver.dropperTeamName, 'Brampton Balrogs');
 });
 
 test('buildLatestDropByElementOut — highest GW wins', () => {
