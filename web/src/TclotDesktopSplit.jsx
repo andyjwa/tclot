@@ -2,12 +2,14 @@ import { useEffect, useMemo } from 'react';
 import { TeamAvatar } from './TeamAvatar';
 import { LiveFixtureDesktopPage } from './LiveFixtureDesktopPage.jsx';
 import { PlayerContributions } from './PlayerContributions';
+import { squadsForPointsFeed } from './playerContributionEvents.js';
 
 /**
  * Desktop TCLOT master-detail. The left rail is this gameweek's fantasy
  * matchups; the right panel is the existing fixture page (Match / Lineups /
- * Stats / Odds / Table) rendered in place, plus a points feed limited to
- * the two managers when their squads are already loaded.
+ * Stats / Odds / Table) rendered in place, plus the league Points Feed.
+ * Ownership comes from every loaded squad — not just the open matchup —
+ * so a player dropped earlier and later added elsewhere shows that team.
  */
 export function TclotDesktopSplit({
   fixtures,
@@ -29,11 +31,7 @@ export function TclotDesktopSplit({
     el?.scrollIntoView({ block: 'nearest' });
   }, [safeIndex]);
 
-  const feedSquads = useMemo(() => {
-    if (!fixture) return [];
-    const ids = new Set([Number(fixture.homeId), Number(fixture.awayId)]);
-    return (squads || []).filter((s) => ids.has(Number(s.leagueEntryId)));
-  }, [fixture, squads]);
+  const feedSquads = useMemo(() => squadsForPointsFeed(squads), [squads]);
 
   if (!fixture) return null;
 
@@ -103,7 +101,7 @@ export function TclotDesktopSplit({
         {feedProps && feedSquads.length > 0 ? (
           <section
             className="tile tile--compact player-contrib-tile tclot-split__feed"
-            aria-label={`Points feed for ${fixture.homeName} and ${fixture.awayName}`}
+            aria-label="Points Feed"
           >
             <div className="tile-head-row tile-head-row--tight">
               <h2 className="tile-title tile-title--sm">Points Feed</h2>

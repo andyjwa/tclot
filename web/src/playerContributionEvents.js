@@ -664,6 +664,37 @@ export function buildLatestDropByElementOut(waiverOutGwRows) {
 }
 
 /**
+ * Squads the Points Feed may use when deciding who owns a player.
+ *
+ * This is every loaded squad, not the two managers in the open fixture.
+ * Passing only that pair made anyone else look unowned, so a player who
+ * was dropped and later added by a different team kept the old drop line.
+ *
+ * @param {object[] | null | undefined} squads
+ * @returns {object[]}
+ */
+export function squadsForPointsFeed(squads) {
+  return Array.isArray(squads) ? squads : [];
+}
+
+/**
+ * Drop caption for one feed row. A current squad owner always wins — including
+ * when this player was dropped earlier and has since been added by someone else.
+ * The drop (or free-agent) state is only for a player on nobody's squad.
+ *
+ * @param {{ leagueEntryId?: number, teamName?: string } | null | undefined} owner
+ * @param {{ teamName?: string, gameweek?: number } | null | undefined} drop
+ * @returns {null | { gw: number, dropperTeamName: string }}
+ */
+export function pointsFeedWaiverDrop(owner, drop) {
+  if (owner || !drop) return null;
+  return {
+    gw: Number(drop.gameweek) || 0,
+    dropperTeamName: String(drop.teamName ?? ''),
+  };
+}
+
+/**
  * Stable key for “ESPN already covered this contribution” — includes FPL fixture id so a
  * player can have one assist from ESPN in fixture A and a second from FPL in fixture B (DGW),
  * or FPL-only assists when ESPN omits them (e.g. some own-goal assist rules).

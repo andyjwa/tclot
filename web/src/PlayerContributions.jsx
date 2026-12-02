@@ -9,6 +9,7 @@ import { TeamAvatar } from './TeamAvatar';
 import {
   buildLatestDropByElementOut,
   buildOwnerByElementId,
+  pointsFeedWaiverDrop,
   buildTrackedElementIdSetWithFixtures,
   compareContributionEventsDesc,
   compareContributionEventsDescWithContext,
@@ -739,12 +740,13 @@ export function PlayerContributions({
       const elementTypeId = el?.element_type;
       const tid = el?.team != null ? Number(el.team) : null;
       const tm = tid != null ? teamById[tid] : null;
-      const own = ownerByEl.get(elidN) ?? ownerByEl.get(ev.elementId);
-      const drop = dropByEl.get(elidN) ?? dropByEl.get(ev.elementId);
+      const own = ownerByEl.get(elidN) ?? ownerByEl.get(ev.elementId) ?? null;
+      const drop = dropByEl.get(elidN) ?? dropByEl.get(ev.elementId) ?? null;
+      const waiver = pointsFeedWaiverDrop(own, drop);
       let ownerLine = own?.teamName ?? null;
       if (!ownerLine) {
-        ownerLine = drop
-          ? `Last dropped, GW${drop.gameweek}, ${drop.teamName}.`
+        ownerLine = waiver
+          ? `Last dropped, GW${waiver.gw}, ${waiver.dropperTeamName}.`
           : 'Free Agent';
       }
       const ap = contributionActionParts(
@@ -788,14 +790,13 @@ export function PlayerContributions({
               null,
               ownerLine
             );
-      const waiverDrop =
-        !own && drop
-          ? {
-              gw: drop.gameweek,
-              dropperTeamName: drop.teamName,
-              dropperFirstWord: firstWordOnly(drop.teamName) || '—',
-            }
-          : null;
+      const waiverDrop = waiver
+        ? {
+            gw: waiver.gw,
+            dropperTeamName: waiver.dropperTeamName,
+            dropperFirstWord: firstWordOnly(waiver.dropperTeamName) || '—',
+          }
+        : null;
       return {
         ...ev,
         playerLabel: knownName,
