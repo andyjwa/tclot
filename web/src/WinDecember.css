@@ -1,0 +1,189 @@
+/* Win December — script hero and the December-only sections.
+ * The league table reuses the standings table classes, so this file
+ * does not restyle form dots or other semantic colour chips. */
+
+.win-december {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.win-december-hero {
+  padding: 8px 2px 2px;
+}
+
+.win-december-hero__kicker {
+  margin: 0 0 4px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fm-muted);
+}
+
+.win-december-hero__title {
+  margin: 0;
+  font-family: Pacifico, cursive;
+  font-weight: 400;
+  font-size: clamp(1.65rem, 4.5vw, 2.8rem);
+  line-height: 1.35;
+  text-wrap: balance;
+  color: #8e1d36;
+}
+
+.fotmob:not([data-theme='light']) .win-december-hero__title {
+  color: #f3e2b0;
+}
+
+body[data-tclot-festive='christmas'] .fotmob:not([data-theme='light']) .win-december-hero__title {
+  color: var(--xmas-gold-bright, #e4c56a);
+}
+
+body[data-tclot-festive='christmas'] .fotmob[data-theme='light'] .win-december-hero__title {
+  color: var(--xmas-cranberry, #8e1d36);
+}
+
+.win-december-hero__script {
+  display: inline;
+}
+
+.win-december-hero__ch {
+  display: inline-block;
+  white-space: pre;
+}
+
+.win-december-hero.is-writing .win-december-hero__ch {
+  animation: wd-pop 0.55s cubic-bezier(0.18, 0.8, 0.2, 1.15) both;
+}
+
+@keyframes wd-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(0.55em) scale(0.55);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-0.14em) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win-december-hero.is-writing .win-december-hero__ch {
+    animation: none;
+    transform: none;
+  }
+}
+
+.win-december-hero__window {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--fm-muted);
+}
+
+.win-december-empty {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--fm-border);
+  background: var(--fm-card);
+  color: var(--fm-text);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.win-december-highlights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.win-december-highlight {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--fm-border);
+  background: var(--fm-card);
+}
+
+.win-december-highlight .standings-stats-eyebrow {
+  margin-bottom: 6px;
+}
+
+.win-december-highlight__value {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--fm-text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.win-december-highlight__detail {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--fm-muted);
+}
+
+.win-december-mini {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.84rem;
+}
+
+.win-december-mini th,
+.win-december-mini td {
+  padding: 8px 6px;
+  text-align: right;
+  border-bottom: 1px solid var(--fm-border);
+  vertical-align: middle;
+}
+
+.win-december-mini th:first-child,
+.win-december-mini td:first-child {
+  text-align: left;
+}
+
+.win-december-mini th {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fm-muted);
+}
+
+.win-december-mini__team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.win-december-mini__team .team-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.win-december-mini__num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .win-december-hero {
+    padding-inline: 0;
+  }
+
+  .win-december-highlights {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1159,6 +1159,12 @@ function processLeagueData(raw, extras = {}) {
     winMarginBucketRows,
     lossMarginBucketRows,
     tradesPanelRows,
+    /** Classic fixture list — kickoff times for month slices such as Win December. */
+    fixtures: Array.isArray(extras.fixtures)
+      ? extras.fixtures
+      : Array.isArray(extras.fixtures?.fixtures)
+        ? extras.fixtures.fixtures
+        : [],
     isSampleData,
   };
 }
