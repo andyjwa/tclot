@@ -3976,7 +3976,6 @@ function App() {
                     matches={matches}
                     fixtures={leagueFixtures}
                     events={draftBootstrapEvents.events}
-                    waiverRows={waiverOutGwRows}
                     teams={teamsForFormSelect}
                     teamLogoMap={teamLogoMap}
                     kitIndexByEntry={kitIndexByEntry}

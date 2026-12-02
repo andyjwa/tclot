@@ -200,31 +200,6 @@ body[data-tclot-festive='christmas'] .fotmob[data-theme='light'] .win-december-h
   font-weight: 600;
 }
 
-.win-december-waivers__moves {
-  margin: 0;
-  padding: 0 0 8px;
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: var(--fm-text);
-  overflow-wrap: anywhere;
-}
-
-.win-december-waivers__moves p {
-  margin: 0 0 4px;
-}
-
-.win-december-waivers__label {
-  font-weight: 700;
-  color: var(--fm-muted);
-}
-
-.win-december-note {
-  margin: 8px 0 0;
-  font-size: 0.78rem;
-  color: var(--fm-muted);
-  line-height: 1.4;
-}
-
 @media (max-width: 767px) {
   .win-december-hero {
     padding-inline: 0;

@@ -6,9 +6,9 @@
  * kickoff, so a week is never counted twice. A gameweek with no kickoff
  * uses the draft event deadline in the same timezone.
  *
- * H2H rows and waiver swaps are the same feeds the table and Waivers tab
- * already use. Player-level December scoring is not in those feeds, so
- * there is no player top-scorer stat.
+ * H2H rows are the same matches the standings table already uses.
+ * Player-level December scoring is not in that feed, so there is no
+ * player top-scorer stat.
  */
 
 import { torontoCalendar } from './christmasTheme.js'
@@ -182,23 +182,6 @@ function namesAt(rows, score, pick) {
   return names
 }
 
-function playerName(row, side) {
-  if (side === 'in') {
-    const named = row?.pickedName || row?.elementInName
-    if (named) return String(named)
-    if (row?.element_in != null && row.element_in !== '') return `Player #${row.element_in}`
-    return 'Unknown'
-  }
-  const named = row?.droppedName || row?.elementOutName
-  if (named) return String(named)
-  if (row?.element_out != null && row.element_out !== '') return `Player #${row.element_out}`
-  return 'Unknown'
-}
-
-function moveKind(row) {
-  return row?.transactionKind === 'f' || row?.kind === 'f' ? 'f' : 'w'
-}
-
 /**
  * True once a December Premier League fixture has kicked off (Toronto),
  * or FPL has marked one started or finished. H2H `matches[].started` is
@@ -228,13 +211,12 @@ export function decemberHasKickedOff(fixtures, gameweekSet, now = Date.now()) {
 }
 
 /**
- * December table, records, waivers, and the extras the H2H feed can support.
+ * December table, records, and the extras the H2H feed can support.
  *
  * @param {{
  *   matches?: object[] | null,
  *   fixtures?: object | object[] | null,
  *   events?: object | object[] | null,
- *   waiverRows?: object[] | null,
  *   teams?: object[] | null,
  *   now?: number | Date,
  * }} input
@@ -243,7 +225,6 @@ export function buildDecemberStats({
   matches = [],
   fixtures = [],
   events = [],
-  waiverRows = [],
   teams = [],
   now = Date.now(),
 } = {}) {
@@ -252,7 +233,7 @@ export function buildDecemberStats({
   const matchList = Array.isArray(matches) ? matches : []
   const decemberMatches = matchList.filter((match) => gameweekSet.has(Number(match?.event)))
 
-  /** @type {Map<number, { league_entry: number, teamName: string, manager: string, fplEntryId: number | null }>} */
+  /** @type {Map<number, { league_entry: number, teamName: string, manager: string, seasonRank: number | null }>} */
   const roster = new Map()
   for (const team of teams || []) {
     if (team?.id == null) continue
@@ -262,7 +243,6 @@ export function buildDecemberStats({
       league_entry: id,
       teamName: team.teamName || `Team ${id}`,
       manager: team.manager || '',
-      fplEntryId: team.fplEntryId != null && team.fplEntryId !== '' ? Number(team.fplEntryId) : null,
       seasonRank: Number.isFinite(Number(team.rank)) ? Number(team.rank) : null,
     })
   }
@@ -274,7 +254,6 @@ export function buildDecemberStats({
         league_entry: n,
         teamName: `Team ${n}`,
         manager: '',
-        fplEntryId: null,
         seasonRank: null,
       })
     }
@@ -295,8 +274,6 @@ export function buildDecemberStats({
       ga: 0,
       results: [],
       lowestScore: null,
-      added: [],
-      dropped: [],
     })
   }
 
@@ -348,32 +325,6 @@ export function buildDecemberStats({
   const kickedOff =
     finished.length > 0 || decemberHasKickedOff(fixtures, gameweekSet, now)
 
-  const fplToLeague = new Map()
-  const fplIds = new Set()
-  for (const team of roster.values()) {
-    if (team.fplEntryId != null && Number.isFinite(team.fplEntryId)) fplIds.add(team.fplEntryId)
-  }
-  for (const team of roster.values()) {
-    if (team.fplEntryId != null && Number.isFinite(team.fplEntryId)) {
-      fplToLeague.set(team.fplEntryId, team.league_entry)
-    }
-    if (!fplIds.has(team.league_entry)) fplToLeague.set(team.league_entry, team.league_entry)
-  }
-
-  for (const waiver of waiverRows || []) {
-    const gw = Number(waiver?.gameweek ?? waiver?.event)
-    if (!gameweekSet.has(gw)) continue
-    const entry = Number(waiver?.entry)
-    const leagueEntry = fplToLeague.get(entry)
-    const row = leagueEntry != null ? byEntry.get(leagueEntry) : null
-    if (!row) continue
-    const kind = moveKind(waiver)
-    row.added.push({ name: playerName(waiver, 'in'), gw, kind })
-    row.dropped.push({ name: playerName(waiver, 'out'), gw, kind })
-  }
-
-  const sortMoves = (a, b) => a.gw - b.gw || a.name.localeCompare(b.name)
-
   const rows = [...byEntry.values()].map((row) => {
     const runs = longestRuns(row.results.map((result) => result.result))
     const form = row.results.slice(-FORM_LAST_N)
@@ -391,8 +342,6 @@ export function buildDecemberStats({
       const opp = opponentId(nextMatch, row.league_entry)
       next = { id: opp, name: nameById.get(opp) ?? `Team ${opp}` }
     }
-    row.added.sort(sortMoves)
-    row.dropped.sort(sortMoves)
     return {
       league_entry: row.league_entry,
       teamName: row.teamName,
@@ -411,10 +360,6 @@ export function buildDecemberStats({
       lowestScore: row.lowestScore,
       longestWin: runs.win,
       longestUnbeaten: runs.unbeaten,
-      added: row.added,
-      dropped: row.dropped,
-      addedCount: row.added.length,
-      droppedCount: row.dropped.length,
     }
   })
 

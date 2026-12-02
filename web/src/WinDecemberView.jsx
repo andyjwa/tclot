@@ -129,15 +129,6 @@ function ceefaxZebra(rowIdx, colorTheme) {
   return rowIdx % 2 === 0 ? 'standings-row--ceefax-odd' : 'standings-row--ceefax-even'
 }
 
-function moveList(moves) {
-  return moves
-    .map((move) => {
-      const kind = move.kind === 'f' ? 'free agent' : 'waiver'
-      return `${move.name} (GW ${move.gw}, ${kind})`
-    })
-    .join(', ')
-}
-
 function WinDecemberHero({ gwLabel }) {
   const reduce = usePrefersReducedMotion()
   useEffect(() => {
@@ -205,7 +196,6 @@ function HighlightCard({ label, value, detail }) {
  * @param {object[]} props.matches
  * @param {object[] | object | null} props.fixtures
  * @param {object[] | null} props.events
- * @param {object[]} props.waiverRows
  * @param {object[]} props.teams
  * @param {Record<string, string>} props.teamLogoMap
  * @param {Record<number, number>} props.kitIndexByEntry
@@ -216,7 +206,6 @@ export function WinDecemberView({
   matches = [],
   fixtures = [],
   events = [],
-  waiverRows = [],
   teams = [],
   teamLogoMap = {},
   kitIndexByEntry = {},
@@ -226,8 +215,8 @@ export function WinDecemberView({
   const isMobile = useMobileNarrowViewport()
   const [sortState, setSortState] = useState(null)
   const stats = useMemo(
-    () => buildDecemberStats({ matches, fixtures, events, waiverRows, teams }),
-    [matches, fixtures, events, waiverRows, teams],
+    () => buildDecemberStats({ matches, fixtures, events, teams }),
+    [matches, fixtures, events, teams],
   )
 
   const orderedRows = useMemo(() => {
@@ -431,75 +420,6 @@ export function WinDecemberView({
                 <td className="win-december-mini__num">{row.matches_drawn}</td>
                 <td className="win-december-mini__num">{row.matches_lost}</td>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <section className="standings-stats__section" aria-labelledby="win-december-waivers">
-        <h3 id="win-december-waivers" className="standings-stats-eyebrow">
-          December waivers
-        </h3>
-        <p className="standings-stats-hint">
-          Players added and dropped on waiver and free-agent moves in December gameweeks.
-        </p>
-        {stats.rows.every((row) => row.addedCount === 0 && row.droppedCount === 0) ? (
-          <p className="win-december-note">No December waivers yet.</p>
-        ) : null}
-        <table className="win-december-mini">
-          <thead>
-            <tr>
-              <th scope="col">Team</th>
-              <th scope="col">Added</th>
-              <th scope="col">Dropped</th>
-            </tr>
-          </thead>
-          <tbody>
-            {stats.rows.map((row) => (
-              <Fragment key={row.league_entry}>
-                <tr>
-                  <td>
-                    <span className="win-december-mini__team">
-                      <TeamAvatar
-                        entryId={row.league_entry}
-                        name={row.teamName}
-                        size="sm"
-                        logoMap={teamLogoMap}
-                        kitIndexByEntry={kitIndexByEntry}
-                      />
-                      <ClickableTeamName
-                        leagueEntryId={row.league_entry}
-                        className="team-name"
-                        title={row.teamName}
-                      >
-                        {displayName(row.teamName)}
-                      </ClickableTeamName>
-                    </span>
-                  </td>
-                  <td className="win-december-mini__num">{row.addedCount}</td>
-                  <td className="win-december-mini__num">{row.droppedCount}</td>
-                </tr>
-                {row.addedCount > 0 || row.droppedCount > 0 ? (
-                  <tr>
-                    <td colSpan={3}>
-                      <div className="win-december-waivers__moves">
-                        {row.addedCount > 0 ? (
-                          <p>
-                            <span className="win-december-waivers__label">Added </span>
-                            {moveList(row.added)}
-                          </p>
-                        ) : null}
-                        {row.droppedCount > 0 ? (
-                          <p>
-                            <span className="win-december-waivers__label">Dropped </span>
-                            {moveList(row.dropped)}
-                          </p>
-                        ) : null}
-                      </div>
-                    </td>
-                  </tr>
-                ) : null}
-              </Fragment>
             ))}
           </tbody>
         </table>

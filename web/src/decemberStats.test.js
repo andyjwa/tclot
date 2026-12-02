@@ -79,10 +79,10 @@ test('december gameweeks come from fixture kickoffs, with a deadline fallback', 
 })
 
 const teams = [
-  { id: 1, teamName: 'Alpha', manager: 'Ann', fplEntryId: 101 },
-  { id: 2, teamName: 'Bravo', manager: 'Ben', fplEntryId: 102 },
-  { id: 3, teamName: 'Charlie', manager: 'Cara', fplEntryId: 103 },
-  { id: 4, teamName: 'Delta', manager: 'Dee', fplEntryId: 104 },
+  { id: 1, teamName: 'Alpha', manager: 'Ann' },
+  { id: 2, teamName: 'Bravo', manager: 'Ben' },
+  { id: 3, teamName: 'Charlie', manager: 'Cara' },
+  { id: 4, teamName: 'Delta', manager: 'Dee' },
 ]
 
 const fixtures = [
@@ -143,7 +143,7 @@ test('december table ignores other months and ranks by points, then points for, 
       league_entry_2_points: 0,
     },
   ]
-  const stats = buildDecemberStats({ matches, fixtures, teams, waiverRows: [] })
+  const stats = buildDecemberStats({ matches, fixtures, teams })
   assert.deepEqual(stats.gameweeks, [13, 14])
   assert.equal(stats.finishedCount, 4)
   assert.deepEqual(
@@ -172,57 +172,6 @@ test('december table ignores other months and ranks by points, then points for, 
   assert.equal(stats.highlights.grinch.lowestScore, 20)
 })
 
-test('waivers count only successful rows in december gameweeks', () => {
-  const stats = buildDecemberStats({
-    matches: [],
-    fixtures,
-    teams,
-    waiverRows: [
-      {
-        entry: 101,
-        gameweek: 12,
-        pickedName: 'Haaland',
-        droppedName: 'Watkins',
-        transactionKind: 'w',
-      },
-      {
-        entry: 101,
-        gameweek: 13,
-        pickedName: 'Salah',
-        droppedName: 'Kane',
-        transactionKind: 'w',
-      },
-      {
-        entry: 103,
-        gameweek: 14,
-        pickedName: 'Saka',
-        droppedName: 'Martinelli',
-        transactionKind: 'f',
-      },
-      {
-        entry: 103,
-        gameweek: 14,
-        pickedName: 'Palmer',
-        droppedName: 'Mbeumo',
-        transactionKind: 'w',
-      },
-    ],
-  })
-  const alpha = stats.rows.find((row) => row.teamName === 'Alpha')
-  const charlie = stats.rows.find((row) => row.teamName === 'Charlie')
-  const bravo = stats.rows.find((row) => row.teamName === 'Bravo')
-  assert.deepEqual(alpha.added.map((move) => move.name), ['Salah'])
-  assert.deepEqual(alpha.dropped.map((move) => move.name), ['Kane'])
-  assert.equal(alpha.added[0].kind, 'w')
-  assert.deepEqual(charlie.added.map((move) => `${move.name}:${move.kind}`), ['Palmer:w', 'Saka:f'])
-  assert.equal(bravo.addedCount, 0)
-  assert.equal(bravo.droppedCount, 0)
-  assert.equal(stats.finishedCount, 0)
-  assert.equal(stats.highlights.highestScore, null)
-  assert.equal(stats.highlights.grinch, null)
-  assert.equal(stats.rows.every((row) => row.total === 0 && row.pl === 0), true)
-})
-
 test('an empty december still lists every team at zero', () => {
   const stats = buildDecemberStats({
     matches: [
@@ -236,7 +185,6 @@ test('an empty december still lists every team at zero', () => {
     ],
     fixtures,
     teams,
-    waiverRows: [],
     now: new Date('2026-12-01T18:00:00Z'),
   })
   assert.equal(stats.kickedOff, false)
