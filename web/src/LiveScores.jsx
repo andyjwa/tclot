@@ -26,6 +26,11 @@ import { fplApiBase, FPL_DIRECT } from './fplDraftUrl.js';
 import { displayedSidePoints, liveGwDisplayTotal } from './liveGwTotals.js';
 import { LiveProjectionsPanel } from './LiveProjectionsPanel.jsx';
 import { MatchupScorecard } from './MatchupScorecard.jsx';
+import {
+  TAUNT_OPTION_LABEL,
+  tauntPreviewMode,
+  tauntPreviewSample,
+} from './tauntPreview.js';
 import { HeroVillainAvatarFrame } from './HeroVillainAvatarFrame.jsx';
 import { LiveStandingsTable } from './LiveStandingsTable.jsx';
 import { LiveFixtureCardDeck } from './LiveFixtureCardDeck.jsx';
@@ -1161,9 +1166,14 @@ export function LiveScores({
    * side. Phones keep the separate full-screen card. `pageOpen` is only the
    * legacy full-width takeover, which the split replaces.
    */
+  // `?taunt=` is a design preview. Keep the scorecard list on screen at
+  // every width so the header treatments can be compared; without
+  // the param the desktop split is unchanged.
+  const tauntMode = tauntPreviewMode();
   const desktopSplit =
-    !mobileNarrowViewport && useFixtureLayout && !projectionsOnly;
-  const pageOpen = !mobileNarrowViewport && !desktopSplit && cardDeckIndex != null;
+    !mobileNarrowViewport && useFixtureLayout && !projectionsOnly && tauntMode == null;
+  const pageOpen =
+    !mobileNarrowViewport && !desktopSplit && cardDeckIndex != null && tauntMode == null;
 
   /**
    * List scroll position captured when the fixture page opens, so Back
@@ -1521,6 +1531,11 @@ export function LiveScores({
               <span className="live-banner-group__live-dot" aria-hidden="true" />
               Live Scores
             </h2>
+            {tauntMode ? (
+              <p className="lo-taunt-preview-label">
+                Option {tauntMode} · {TAUNT_OPTION_LABEL[tauntMode]}
+              </p>
+            ) : null}
           </div>
           <div className="live-banner-group__list">
             {gwMatches.map((m, fixtureIndex) => {
@@ -1630,6 +1645,7 @@ export function LiveScores({
                   awayMotty={awayMotty}
                   homeSneak={homeSneak}
                   awaySneak={awaySneak}
+                  previewSample={tauntPreviewSample(fixtureIndex, tauntMode)}
                   onClick={() => openFixtureCard(fixtureIndex)}
                   className={[
                     homeVillain || awayVillain ? 'lo-matchup--villain-victory' : null,

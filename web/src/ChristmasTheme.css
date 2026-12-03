@@ -589,6 +589,7 @@ body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--narrativ
   height: 28px;
   min-height: 28px;
   max-height: 28px;
+  --lo-meta-pad-y: 0px;
   padding-top: 0;
   padding-bottom: 0;
   overflow: hidden;
@@ -776,10 +777,118 @@ body[data-tclot-festive='christmas'] .live-banner-group__list .lo-hdr__half--win
   body[data-tclot-festive='christmas'] .fotmob .live-banner-group__list .lo-meta,
   body[data-tclot-festive='christmas'] .fotmob .live-banner-group__list .lo-meta--narrative {
     margin: -16px -20px 10px;
+    --lo-meta-pad-x: 20px;
+    --lo-meta-pad-y: 0px;
     padding: 0 20px;
     height: 28px;
     min-height: 28px;
     max-height: 28px;
+  }
+}
+
+/* Long taunts: the one-line band stays for shrink and marquee. Wrap and
+   the ribbon row have to grow, and the nowrap/ellipsis lock has to let go. */
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--narrative.lo-meta--taunt-shrink,
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--narrative.lo-meta--taunt-wrap,
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--narrative.lo-meta--taunt-marquee,
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--narrative.lo-meta--taunt-ribbon {
+  display: flex;
+}
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--narrative.lo-meta--taunt-wrap,
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--narrative.lo-meta--taunt-ribbon {
+  height: auto;
+  min-height: 28px;
+  max-height: none;
+  overflow: visible;
+}
+body[data-tclot-festive='christmas'] .fotmob .live-banner-group__list .lo-meta--narrative.lo-meta--taunt-wrap,
+body[data-tclot-festive='christmas'] .fotmob .live-banner-group__list .lo-meta--narrative.lo-meta--taunt-ribbon {
+  height: auto;
+  max-height: none;
+}
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--taunt-wrap :is(
+  .lo-meta__narrative,
+  .lo-meta__sneak,
+  .lo-meta__hero,
+  .lo-meta__villain,
+  .lo-meta__motty
+),
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta__ribbon :is(
+  .lo-meta__sneak,
+  .lo-meta__hero,
+  .lo-meta__villain,
+  .lo-meta__motty
+) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.2;
+  max-width: 100%;
+}
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta__ribbon {
+  border-top-color: rgba(255, 247, 234, 0.28);
+}
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--taunt-shrink :is(
+  .lo-meta__sneak,
+  .lo-meta__hero,
+  .lo-meta__villain,
+  .lo-meta__motty
+) {
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
+  white-space: nowrap;
+}
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--taunt-marquee :is(
+  .lo-meta__marquee-track,
+  .lo-meta__sneak,
+  .lo-meta__hero,
+  .lo-meta__villain,
+  .lo-meta__motty
+) {
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
+  white-space: nowrap;
+}
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--taunt-marquee .lo-meta__narrative {
+  overflow: hidden;
+  max-width: 100%;
+}
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-meta--narrative.lo-meta--taunt-crawl,
+body[data-tclot-festive='christmas'] .fotmob .live-banner-group__list .lo-meta--narrative.lo-meta--taunt-crawl {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  padding-bottom: 6px;
+}
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-taunt-crawl {
+  background: rgba(28, 4, 10, 0.55);
+  color: #fff7ea;
+  box-shadow: inset 0 -1px 0 rgba(255, 247, 234, 0.22);
+}
+body[data-tclot-festive='christmas'] .live-banner-group__list .lo-taunt-crawl :is(
+  .lo-meta__sneak,
+  .lo-meta__hero,
+  .lo-meta__villain,
+  .lo-meta__motty
+) {
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
+  white-space: nowrap;
+  line-height: 1.2;
+  color: #fff7ea;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-tclot-festive='christmas'] .live-banner-group__list .lo-taunt-crawl :is(
+    .lo-meta__sneak,
+    .lo-meta__hero,
+    .lo-meta__villain,
+    .lo-meta__motty
+  ) {
+    white-space: normal;
   }
 }
 
