@@ -88,12 +88,6 @@ function isCaptain(row) {
   return Number(row?.fplMultiplier) >= 2
 }
 
-function liveMinute(row) {
-  const m = Number(row?.minutes)
-  if (!Number.isFinite(m) || m <= 0 || m >= 90) return null
-  return Math.min(120, Math.floor(m))
-}
-
 function eachOwnedPlayer(squads) {
   const out = []
   for (const squad of squads || []) {
@@ -225,9 +219,7 @@ function closeStory(f) {
 }
 
 function playerStory(p, { id, big, points, action, pointsLabel }) {
-  const minute = liveMinute(p.row)
   const parts = []
-  if (minute != null) parts.push(text(`${minute}' `))
   const team = bannerTeamWord(p.teamName)
   parts.push(
     plPart(p.row),
