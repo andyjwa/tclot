@@ -54,12 +54,6 @@ function finite(n) {
   return Number.isFinite(v) ? v : null
 }
 
-function formatSigned(n) {
-  const v = Math.round(Number(n))
-  if (!Number.isFinite(v) || v === 0) return null
-  return v > 0 ? `+${v}` : String(v)
-}
-
 function pointsPerAssist(scoring) {
   const n = Number(scoring?.assists)
   return Number.isFinite(n) ? n : 3
@@ -218,7 +212,7 @@ function closeStory(f) {
   })
 }
 
-function playerStory(p, { id, big, points, action, pointsLabel }) {
+function playerStory(p, { id, big, points, action }) {
   const parts = []
   const team = bannerTeamWord(p.teamName)
   parts.push(
@@ -226,7 +220,7 @@ function playerStory(p, { id, big, points, action, pointsLabel }) {
     namePart(playerName(p.row, p.elementId)),
     text(` ${action}${p.onBench ? ' on the bench' : ''} for `),
     crest(p.entryId, p.teamName),
-    namePart(pointsLabel ? `${team}, ${pointsLabel}` : team),
+    namePart(team),
   )
   return story({
     id,
@@ -265,7 +259,6 @@ function actionStories(squads, scoring, sortCtx) {
     const minutes = Number(p.row.minutes) || 0
     if (goals > 0) {
       const pts = goals * pointsPerGoal(scoring, p.row.elementTypeId)
-      const label = formatSigned(pts)
       events.push({
         minutes,
         elementId: p.elementId,
@@ -275,7 +268,6 @@ function actionStories(squads, scoring, sortCtx) {
           id: `goal-${p.elementId}`,
           big: pts >= 6 || playerPoints >= 12 || p.row.elementTypeId === 1 || p.row.elementTypeId === 2,
           points: pts,
-          pointsLabel: label,
           action: goals > 1 ? `has ${goals} goals` : 'scores',
         }),
       })
@@ -291,7 +283,6 @@ function actionStories(squads, scoring, sortCtx) {
           id: `assist-${p.elementId}`,
           big: playerPoints >= 12,
           points: pts,
-          pointsLabel: formatSigned(pts),
           action: assists > 1 ? `has ${assists} assists` : 'assists',
         }),
       })
@@ -321,7 +312,6 @@ function haulStory(squads) {
     id: `haul-${top.elementId}`,
     big: top.pts >= 12 || (captain && top.pts >= 10),
     points: top.pts,
-    pointsLabel: null,
     action: `has ${top.pts}${captain ? ' as captain' : ''}`,
   })
 }

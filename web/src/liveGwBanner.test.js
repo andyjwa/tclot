@@ -114,8 +114,8 @@ test('a goal line has the club badge beside the player and the fantasy crest bes
   })
   const goal = model.items.find((item) => item.id === 'goal-10')
   assert.ok(goal)
-  assert.equal(goal.text, 'Barnes has 2 goals for Balrogs, +8')
-  assert.equal(/\d+'/.test(goal.text), false)
+  assert.equal(goal.text, 'Barnes has 2 goals for Balrogs')
+  assert.equal(/[+-]\d/.test(goal.text), false)
   const pl = pls(goal)
   assert.equal(pl.length, 1)
   assert.equal(pl[0].src, badge)
@@ -142,8 +142,8 @@ test('a bench goal or assist says on the bench', () => {
   })
   const goal = model.items.find((item) => item.id === 'goal-21')
   const assist = model.items.find((item) => item.id === 'assist-22')
-  assert.equal(goal.text, 'Isidor scores on the bench for Rohirrim, +4')
-  assert.equal(assist.text, 'Saka assists on the bench for Rohirrim, +3')
+  assert.equal(goal.text, 'Isidor scores on the bench for Rohirrim')
+  assert.equal(assist.text, 'Saka assists on the bench for Rohirrim')
 })
 
 test('a defender goal and a captain haul are big', () => {
