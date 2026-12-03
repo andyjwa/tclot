@@ -30,6 +30,7 @@ import { HeroVillainAvatarFrame } from './HeroVillainAvatarFrame.jsx';
 import { LiveStandingsTable } from './LiveStandingsTable.jsx';
 import { LiveFixtureCardDeck } from './LiveFixtureCardDeck.jsx';
 import { LiveFixtureDesktopPage } from './LiveFixtureDesktopPage.jsx';
+import { LiveGwBanner } from './LiveGwBanner.jsx';
 import { TclotDesktopSplit } from './TclotDesktopSplit.jsx';
 import {
   fixtureIndexFromFplHash,
@@ -1441,6 +1442,18 @@ export function LiveScores({
           </div>
         ) : null}
       </section>
+
+      {/* Live banner. Hidden with ?ticker=0. */}
+      {!projectionsOnly ? (
+        <LiveGwBanner
+          gameweek={gameweek}
+          squads={squads}
+          fixtures={cardFixtures}
+          contributionLiveContext={contributionLiveContext}
+          teamLogoMap={teamLogoMap}
+          kitIndexByEntry={kitIndexByEntry}
+        />
+      ) : null}
 
       {projectionsOnly ? (
         <LiveProjectionsPanel
