@@ -1,8 +1,8 @@
 /*
- * Live Scores banner. On unless ?ticker=0. ?tickerstyle=1..4 picks the chrome.
- * The crawl is the old marquee: two chunks, translateX(-50%).
- * prefers-reduced-motion stops the crawl, the headline fade, and the
- * big-moment pulse, and leaves a sideways swipe.
+ * Live Scores banner. On unless ?ticker=0.
+ * The crawl is two identical chunks, translateX(-50%).
+ * prefers-reduced-motion stops the crawl and the big-moment pulse,
+ * and leaves a sideways swipe.
  */
 
 .gw-ticker-slot {
@@ -130,78 +130,9 @@
   background: color-mix(in srgb, currentColor 45%, transparent);
 }
 
-/* 2 — broadcast lower-third */
-.gw-ticker--s2 {
-  border-radius: 8px;
-  background: #141820;
-  color: #f7f4ee;
-  border-color: color-mix(in srgb, #fff 12%, #141820);
-}
-
-.gw-ticker--s2 .gw-ticker__chunk {
-  gap: 0.4rem;
-  padding: 0.35rem 0.55rem;
-}
-
-.gw-ticker--s2 .gw-ticker__item {
-  background: color-mix(in srgb, var(--seg, #795bfb) 72%, #10131a);
-  color: #fff;
-  border-radius: 3px;
-  padding: 0.22rem 0.55rem 0.22rem 0.4rem;
-  box-shadow: inset 3px 0 0 var(--seg, #795bfb);
-}
-
-/* 3 — pill carousel */
-.gw-ticker--s3 .gw-ticker__chunk {
-  gap: 0.55rem;
-}
-
-.gw-ticker--s3 .gw-ticker__item {
-  background: color-mix(in srgb, var(--fm-card, #fff) 88%, transparent);
-  border: 1px solid color-mix(in srgb, var(--fm-border) 85%, transparent);
-  border-radius: 999px;
-  padding: 0.16rem 0.65rem 0.16rem 0.4rem;
-}
-
-.gw-ticker--s3 .gw-ticker__item.is-big {
-  border-color: color-mix(in srgb, var(--xmas-gold, #c9a227) 70%, var(--fm-border));
-}
-
-/* 4 — one headline at a time */
-.gw-ticker__flip {
-  position: relative;
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 2.75rem;
-}
-
-.gw-ticker__flip-item {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  padding: 0 0.85rem;
-  animation: gw-ticker-fade 0.45s ease;
-}
-
-.gw-ticker__flip-item.is-big {
-  animation: gw-ticker-fade 0.45s ease, gw-ticker-flash 1.1s ease;
-}
-
 @keyframes gw-ticker-marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
-}
-
-@keyframes gw-ticker-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes gw-ticker-flash {
-  0% { background: transparent; }
-  30% { background: color-mix(in srgb, var(--xmas-gold-bright, #e4c56a) 34%, transparent); }
-  100% { background: transparent; }
 }
 
 @keyframes gw-ticker-dot {
@@ -231,8 +162,6 @@
   }
 
   .gw-ticker__track,
-  .gw-ticker__flip-item,
-  .gw-ticker__flip-item.is-big,
   .gw-ticker__item.is-big::before {
     animation: none;
   }
@@ -242,12 +171,8 @@
   }
 }
 
-body[data-tclot-theme='dark'] .gw-ticker:not(.gw-ticker--s2) {
+body[data-tclot-theme='dark'] .gw-ticker {
   background: color-mix(in srgb, var(--fm-surface-2, #18181b) 90%, transparent);
-}
-
-body[data-tclot-theme='dark'] .gw-ticker--s3 .gw-ticker__item {
-  background: color-mix(in srgb, var(--fm-card, #1e1e1e) 86%, transparent);
 }
 
 /* Christmas coat. Colour only — the bar stays the same height. */
@@ -256,31 +181,11 @@ body[data-tclot-festive='christmas'] .gw-ticker {
   border-color: color-mix(in srgb, var(--xmas-cranberry, #8e1d36) 40%, var(--fm-border));
 }
 
-body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) .gw-ticker:not(.gw-ticker--s2) {
+body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) .gw-ticker {
   background: color-mix(in srgb, var(--xmas-night-card, #18211d) 88%, var(--xmas-cranberry, #8e1d36));
   border-color: color-mix(in srgb, var(--xmas-gold, #e4c56a) 36%, var(--xmas-night-line, #3c4a43));
 }
 
 body[data-tclot-festive='christmas'] .gw-ticker__dot {
   background: var(--xmas-gold, #c9a227);
-}
-
-body[data-tclot-festive='christmas'] .gw-ticker--s2 {
-  background: var(--xmas-header-deep, #6d152c);
-  border-color: color-mix(in srgb, var(--xmas-gold-bright, #e4c56a) 45%, var(--xmas-header-deep, #6d152c));
-  color: #fff8ee;
-}
-
-body[data-tclot-festive='christmas'] .gw-ticker--s3 .gw-ticker__item {
-  background: color-mix(in srgb, var(--xmas-snow-card, #fffcf8) 92%, white);
-  border-color: color-mix(in srgb, var(--xmas-gold, #c9a227) 55%, var(--fm-border));
-}
-
-body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) .gw-ticker--s3 .gw-ticker__item {
-  background: color-mix(in srgb, var(--xmas-night-card, #18211d) 80%, var(--xmas-cranberry, #8e1d36));
-  color: #f7fbf8;
-}
-
-body[data-tclot-festive='christmas'] .gw-ticker__flip-item.is-big {
-  --xmas-gold-bright: #e4c56a;
 }

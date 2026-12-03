@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  bannerTeamWord,
   buildBreakingTicker,
   liveTickerHidden,
-  tickerStyleFromSearch,
+  MAX_TICKER_ITEMS,
 } from './liveGwBanner.js'
 
 function player(partial) {
@@ -61,17 +62,22 @@ function pls(item) {
   return item.parts.filter((p) => p.t === 'pl')
 }
 
-test('ticker is on unless ?ticker=0, and style defaults to 1', () => {
+test('banner team word prefers the second word unless it is generic', () => {
+  assert.equal(bannerTeamWord('Hackney Rohirrim'), 'Rohirrim')
+  assert.equal(bannerTeamWord('Toronto Gimli'), 'Gimli')
+  assert.equal(bannerTeamWord('Mordor SFG'), 'SFG')
+  assert.equal(bannerTeamWord('Manchester United'), 'Manchester')
+  assert.equal(bannerTeamWord('Bristol City'), 'Bristol')
+  assert.equal(bannerTeamWord('Something XI'), 'Something')
+  assert.equal(bannerTeamWord('Arsenal'), 'Arsenal')
+  assert.equal(bannerTeamWord(''), '')
+})
+
+test('ticker is on unless ?ticker=0', () => {
   assert.equal(liveTickerHidden(''), false)
   assert.equal(liveTickerHidden('?festive=0'), false)
   assert.equal(liveTickerHidden('?ticker=0'), true)
   assert.equal(liveTickerHidden('?ticker=off'), true)
-  assert.equal(liveTickerHidden('?tickerstyle=2'), false)
-  assert.equal(tickerStyleFromSearch(''), 1)
-  assert.equal(tickerStyleFromSearch('?tickerstyle=1'), 1)
-  assert.equal(tickerStyleFromSearch('?tickerstyle=4'), 4)
-  assert.equal(tickerStyleFromSearch('?tickerstyle=9'), 1)
-  assert.equal(tickerStyleFromSearch('?festive=christmas&tickerstyle=2'), 2)
 })
 
 test('lead and closest matches carry both fantasy crests', () => {
@@ -87,10 +93,10 @@ test('lead and closest matches carry both fantasy crests', () => {
   })
   const lead = model.items.find((item) => item.id.startsWith('lead-'))
   const close = model.items.find((item) => item.id.startsWith('close-'))
-  assert.equal(lead.text, 'Toronto Gimli lead Brampton Balrogs by 14')
+  assert.equal(lead.text, 'Gimli lead Balrogs by 14')
   assert.equal(lead.big, true)
   assert.deepEqual(crests(lead), [1, 2])
-  assert.equal(close.text, 'Seoul Shire 35–34 Hackney Rohirrim')
+  assert.equal(close.text, 'Shire 35–34 Rohirrim')
   assert.deepEqual(crests(close), [3, 4])
   assert.equal(model.flashing, true)
 })
@@ -108,7 +114,7 @@ test('a goal line has the club badge beside the player and the fantasy crest bes
   })
   const goal = model.items.find((item) => item.id === 'goal-10')
   assert.ok(goal)
-  assert.match(goal.text, /Barnes has 2 goals for Brampton Balrogs/)
+  assert.match(goal.text, /Barnes has 2 goals for Balrogs/)
   const pl = pls(goal)
   assert.equal(pl.length, 1)
   assert.equal(pl[0].src, badge)
@@ -116,7 +122,7 @@ test('a goal line has the club badge beside the player and the fantasy crest bes
   const nameAt = goal.parts.findIndex((p) => p.t === 'name' && p.v === 'Barnes')
   const plAt = goal.parts.findIndex((p) => p.t === 'pl')
   assert.equal(plAt, nameAt - 1)
-  const teamAt = goal.parts.findIndex((p) => p.t === 'name' && p.v === 'Brampton Balrogs')
+  const teamAt = goal.parts.findIndex((p) => p.t === 'name' && p.v.startsWith('Balrogs'))
   const crestAt = goal.parts.findIndex((p) => p.t === 'tclot')
   assert.equal(crestAt, teamAt - 1)
   assert.equal(crests(goal)[0], 1)
@@ -140,7 +146,7 @@ test('a defender goal and a captain haul are big', () => {
   assert.equal(gabriel.big, true)
   assert.match(gabriel.text, /Gabriel scores/)
   assert.equal(haul.big, true)
-  assert.match(haul.text, /Haaland has 16 as captain for Toronto Gimli/)
+  assert.match(haul.text, /Haaland has 16 as captain for Gimli/)
   assert.equal(model.flashing, true)
 })
 
@@ -156,4 +162,31 @@ test('a goalless week does not invent a scorer', () => {
   assert.equal(model.items[0].id, 'waiting')
   assert.equal(model.flashing, false)
   assert.equal(buildBreakingTicker({ squads: [], gameweek: 13 }).items.length, 0)
+})
+
+test('the loop keeps at most 12 lines, newest events before the facts', () => {
+  const starters = Array.from({ length: 14 }, (_, i) =>
+    player({
+      element: 100 + i,
+      name: `P${i}`,
+      pts: 6,
+      minutes: 10 + i,
+      goals: 1,
+      et: 4,
+    }),
+  )
+  const model = buildBreakingTicker({
+    gameweek: 13,
+    squads: [squad(1, 'Hackney Rohirrim', starters)],
+    fixtures: [
+      { homeId: 1, awayId: 2, homeName: 'Hackney Rohirrim', awayName: 'Toronto Gimli', homeLive: 40, awayLive: 10 },
+    ],
+  })
+  assert.equal(model.items.length, MAX_TICKER_ITEMS)
+  assert.equal(MAX_TICKER_ITEMS, 12)
+  const goalIds = model.items.filter((item) => item.id.startsWith('goal-')).map((item) => item.id)
+  assert.ok(goalIds.length >= 9)
+  assert.deepEqual(goalIds, [...goalIds].sort((a, b) => Number(b.slice(5)) - Number(a.slice(5))))
+  assert.equal(model.items.at(-1).id.startsWith('lead-'), true)
+  assert.match(model.items.at(-1).text, /Rohirrim lead Gimli/)
 })

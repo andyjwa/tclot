@@ -1443,7 +1443,7 @@ export function LiveScores({
         ) : null}
       </section>
 
-      {/* Live banner. Hidden with ?ticker=0. ?tickerstyle=1..4 picks the chrome. */}
+      {/* Live banner. Hidden with ?ticker=0. */}
       {!projectionsOnly ? (
         <LiveGwBanner
           gameweek={gameweek}

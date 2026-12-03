@@ -1,11 +1,6 @@
-import { Fragment, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { Fragment, useMemo, useState, useSyncExternalStore } from 'react'
 import { TeamAvatar } from './TeamAvatar'
-import { TEAM_KITS, TEAM_KIT_COUNT } from './teamKitStyles.js'
-import {
-  buildBreakingTicker,
-  liveTickerHidden,
-  tickerStyleFromSearch,
-} from './liveGwBanner.js'
+import { buildBreakingTicker, liveTickerHidden } from './liveGwBanner.js'
 import './LiveGwBanner.css'
 
 function subscribeSearch(onChange) {
@@ -15,32 +10,6 @@ function subscribeSearch(onChange) {
 
 function readSearch() {
   return window.location.search
-}
-
-function subscribeMotion(onChange) {
-  const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-  mq.addEventListener('change', onChange)
-  return () => mq.removeEventListener('change', onChange)
-}
-
-function usePrefersReducedMotion() {
-  return useSyncExternalStore(
-    subscribeMotion,
-    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    () => false,
-  )
-}
-
-function kitFill(entryId, kitIndexByEntry) {
-  let idx = 0
-  if (entryId != null && kitIndexByEntry && typeof kitIndexByEntry === 'object') {
-    const raw = kitIndexByEntry[entryId] ?? kitIndexByEntry[String(entryId)]
-    if (Number.isFinite(Number(raw))) idx = Math.floor(Number(raw))
-    else idx = Math.abs(Number(entryId)) || 0
-  }
-  idx = ((idx % TEAM_KIT_COUNT) + TEAM_KIT_COUNT) % TEAM_KIT_COUNT
-  const kit = TEAM_KITS[idx]
-  return kit?.fill || kit?.a || '#795bfb'
 }
 
 function fillTrack(items) {
@@ -88,10 +57,7 @@ function PlBadge({ part, eager }) {
 
 function StoryLine({ item, teamLogoMap, kitIndexByEntry, eager }) {
   return (
-    <span
-      className={'gw-ticker__item' + (item.big ? ' is-big' : '')}
-      style={item.accent ? { '--seg': item.accent } : undefined}
-    >
+    <span className={'gw-ticker__item' + (item.big ? ' is-big' : '')}>
       {item.parts.map((part, i) => {
         if (part.t === 'pl') {
           return (
@@ -131,29 +97,23 @@ function StoryLine({ item, teamLogoMap, kitIndexByEntry, eager }) {
   )
 }
 
-function Crawl({ items, style, seconds, teamLogoMap, kitIndexByEntry }) {
+function Crawl({ items, seconds, teamLogoMap, kitIndexByEntry }) {
   return (
     <div className="gw-ticker__viewport">
       <div className="gw-ticker__track" style={{ '--gw-ticker-duration': `${seconds}s` }}>
-        <Chunk items={items} style={style} eager teamLogoMap={teamLogoMap} kitIndexByEntry={kitIndexByEntry} />
-        <Chunk
-          items={items}
-          style={style}
-          hidden
-          teamLogoMap={teamLogoMap}
-          kitIndexByEntry={kitIndexByEntry}
-        />
+        <Chunk items={items} eager teamLogoMap={teamLogoMap} kitIndexByEntry={kitIndexByEntry} />
+        <Chunk items={items} hidden teamLogoMap={teamLogoMap} kitIndexByEntry={kitIndexByEntry} />
       </div>
     </div>
   )
 }
 
-function Chunk({ items, style, hidden, eager, teamLogoMap, kitIndexByEntry }) {
+function Chunk({ items, hidden, eager, teamLogoMap, kitIndexByEntry }) {
   return (
     <div className="gw-ticker__chunk" aria-hidden={hidden ? 'true' : undefined}>
       {items.map((item, i) => (
         <Fragment key={`${item.key}`}>
-          {style === 1 && i > 0 ? <span className="gw-ticker__dot" aria-hidden="true" /> : null}
+          {i > 0 ? <span className="gw-ticker__dot" aria-hidden="true" /> : null}
           <StoryLine
             item={item}
             eager={eager}
@@ -166,43 +126,8 @@ function Chunk({ items, style, hidden, eager, teamLogoMap, kitIndexByEntry }) {
   )
 }
 
-function FlipLine({ items, teamLogoMap, kitIndexByEntry }) {
-  const reduce = usePrefersReducedMotion()
-  const [index, setIndex] = useState(0)
-  useEffect(() => {
-    setIndex(0)
-  }, [items])
-  useEffect(() => {
-    if (reduce || items.length < 2) return undefined
-    const id = window.setInterval(() => {
-      setIndex((n) => (n + 1) % items.length)
-    }, 4200)
-    return () => window.clearInterval(id)
-  }, [reduce, items])
-  if (reduce) {
-    return (
-      <Crawl
-        items={items.map((item, i) => ({ ...item, key: `${item.id}-still-${i}` }))}
-        style={1}
-        seconds={28}
-        teamLogoMap={teamLogoMap}
-        kitIndexByEntry={kitIndexByEntry}
-      />
-    )
-  }
-  const item = items[index] || items[0]
-  return (
-    <div className="gw-ticker__flip" aria-live="off">
-      <div key={item.id} className={'gw-ticker__flip-item' + (item.big ? ' is-big' : '')}>
-        <StoryLine item={item} eager teamLogoMap={teamLogoMap} kitIndexByEntry={kitIndexByEntry} />
-      </div>
-    </div>
-  )
-}
-
 /**
  * The Live Scores banner. Hidden with `?ticker=0`.
- * `?tickerstyle=1..4` switches the chrome; 1 is the default.
  */
 export function LiveGwBanner({
   gameweek,
@@ -214,7 +139,6 @@ export function LiveGwBanner({
 }) {
   const search = useSyncExternalStore(subscribeSearch, readSearch, () => '')
   const hidden = liveTickerHidden(search)
-  const style = tickerStyleFromSearch(search)
   const model = useMemo(
     () =>
       buildBreakingTicker({
@@ -226,37 +150,25 @@ export function LiveGwBanner({
     [gameweek, squads, fixtures, contributionLiveContext],
   )
 
-  const painted = useMemo(() => {
-    return model.items.map((item) => ({
-      ...item,
-      accent: item.accentEntryId != null ? kitFill(item.accentEntryId, kitIndexByEntry) : '#8e1d36',
-    }))
-  }, [model.items, kitIndexByEntry])
+  if (hidden || model.items.length === 0) return null
 
-  if (hidden || painted.length === 0) return null
-
-  const track = style === 4 ? painted : fillTrack(painted)
+  const track = fillTrack(model.items)
   const seconds = marqueeSeconds(track)
 
   return (
-    <div className="gw-ticker-slot" data-tickerstyle={String(style)}>
+    <div className="gw-ticker-slot">
       <div
-        className={'gw-ticker gw-ticker--s' + style + (model.flashing ? ' gw-ticker--live' : '')}
+        className={'gw-ticker' + (model.flashing ? ' gw-ticker--live' : '')}
         role="region"
         aria-label={`Gameweek ${Number(gameweek)} live`}
         style={{ '--gw-ticker-duration': `${seconds}s` }}
       >
-        {style === 4 ? (
-          <FlipLine items={painted} teamLogoMap={teamLogoMap} kitIndexByEntry={kitIndexByEntry} />
-        ) : (
-          <Crawl
-            items={track}
-            style={style}
-            seconds={seconds}
-            teamLogoMap={teamLogoMap}
-            kitIndexByEntry={kitIndexByEntry}
-          />
-        )}
+        <Crawl
+          items={track}
+          seconds={seconds}
+          teamLogoMap={teamLogoMap}
+          kitIndexByEntry={kitIndexByEntry}
+        />
       </div>
     </div>
   )

@@ -6,11 +6,9 @@
  * match, and a haul (or a captain haul when a pick's multiplier is 2+).
  * A 12-point lead, a 12-point haul, or a defender/keeper goal is `big`.
  *
- * `?tickerstyle=1..4` picks the chrome. 1 is the default.
- *   1  minimal crawl, items split by a dot
- *   2  broadcast lower-third, one team-coloured segment per item
- *   3  pill carousel
- *   4  one headline at a time
+ * At most {@link MAX_TICKER_ITEMS} lines. Newest goal and assist lines
+ * come first. The lead, the closest match and the haul follow them, and
+ * those facts keep a slot even when the event list is long.
  */
 
 import { effectiveStartersForDisplay } from './liveGwTotals.js'
@@ -26,14 +24,29 @@ export function liveTickerHidden(search) {
   return raw === '0' || raw === 'off'
 }
 
+/** Hard cap on stories in one loop. */
+export const MAX_TICKER_ITEMS = 12
+
+const GENERIC_TEAM_WORDS = new Set(['fc', 'afc', 'united', 'city', 'town', 'xi'])
+
 /**
- * @param {string} search
- * @returns {1 | 2 | 3 | 4}
+ * One word of a fantasy team name for the banner.
+ * The second word, unless it is missing or a generic suffix
+ * (`FC`, `United`, `City`, `Town`, `XI`), in which case the first word.
+ *
+ * @param {string | null | undefined} name
+ * @returns {string}
  */
-export function tickerStyleFromSearch(search) {
-  const n = Number(new URLSearchParams(search || '').get('tickerstyle'))
-  if (n === 2 || n === 3 || n === 4) return n
-  return 1
+export function bannerTeamWord(name) {
+  const words = String(name ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+  if (!words.length) return ''
+  if (words.length === 1) return words[0]
+  const secondKey = words[1].replace(/\./g, '').toLowerCase()
+  if (GENERIC_TEAM_WORDS.has(secondKey)) return words[0]
+  return words[1]
 }
 
 function finite(n) {
@@ -176,10 +189,10 @@ function leadStory(f) {
     accentEntryId: leaderId,
     parts: [
       crest(leaderId, leader),
-      namePart(leader),
+      namePart(bannerTeamWord(leader)),
       text(' lead '),
       crest(trailerId, trailer),
-      namePart(trailer),
+      namePart(bannerTeamWord(trailer)),
       text(` by ${f.gap}`),
     ],
   })
@@ -195,18 +208,18 @@ function closeStory(f) {
     parts: level
       ? [
           crest(f.homeId, f.homeName),
-          namePart(f.homeName),
+          namePart(bannerTeamWord(f.homeName)),
           text(' and '),
           crest(f.awayId, f.awayName),
-          namePart(f.awayName),
+          namePart(bannerTeamWord(f.awayName)),
           text(` are level on ${f.home}`),
         ]
       : [
           crest(f.homeId, f.homeName),
-          namePart(f.homeName),
+          namePart(bannerTeamWord(f.homeName)),
           text(` ${f.home}–${f.away} `),
           crest(f.awayId, f.awayName),
-          namePart(f.awayName),
+          namePart(bannerTeamWord(f.awayName)),
         ],
   })
 }
@@ -215,14 +228,14 @@ function playerStory(p, { id, big, points, action, pointsLabel }) {
   const minute = liveMinute(p.row)
   const parts = []
   if (minute != null) parts.push(text(`${minute}' `))
+  const team = bannerTeamWord(p.teamName)
   parts.push(
     plPart(p.row),
     namePart(playerName(p.row, p.elementId)),
     text(` ${action}${p.onBench ? ' off the bench' : ''} for `),
     crest(p.entryId, p.teamName),
-    namePart(p.teamName),
+    namePart(pointsLabel ? `${team}, ${pointsLabel}` : team),
   )
-  if (pointsLabel) parts.push(text(`, ${pointsLabel}`))
   return story({
     id,
     big,
@@ -300,7 +313,7 @@ function actionStories(squads, scoring, sortCtx) {
           (b.story.points || 0) - (a.story.points || 0) ||
           String(a.story.text).localeCompare(String(b.story.text)),
       )
-  return sorted.slice(0, 24).map((e) => e.story)
+  return sorted.map((e) => e.story)
 }
 
 function haulStory(squads) {
@@ -349,18 +362,20 @@ export function buildBreakingTicker(input) {
         }
       : null
   const scoring = ctx?.draftScoring ?? null
-  const items = []
+  const events = []
+  const facts = []
   const seen = new Set()
-  const push = (item) => {
+  const push = (list, item) => {
     if (!item || seen.has(item.text)) return
     seen.add(item.text)
-    items.push(item)
+    list.push(item)
   }
-  for (const item of actionStories(input?.squads, scoring, sortCtx)) push(item)
-  for (const item of matchStories(input?.fixtures)) push(item)
-  push(haulStory(input?.squads))
-  items.sort((a, b) => Number(b.big) - Number(a.big) || (b.points || 0) - (a.points || 0))
-  const cut = items.slice(0, 8)
-  if (!cut.length) cut.push(waitingStory(input?.gameweek))
-  return { items: cut, flashing: cut.some((item) => item.big) }
+  for (const item of actionStories(input?.squads, scoring, sortCtx)) push(events, item)
+  for (const item of matchStories(input?.fixtures)) push(facts, item)
+  push(facts, haulStory(input?.squads))
+  const factSlots = Math.min(facts.length, MAX_TICKER_ITEMS)
+  const eventSlots = MAX_TICKER_ITEMS - factSlots
+  const items = [...events.slice(0, eventSlots), ...facts.slice(0, factSlots)]
+  if (!items.length) items.push(waitingStory(input?.gameweek))
+  return { items, flashing: items.some((item) => item.big) }
 }
