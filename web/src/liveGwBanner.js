@@ -54,12 +54,6 @@ function finite(n) {
   return Number.isFinite(v) ? v : null
 }
 
-function formatSigned(n) {
-  const v = Math.round(Number(n))
-  if (!Number.isFinite(v) || v === 0) return null
-  return v > 0 ? `+${v}` : String(v)
-}
-
 function pointsPerAssist(scoring) {
   const n = Number(scoring?.assists)
   return Number.isFinite(n) ? n : 3
@@ -86,12 +80,6 @@ function playerName(row, elementId) {
 
 function isCaptain(row) {
   return Number(row?.fplMultiplier) >= 2
-}
-
-function liveMinute(row) {
-  const m = Number(row?.minutes)
-  if (!Number.isFinite(m) || m <= 0 || m >= 90) return null
-  return Math.min(120, Math.floor(m))
 }
 
 function eachOwnedPlayer(squads) {
@@ -193,48 +181,63 @@ function leadStory(f) {
       text(' lead '),
       crest(trailerId, trailer),
       namePart(bannerTeamWord(trailer)),
-      text(` by ${f.gap}`),
+      text(` by a week-high ${f.gap}`),
     ],
   })
 }
 
-function closeStory(f) {
-  const level = f.gap === 0
+function closeStory(f, allLevel) {
+  const homeWord = bannerTeamWord(f.homeName)
+  const awayWord = bannerTeamWord(f.awayName)
+  if (f.gap === 0) {
+    const comment = allLevel
+      ? ` are level on ${f.home}, the week's highest score`
+      : ` are level in the week's closest match`
+    return story({
+      id: `close-${f.homeId}-${f.awayId}`,
+      big: false,
+      points: f.combined,
+      accentEntryId: f.homeId,
+      parts: [
+        crest(f.homeId, f.homeName),
+        namePart(homeWord),
+        text(' and '),
+        crest(f.awayId, f.awayName),
+        namePart(awayWord),
+        text(comment),
+      ],
+    })
+  }
+  const homeLeads = f.home > f.away
+  const leader = homeLeads ? f.homeName : f.awayName
+  const trailer = homeLeads ? f.awayName : f.homeName
+  const leaderId = homeLeads ? f.homeId : f.awayId
+  const trailerId = homeLeads ? f.awayId : f.homeId
   return story({
     id: `close-${f.homeId}-${f.awayId}`,
     big: false,
     points: f.combined,
-    accentEntryId: f.homeId,
-    parts: level
-      ? [
-          crest(f.homeId, f.homeName),
-          namePart(bannerTeamWord(f.homeName)),
-          text(' and '),
-          crest(f.awayId, f.awayName),
-          namePart(bannerTeamWord(f.awayName)),
-          text(` are level on ${f.home}`),
-        ]
-      : [
-          crest(f.homeId, f.homeName),
-          namePart(bannerTeamWord(f.homeName)),
-          text(` ${f.home}–${f.away} `),
-          crest(f.awayId, f.awayName),
-          namePart(bannerTeamWord(f.awayName)),
-        ],
+    accentEntryId: leaderId,
+    parts: [
+      crest(leaderId, leader),
+      namePart(bannerTeamWord(leader)),
+      text(' edge '),
+      crest(trailerId, trailer),
+      namePart(bannerTeamWord(trailer)),
+      text(" in the week's closest match"),
+    ],
   })
 }
 
-function playerStory(p, { id, big, points, action, pointsLabel }) {
-  const minute = liveMinute(p.row)
+function playerStory(p, { id, big, points, action }) {
   const parts = []
-  if (minute != null) parts.push(text(`${minute}' `))
   const team = bannerTeamWord(p.teamName)
   parts.push(
     plPart(p.row),
     namePart(playerName(p.row, p.elementId)),
     text(` ${action}${p.onBench ? ' on the bench' : ''} for `),
     crest(p.entryId, p.teamName),
-    namePart(pointsLabel ? `${team}, ${pointsLabel}` : team),
+    namePart(team),
   )
   return story({
     id,
@@ -252,14 +255,14 @@ function matchStories(fixtures) {
   if (allLevel) {
     if (rows.every((f) => f.combined === 0)) return []
     const top = [...rows].sort((a, b) => b.combined - a.combined)[0]
-    return [closeStory(top)]
+    return [closeStory(top, true)]
   }
   const biggest = [...rows].sort((a, b) => b.gap - a.gap || b.combined - a.combined)[0]
   const closest = [...rows].sort((a, b) => a.gap - b.gap || b.combined - a.combined)[0]
   const out = []
   if (biggest.gap > 0) out.push(leadStory(biggest))
   const same = biggest.homeId === closest.homeId && biggest.awayId === closest.awayId
-  if (!same) out.push(closeStory(closest))
+  if (!same) out.push(closeStory(closest, false))
   return out
 }
 
@@ -273,7 +276,6 @@ function actionStories(squads, scoring, sortCtx) {
     const minutes = Number(p.row.minutes) || 0
     if (goals > 0) {
       const pts = goals * pointsPerGoal(scoring, p.row.elementTypeId)
-      const label = formatSigned(pts)
       events.push({
         minutes,
         elementId: p.elementId,
@@ -283,7 +285,6 @@ function actionStories(squads, scoring, sortCtx) {
           id: `goal-${p.elementId}`,
           big: pts >= 6 || playerPoints >= 12 || p.row.elementTypeId === 1 || p.row.elementTypeId === 2,
           points: pts,
-          pointsLabel: label,
           action: goals > 1 ? `has ${goals} goals` : 'scores',
         }),
       })
@@ -299,7 +300,6 @@ function actionStories(squads, scoring, sortCtx) {
           id: `assist-${p.elementId}`,
           big: playerPoints >= 12,
           points: pts,
-          pointsLabel: formatSigned(pts),
           action: assists > 1 ? `has ${assists} assists` : 'assists',
         }),
       })
@@ -329,8 +329,7 @@ function haulStory(squads) {
     id: `haul-${top.elementId}`,
     big: top.pts >= 12 || (captain && top.pts >= 10),
     points: top.pts,
-    pointsLabel: null,
-    action: `has ${top.pts}${captain ? ' as captain' : ''}`,
+    action: `leads the week with ${top.pts}${captain ? ' as captain' : ''}`,
   })
 }
 
