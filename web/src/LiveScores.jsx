@@ -30,7 +30,7 @@ import { HeroVillainAvatarFrame } from './HeroVillainAvatarFrame.jsx';
 import { LiveStandingsTable } from './LiveStandingsTable.jsx';
 import { LiveFixtureCardDeck } from './LiveFixtureCardDeck.jsx';
 import { LiveFixtureDesktopPage } from './LiveFixtureDesktopPage.jsx';
-import { LiveGwConceptTicker } from './LiveGwConceptTicker.jsx';
+import { LiveGwBanner } from './LiveGwBanner.jsx';
 import { TclotDesktopSplit } from './TclotDesktopSplit.jsx';
 import {
   fixtureIndexFromFplHash,
@@ -1443,10 +1443,9 @@ export function LiveScores({
         ) : null}
       </section>
 
-      {/* Opt-in banners. Absent unless ?ticker=1..4, so the mobile stack
-          is unchanged for everyone else. */}
+      {/* Live banner. Hidden with ?ticker=0. ?tickerstyle=1..4 picks the chrome. */}
       {!projectionsOnly ? (
-        <LiveGwConceptTicker
+        <LiveGwBanner
           gameweek={gameweek}
           squads={squads}
           fixtures={cardFixtures}

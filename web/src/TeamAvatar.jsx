@@ -236,6 +236,8 @@ export function TeamAvatar({
    * silhouette.
    */
   badgeFallback = false,
+  /** `eager` for a short banner. Lazy images inside a moving track can miss their fetch. */
+  loading = 'lazy',
 }) {
   const isCeefax = useIsCeefax()
   const kitIndex = useMemo(
@@ -301,7 +303,7 @@ export function TeamAvatar({
         className="team-avatar"
         src={src}
         alt=""
-        loading="lazy"
+        loading={loading === 'eager' ? 'eager' : 'lazy'}
         decoding="async"
         onError={() => {
           if (idx < srcList.length - 1) setIdx((i) => i + 1)
