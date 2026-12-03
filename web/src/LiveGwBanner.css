@@ -15,12 +15,12 @@
 .gw-ticker {
   --gw-ticker-duration: 28s;
   display: flex;
-  align-items: stretch;
-  min-height: 2.75rem;
+  align-items: center;
+  min-height: 0;
   overflow: hidden;
-  border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--fm-border) 80%, transparent);
-  background: color-mix(in srgb, var(--fm-card, #fff) 94%, var(--fm-surface-2, #f4f4f5));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--fm-text-strong, #111);
 }
 
@@ -48,18 +48,18 @@
   flex-direction: row;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 0.85rem;
-  padding: 0.3rem 0.85rem;
+  gap: 0.7rem;
+  padding: 1px 0;
   flex-shrink: 0;
 }
 
 .gw-ticker__item {
   display: inline-flex;
   align-items: center;
-  gap: 0.28rem;
+  gap: 0.22rem;
   flex-shrink: 0;
   white-space: nowrap;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.01em;
@@ -78,22 +78,22 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
   line-height: 0;
 }
 
 .gw-ticker__mark .team-avatar-frame,
 .gw-ticker__mark .team-avatar-frame--sm {
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 13px;
   border-width: 0;
 }
 
 .gw-ticker__pl {
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 13px;
   object-fit: contain;
   display: block;
 }
@@ -171,21 +171,8 @@
   }
 }
 
-body[data-tclot-theme='dark'] .gw-ticker {
-  background: color-mix(in srgb, var(--fm-surface-2, #18181b) 90%, transparent);
-}
-
-/* Christmas coat. Colour only — the bar stays the same height. */
-body[data-tclot-festive='christmas'] .gw-ticker {
-  background: color-mix(in srgb, var(--xmas-snow-card, #fffcf8) 90%, var(--xmas-cranberry, #8e1d36));
-  border-color: color-mix(in srgb, var(--xmas-cranberry, #8e1d36) 40%, var(--fm-border));
-}
-
-body[data-tclot-festive='christmas']:not([data-tclot-theme='light']) .gw-ticker {
-  background: color-mix(in srgb, var(--xmas-night-card, #18211d) 88%, var(--xmas-cranberry, #8e1d36));
-  border-color: color-mix(in srgb, var(--xmas-gold, #e4c56a) 36%, var(--xmas-night-line, #3c4a43));
-}
-
+/* The strip itself stays clear in every theme, including Christmas.
+   Text follows --fm-text-strong, which the coat already remaps. */
 body[data-tclot-festive='christmas'] .gw-ticker__dot {
   background: var(--xmas-gold, #c9a227);
 }
