@@ -90,6 +90,8 @@
 
   body:not([data-tclot-theme='ceefax']) .live-banner-group__list .lo-meta {
     margin: 0 0 10px;
+    --lo-meta-pad-x: 0px;
+    --lo-meta-pad-y: 0px;
     padding: 0;
     background: transparent;
     font-size: 11px;

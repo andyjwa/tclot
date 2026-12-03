@@ -76,6 +76,8 @@
   justify-content: space-between;
   gap: 10px;
   margin: -10px -11px 10px;
+  --lo-meta-pad-x: 12px;
+  --lo-meta-pad-y: 6px;
   padding: 6px 12px 7px;
   background: color-mix(in srgb, var(--fm-surface-2) 62%, var(--fm-card));
   font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
@@ -309,6 +311,117 @@
     overflow-x: auto;
     -webkit-mask-image: none;
     mask-image: none;
+  }
+}
+
+/* 5 and 6 — news crawl along the top edge of the card. Rank and odds
+   stay on the row underneath, with the centre slot empty. */
+.lo-taunt-crawl[hidden] {
+  display: none !important;
+}
+.lo-meta--narrative.lo-meta--taunt-crawl {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  padding-bottom: 6px;
+}
+.lo-meta--taunt-crawl .lo-taunt-crawl {
+  grid-column: 1 / -1;
+  margin: calc(var(--lo-meta-pad-y, 6px) * -1) calc(var(--lo-meta-pad-x, 12px) * -1) 6px;
+}
+.lo-meta--taunt-crawl .lo-meta__narrative {
+  display: none;
+}
+.lo-meta--taunt-crawl .lo-meta__text--end {
+  grid-column: 3;
+  justify-self: end;
+}
+.lo-taunt-crawl {
+  overflow: hidden;
+  padding: 5px 0 4px;
+  background: color-mix(in srgb, var(--fm-text) 14%, var(--fm-card));
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--fm-text) 18%, transparent);
+  font-family: var(--tclot-font-ui, inherit);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-transform: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+.lo-taunt-crawl__track {
+  display: flex;
+  width: max-content;
+  animation: lo-taunt-crawl var(--taunt-crawl-duration, 16s) linear infinite;
+}
+.lo-taunt-crawl:hover .lo-taunt-crawl__track,
+.lo-taunt-crawl:focus-within .lo-taunt-crawl__track {
+  animation-play-state: paused;
+}
+.lo-taunt-crawl__seq {
+  display: flex;
+  flex: none;
+}
+.lo-taunt-crawl__phrase {
+  display: inline-flex;
+  align-items: baseline;
+  flex: none;
+  white-space: nowrap;
+}
+.lo-taunt-crawl__sep {
+  padding: 0 0.85em;
+  opacity: 0.45;
+}
+.lo-taunt-crawl :is(
+  .lo-meta__hero,
+  .lo-meta__villain,
+  .lo-meta__motty,
+  .lo-meta__sneak
+) {
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: none;
+}
+@keyframes lo-taunt-crawl {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lo-taunt-crawl {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .lo-taunt-crawl__track {
+    animation: none;
+    transform: none;
+    display: block;
+    width: auto;
+  }
+  .lo-taunt-crawl__seq[aria-hidden='true'] {
+    display: none;
+  }
+  .lo-taunt-crawl__seq {
+    display: block;
+    text-align: center;
+    padding: 0 14px;
+    white-space: normal;
+  }
+  .lo-taunt-crawl__phrase ~ .lo-taunt-crawl__phrase,
+  .lo-taunt-crawl__sep {
+    display: none;
+  }
+  .lo-taunt-crawl__phrase,
+  .lo-taunt-crawl :is(
+    .lo-meta__hero,
+    .lo-meta__villain,
+    .lo-meta__motty,
+    .lo-meta__sneak
+  ) {
+    white-space: normal;
+    text-wrap: balance;
+    display: inline;
   }
 }
 

@@ -6,6 +6,8 @@
  *   ?taunt=2  wrap onto two centred lines in that same gap
  *   ?taunt=3  move the taunt onto its own row under the rank / odds
  *   ?taunt=4  marquee the line inside the gap when it does not fit
+ *   ?taunt=5  full-width news crawl along the top edge of the card
+ *   ?taunt=6  same crawl, but only when the line does not fit centred
  *
  * While a mode is on, the first three scorecards show fixed samples so the
  * options can be compared even when the live gameweek has no sneak.
@@ -24,16 +26,18 @@ export const TAUNT_OPTION_LABEL = {
   2: 'Two lines',
   3: 'Own row',
   4: 'Marquee',
+  5: 'Ticker',
+  6: 'Ticker if long',
 }
 
 /**
  * @param {string | null | undefined} search `location.search`, with or without `?`
- * @returns {1 | 2 | 3 | 4 | null}
+ * @returns {1 | 2 | 3 | 4 | 5 | 6 | null}
  */
 export function readTauntPreviewMode(search) {
   const raw = new URLSearchParams(search || '').get('taunt')
   const n = Number(raw)
-  if (n === 1 || n === 2 || n === 3 || n === 4) return n
+  if (n === 1 || n === 2 || n === 3 || n === 4 || n === 5 || n === 6) return n
   return null
 }
 
@@ -46,7 +50,7 @@ export function tauntPreviewMode() {
 /**
  * Fixed sample for a scorecard index while a preview mode is on.
  * @param {number} index
- * @param {1 | 2 | 3 | 4 | null} mode
+ * @param {1 | 2 | 3 | 4 | 5 | 6 | null} mode
  * @returns {{ text: string, kind: 'sneak' | 'hero' } | null}
  */
 export function tauntPreviewSample(index, mode) {
@@ -77,4 +81,16 @@ export function shrinkFontSize(textWidth, available, base = 12) {
 /** @param {number} shiftPx */
 export function marqueeDuration(shiftPx) {
   return Math.min(16, Math.max(7, 6 + shiftPx / 36))
+}
+
+/** Pixels per second for the full-width news crawl. */
+export const CRAWL_PX_PER_SEC = 52
+
+/**
+ * Seconds for one seamless loop of a track whose scrolling half is `halfPx`.
+ * @param {number} halfPx
+ */
+export function crawlDuration(halfPx) {
+  if (!(halfPx > 0)) return 12
+  return Math.max(8, halfPx / CRAWL_PX_PER_SEC)
 }

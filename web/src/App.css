@@ -16328,6 +16328,7 @@ button.live-xp__player-name:focus-visible {
   }
   .live-banner-group__list .lo-meta {
     margin: -12px -16px 10px;
+    --lo-meta-pad-x: 16px;
     padding-left: 16px;
     padding-right: 16px;
   }

@@ -5,6 +5,7 @@ import { HeroVillainAvatarFrame } from './HeroVillainAvatarFrame.jsx';
 import { liveFixtureLead } from './liveScoresDerivations.js';
 import { englishOrdinal } from './playerContributionEvents.js';
 import {
+  crawlDuration,
   marqueeDuration,
   shrinkFontSize,
   tauntPreviewMode,
@@ -126,14 +127,16 @@ function fontSizeForTwoLines(probe, lines, available) {
 
 /**
  * @param {HTMLElement} meta
- * @param {1 | 2 | 3 | 4} mode
+ * @param {1 | 2 | 3 | 4 | 5 | 6} mode
  * @param {string[]} lines
  */
 function measureTauntLayout(meta, mode, lines) {
   const sample = meta.querySelector(
-    '.lo-meta__sneak, .lo-meta__hero, .lo-meta__villain, .lo-meta__motty',
+    '.lo-meta__narrative .lo-meta__sneak, .lo-meta__narrative .lo-meta__hero, .lo-meta__narrative .lo-meta__villain, .lo-meta__narrative .lo-meta__motty',
   );
   if (!sample || !lines.length) return TAUNT_IDLE;
+  /* Option 5 always crawls, even when a short line would have fitted. */
+  if (mode === 5) return { kind: 'crawl' };
   const cs = getComputedStyle(meta);
   const padL = parseFloat(cs.paddingLeft) || 0;
   const padR = parseFloat(cs.paddingRight) || 0;
@@ -164,6 +167,7 @@ function measureTauntLayout(meta, mode, lines) {
       };
     }
     if (mode === 3) return { kind: 'ribbon' };
+    if (mode === 6) return { kind: 'crawl' };
     const shift = Math.max(0, textWidth - Math.max(0, flexAvailable) + 12);
     return { kind: 'marquee', shift, duration: marqueeDuration(shift) };
   } finally {
@@ -171,7 +175,21 @@ function measureTauntLayout(meta, mode, lines) {
   }
 }
 
-const TAUNT_KINDS = ['shrink', 'wrap', 'ribbon', 'marquee'];
+const TAUNT_KINDS = ['shrink', 'wrap', 'ribbon', 'marquee', 'crawl'];
+
+/**
+ * One seamless loop: the track is two identical sequences, so moving
+ * by half its width lands on the same picture.
+ * @param {HTMLElement} crawl
+ */
+function tuneCrawl(crawl) {
+  const track = crawl.querySelector('.lo-taunt-crawl__track');
+  const half = track ? track.scrollWidth / 2 : 0;
+  const duration = `${roundPx(crawlDuration(half))}s`;
+  if (crawl.style.getPropertyValue('--taunt-crawl-duration') !== duration) {
+    crawl.style.setProperty('--taunt-crawl-duration', duration);
+  }
+}
 
 /** Round so a sub-pixel wobble does not re-apply layout on every resize. */
 function roundPx(n) {
@@ -183,7 +201,7 @@ function roundPx(n) {
  * rewritten when the measurement changes, so a short line never leaves
  * today's grid.
  * @param {HTMLElement} meta
- * @param {1 | 2 | 3 | 4 | null} mode
+ * @param {1 | 2 | 3 | 4 | 5 | 6 | null} mode
  * @param {string} linesKey
  */
 function applyTauntLayout(meta, mode, linesKey) {
@@ -211,6 +229,12 @@ function applyTauntLayout(meta, mode, linesKey) {
   }
   const ribbon = meta.querySelector('.lo-meta__ribbon');
   if (ribbon) ribbon.hidden = layout.kind !== 'ribbon';
+  const crawl = meta.querySelector('.lo-taunt-crawl');
+  if (crawl) {
+    const show = layout.kind === 'crawl';
+    if (crawl.hidden === show) crawl.hidden = !show;
+    if (show) tuneCrawl(crawl);
+  }
   const track = meta.querySelector('.lo-meta__marquee-track');
   if (track) {
     const shift = layout.kind === 'marquee' ? `${layout.shift}px` : '';
@@ -258,6 +282,48 @@ function applyTauntLayout(meta, mode, linesKey) {
  * whole strip. Renders nothing when neither label nor a narrative line is
  * available.
  */
+/** Enough repeats that a short line still fills a desktop card twice. */
+const CRAWL_PHRASES = 16;
+
+function CrawlPhrase({ heroLine, villainLine, mottyLine, sneakLine, hidden }) {
+  return (
+    <span className="lo-taunt-crawl__phrase" aria-hidden={hidden ? 'true' : undefined}>
+      <NarrativeCopy
+        heroLine={heroLine}
+        villainLine={villainLine}
+        mottyLine={mottyLine}
+        sneakLine={sneakLine}
+      />
+      <span className="lo-taunt-crawl__sep" aria-hidden="true">
+        ·
+      </span>
+    </span>
+  );
+}
+
+function CrawlTrack({ heroLine, villainLine, mottyLine, sneakLine }) {
+  const seq = (hidden) => (
+    <span className="lo-taunt-crawl__seq" aria-hidden={hidden ? 'true' : undefined}>
+      {Array.from({ length: CRAWL_PHRASES }, (_, i) => (
+        <CrawlPhrase
+          key={i}
+          heroLine={heroLine}
+          villainLine={villainLine}
+          mottyLine={mottyLine}
+          sneakLine={sneakLine}
+          hidden={hidden || i > 0}
+        />
+      ))}
+    </span>
+  );
+  return (
+    <div className="lo-taunt-crawl__track">
+      {seq(false)}
+      {seq(true)}
+    </div>
+  );
+}
+
 function NarrativeCopy({ heroLine, villainLine, mottyLine, sneakLine }) {
   return (
     <>
@@ -316,7 +382,12 @@ export function MatchupMeta({
     document.fonts?.addEventListener?.('loadingdone', apply);
     const ro =
       mode && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(apply) : null;
-    ro?.observe(meta);
+    if (ro) {
+      ro.observe(meta);
+      // Odds text often arrives after the first paint. The strip's own box
+      // does not change size, so watch the labels themselves.
+      meta.querySelectorAll('.lo-meta__text').forEach((el) => ro.observe(el));
+    }
     return () => {
       cancelled = true;
       ro?.disconnect();
@@ -335,11 +406,23 @@ export function MatchupMeta({
     />
   );
 
+  const showCrawlSlot = mode === 5 || mode === 6;
+
   return (
     <div
       ref={metaRef}
       className={'lo-meta' + (narrative ? ' lo-meta--narrative' : '')}
     >
+      {showCrawlSlot ? (
+        <div className="lo-taunt-crawl" hidden>
+          <CrawlTrack
+            heroLine={heroLine}
+            villainLine={villainLine}
+            mottyLine={mottyLine}
+            sneakLine={sneakLine}
+          />
+        </div>
+      ) : null}
       <span className="lo-meta__text">{seedLabel}</span>
       {narrative ? (
         <span className="lo-meta__narrative">

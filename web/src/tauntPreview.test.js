@@ -4,20 +4,23 @@ import {
   TAUNT_SAMPLE_LONG,
   TAUNT_SAMPLE_LONGER,
   TAUNT_SAMPLE_SHORT,
+  crawlDuration,
   marqueeDuration,
   readTauntPreviewMode,
   shrinkFontSize,
   tauntPreviewSample,
 } from './tauntPreview.js'
 
-test('readTauntPreviewMode — 1 to 4 only', () => {
+test('readTauntPreviewMode — 1 to 6 only', () => {
   assert.equal(readTauntPreviewMode(''), null)
   assert.equal(readTauntPreviewMode('?theme=dark'), null)
   assert.equal(readTauntPreviewMode('?taunt=1'), 1)
   assert.equal(readTauntPreviewMode('?taunt=4'), 4)
+  assert.equal(readTauntPreviewMode('?taunt=5'), 5)
+  assert.equal(readTauntPreviewMode('?taunt=6'), 6)
   assert.equal(readTauntPreviewMode('?theme=light&taunt=2'), 2)
   assert.equal(readTauntPreviewMode('?taunt=0'), null)
-  assert.equal(readTauntPreviewMode('?taunt=5'), null)
+  assert.equal(readTauntPreviewMode('?taunt=7'), null)
   assert.equal(readTauntPreviewMode('?taunt=shrink'), null)
 })
 
@@ -39,4 +42,6 @@ test('shrinkFontSize — leaves a fitting line at the base size', () => {
   assert.ok(shrunk < 12)
   assert.ok(shrunk > 4)
   assert.equal(marqueeDuration(0) >= 7, true)
+  assert.ok(crawlDuration(520) >= 8)
+  assert.equal(crawlDuration(0), 12)
 })

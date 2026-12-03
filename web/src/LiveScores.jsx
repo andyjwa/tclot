@@ -1167,7 +1167,7 @@ export function LiveScores({
    * legacy full-width takeover, which the split replaces.
    */
   // `?taunt=` is a design preview. Keep the scorecard list on screen at
-  // every width so the four header treatments can be compared; without
+  // every width so the header treatments can be compared; without
   // the param the desktop split is unchanged.
   const tauntMode = tauntPreviewMode();
   const desktopSplit =
