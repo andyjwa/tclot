@@ -132,86 +132,22 @@
   opacity: 0.6;
 }
 
-/* Shared chrome above the fixture deck (variant 4): back chevron + inline
-   D-style fixture chips share one row, then the compact grid scorehead. */
+/* Chrome above the fixture deck: the back chevron only. The other-fixture
+   score pills used to share this row; the row now hugs the chevron so the
+   festive scorehead sits directly underneath. */
 .lfc-sheet-head {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 4px;
   background-color: var(--lfc-header);
   background-image: none;
   color: #fff;
-  padding: calc(env(safe-area-inset-top, 8px) + 2px) 8px 0 4px;
+  padding: calc(env(safe-area-inset-top, 8px) + 2px) 8px 0 2px;
 }
 .lfc-sheet-head .lfc-back {
   flex: none;
-  padding: 2px 6px 4px;
+  padding: 0 8px 2px;
   font-size: 24px;
-}
-
-.lfc-fixstrip {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-x: auto;
-  padding: 1px 0 3px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x;
-  opacity: 1;
-  filter: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  mask-image: none;
-  -webkit-mask-image: none;
-}
-.lfc-fixstrip::-webkit-scrollbar {
-  display: none;
-}
-.lfc-fixstrip__chip {
-  appearance: none;
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 8px 3px 4px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  cursor: pointer;
-  font: inherit;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease;
-}
-.lfc-fixstrip__chip:active {
-  background: rgba(255, 255, 255, 0.24);
-}
-.lfc-fixstrip__ab {
-  font-size: 8.5px;
-  font-weight: 800;
-  color: rgba(255, 255, 255, 0.88);
-  letter-spacing: 0.02em;
-  flex: none;
-}
-.lfc-fixstrip__score {
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: -0.2px;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-.lfc-fixstrip__live {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #ffd27a;
-  flex: none;
 }
 
 .lfc-viewport {
