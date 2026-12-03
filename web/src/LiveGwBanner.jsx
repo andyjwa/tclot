@@ -45,8 +45,8 @@ function PlBadge({ part, eager }) {
       className="gw-ticker__pl"
       src={part.src}
       alt=""
-      width="16"
-      height="16"
+      width="13"
+      height="13"
       decoding="async"
       loading={eager ? 'eager' : 'lazy'}
       fetchPriority="low"

@@ -128,6 +128,23 @@ test('a goal line has the club badge beside the player and the fantasy crest bes
   assert.equal(crests(goal)[0], 1)
 })
 
+test('a bench goal or assist says on the bench', () => {
+  const model = buildBreakingTicker({
+    gameweek: 13,
+    squads: [
+      squad(1, 'Hackney Rohirrim', [], [
+        player({ element: 21, name: 'Isidor', pts: 4, minutes: 90, goals: 1, et: 4 }),
+        player({ element: 22, name: 'Saka', pts: 3, minutes: 90, assists: 1, et: 3 }),
+      ]),
+    ],
+    fixtures: [],
+  })
+  const goal = model.items.find((item) => item.id === 'goal-21')
+  const assist = model.items.find((item) => item.id === 'assist-22')
+  assert.equal(goal.text, 'Isidor scores on the bench for Rohirrim, +4')
+  assert.equal(assist.text, 'Saka assists on the bench for Rohirrim, +3')
+})
+
 test('a defender goal and a captain haul are big', () => {
   const model = buildBreakingTicker({
     gameweek: 13,

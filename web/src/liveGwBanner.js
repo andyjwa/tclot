@@ -232,7 +232,7 @@ function playerStory(p, { id, big, points, action, pointsLabel }) {
   parts.push(
     plPart(p.row),
     namePart(playerName(p.row, p.elementId)),
-    text(` ${action}${p.onBench ? ' off the bench' : ''} for `),
+    text(` ${action}${p.onBench ? ' on the bench' : ''} for `),
     crest(p.entryId, p.teamName),
     namePart(pointsLabel ? `${team}, ${pointsLabel}` : team),
   )
