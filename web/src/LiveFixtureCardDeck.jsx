@@ -8,7 +8,6 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { LiveFixtureCard } from './LiveFixtureCard.jsx';
-import { LiveFixtureChipStrip } from './LiveFixtureChipStrip.jsx';
 import { FIXTURE_CARD_TABS } from './liveFixtureCardTabs.js';
 import { useOverlayDismissal } from './overlayStack.js';
 import {
@@ -207,7 +206,7 @@ export function LiveFixtureCardDeck({
       deck.querySelectorAll('.lfc-panes')[indexRef.current] ?? null;
 
     const onDown = (e) => {
-      if (e.target.closest('.lfc-fixstrip, .lfc-sheet-head')) return;
+      if (e.target.closest('.lfc-sheet-head')) return;
       active = true;
       axis = null;
       mode = null;
@@ -373,13 +372,6 @@ export function LiveFixtureCardDeck({
           >
             <span aria-hidden="true">‹</span>
           </button>
-          {N > 1 ? (
-            <LiveFixtureChipStrip
-              fixtures={fixtures}
-              activeIndex={index}
-              onSelectFixture={setIndex}
-            />
-          ) : null}
         </div>
         <div className="lfc-viewport">
           <div ref={deckRef} className="lfc-deck">

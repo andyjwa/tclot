@@ -489,7 +489,8 @@ body[data-tclot-festive='christmas'] .lfc-card__top {
 }
 
 /* The big score needs a dark wash so the white type stays readable.
- * The other-match strip does not: that wash was fading the pills. */
+ * The back-chevron row keeps the unwashed banner so the night sky
+ * continues above the score. */
 body[data-tclot-festive='christmas'] .lfc-card__top {
   background-image:
     linear-gradient(180deg, rgba(16, 3, 8, 0.28) 0%, rgba(16, 3, 8, 0.55) 100%),
@@ -504,38 +505,10 @@ body[data-tclot-festive='christmas'] .lfc-card__top > * {
   z-index: 1;
 }
 
-/* Pills keep their colours. Drop any blur, mask, or fade on the strip
- * so the art cannot show through or soften them. The snow overlay sits
- * above the sheet otherwise, which hides this row. */
+/* The snow overlay sits above the sheet otherwise, which hides the
+ * back chevron. */
 body[data-tclot-festive='christmas'] .lfc-root {
   z-index: 10100;
-}
-
-body[data-tclot-festive='christmas'] .lfc-fixstrip,
-body[data-tclot-festive='christmas'] .lfc-fixstrip__chip,
-body[data-tclot-festive='christmas'] .lfc-fixstrip__ab,
-body[data-tclot-festive='christmas'] .lfc-fixstrip__score {
-  opacity: 1;
-  filter: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  mask-image: none;
-  -webkit-mask-image: none;
-}
-
-body[data-tclot-festive='christmas'] .lfc-fixstrip__chip {
-  background: rgba(54, 10, 22, 0.94);
-  border-color: rgba(255, 247, 234, 0.34);
-  color: #fff7ea;
-}
-
-body[data-tclot-festive='christmas'] .lfc-fixstrip__chip:active {
-  background: #5c1830;
-}
-
-body[data-tclot-festive='christmas'] .lfc-fixstrip__ab,
-body[data-tclot-festive='christmas'] .lfc-fixstrip__score {
-  color: #fff7ea;
 }
 
 /* Player-table milestone chips keep the Scorebook scale: green for a
