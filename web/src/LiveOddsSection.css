@@ -140,6 +140,178 @@
   color: var(--live-sneak-strong, #3f4c28);
 }
 
+/* Long-taunt preview (`?taunt=1..4`). Classes are added only once the line
+   no longer fits between the rank and the odds, so a short taunt keeps
+   today's centred one-line header. */
+.lo-taunt-preview-label {
+  margin: 0 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fm-muted);
+  white-space: nowrap;
+}
+.lo-taunt-probe {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--tclot-font-ui, inherit);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.lo-meta--narrative.lo-meta--taunt-shrink,
+.lo-meta--narrative.lo-meta--taunt-wrap,
+.lo-meta--narrative.lo-meta--taunt-marquee {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+}
+.lo-meta--taunt-shrink .lo-meta__text,
+.lo-meta--taunt-wrap .lo-meta__text,
+.lo-meta--taunt-marquee .lo-meta__text {
+  flex: 0 0 auto;
+  min-width: max-content;
+  overflow: visible;
+  text-overflow: clip;
+}
+.lo-meta--taunt-shrink .lo-meta__narrative,
+.lo-meta--taunt-wrap .lo-meta__narrative,
+.lo-meta--taunt-marquee .lo-meta__narrative {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 1 — one line, type scaled down until it sits in the gap. */
+.lo-meta--taunt-shrink .lo-meta__narrative {
+  overflow: hidden;
+  align-items: center;
+}
+.lo-meta--taunt-shrink :is(
+  .lo-meta__hero,
+  .lo-meta__villain,
+  .lo-meta__motty,
+  .lo-meta__sneak
+) {
+  font-size: var(--taunt-size, 12px);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* 2 — wrap inside the same gap, two lines (size eases down only if two
+   lines would still overflow). */
+.lo-meta--taunt-wrap .lo-meta__narrative {
+  align-items: stretch;
+  text-align: center;
+}
+.lo-meta--taunt-wrap :is(
+  .lo-meta__hero,
+  .lo-meta__villain,
+  .lo-meta__motty,
+  .lo-meta__sneak
+) {
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--taunt-size, 12px);
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* 3 — rank and odds stay on the top row; the taunt takes the full width
+   underneath. The ribbon node stays in the DOM (hidden) whenever a preview
+   mode is on, so turning it on does not rebuild the row. */
+.lo-meta--narrative.lo-meta--taunt-ribbon {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+.lo-meta--taunt-ribbon .lo-meta__narrative {
+  display: none;
+}
+.lo-meta--taunt-ribbon .lo-meta__text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lo-meta--taunt-ribbon .lo-meta__text--end {
+  margin-left: auto;
+}
+.lo-meta__ribbon[hidden] {
+  display: none !important;
+}
+.lo-meta__ribbon {
+  flex: 1 0 100%;
+  min-width: 0;
+  padding-top: 3px;
+  border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  text-align: center;
+}
+.lo-meta__ribbon :is(
+  .lo-meta__hero,
+  .lo-meta__villain,
+  .lo-meta__motty,
+  .lo-meta__sneak
+) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+/* 4 — the gap clips the line and pans across it. */
+.lo-meta--taunt-marquee .lo-meta__narrative {
+  overflow: hidden;
+  align-items: flex-start;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+}
+/* `contents` until the marquee treatment is on, so a fitting line lays out
+   exactly as it does without the wrapper. */
+.lo-meta__marquee-track {
+  display: contents;
+}
+.lo-meta--taunt-marquee .lo-meta__marquee-track {
+  display: inline-block;
+  width: max-content;
+  white-space: nowrap;
+  animation: lo-taunt-marquee var(--taunt-duration, 10s) ease-in-out infinite;
+}
+.lo-meta--taunt-marquee:hover .lo-meta__marquee-track,
+.lo-meta--taunt-marquee:focus-within .lo-meta__marquee-track {
+  animation-play-state: paused;
+}
+@keyframes lo-taunt-marquee {
+  0%, 14% { transform: translateX(0); }
+  46%, 64% { transform: translateX(calc(-1 * var(--taunt-shift, 0px))); }
+  100% { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lo-meta__marquee-track {
+    animation: none;
+  }
+  .lo-meta--taunt-marquee .lo-meta__narrative {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
 /* ---- C2 edge-aligned face-off header ---- */
 .lo-hdr {
   display: grid;
