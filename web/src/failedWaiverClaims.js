@@ -8,6 +8,7 @@
  * This is display-only. Waiver stats and totals stay on accepted swaps.
  */
 import { fplElementWebName } from './fplElementNames.js'
+import { firstWord } from './teamNameUtils.js'
 
 function txTime(t) {
   const n = Date.parse(t?.added ?? '')
@@ -222,4 +223,47 @@ export function selectFailedWaiverClaims(claims, { gameweek, entry } = {}) {
     if (en != null && Number(c?.entry) !== en) return false
     return true
   })
+}
+
+/**
+ * Short team names of managers who failed to claim the player this successful
+ * waiver brought in. Wire order, each manager once. Empty for free agency,
+ * for a player nobody else won on waivers, and when this row is not that win.
+ *
+ * @param {object[] | null | undefined} claims decorated failed claims
+ * @param {{ transactionKind?: string, gameweek?: number, element_in?: number, entry?: number } | null | undefined} move
+ * @returns {string[]}
+ */
+export function attemptedByNames(claims, move) {
+  if (!move || move.transactionKind !== 'w') return []
+  const gw = Number(move.gameweek)
+  const elementIn = Number(move.element_in)
+  const winner = Number(move.entry)
+  if (!Number.isFinite(gw) || !Number.isFinite(elementIn) || !Number.isFinite(winner)) {
+    return []
+  }
+  const names = []
+  const seen = new Set()
+  for (const c of claims || []) {
+    if (Number(c?.gameweek) !== gw || Number(c?.element_in) !== elementIn) continue
+    if (Number(c?.winnerEntry) !== winner) continue
+    const entry = Number(c.entry)
+    if (!Number.isFinite(entry) || entry === winner || seen.has(entry)) continue
+    seen.add(entry)
+    const label = firstWord(c.teamName) || String(c.teamName || '').trim()
+    if (!label) continue
+    names.push(label)
+  }
+  return names
+}
+
+/**
+ * @param {object[] | null | undefined} claims
+ * @param {object | null | undefined} move
+ * @returns {string} `Attempted by MSFG, Balrogs`, or `''` when there is nothing to show.
+ */
+export function attemptedByLine(claims, move) {
+  const names = attemptedByNames(claims, move)
+  if (!names.length) return ''
+  return `Attempted by ${names.join(', ')}`
 }
