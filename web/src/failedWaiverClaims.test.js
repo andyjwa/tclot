@@ -225,7 +225,7 @@ const winningMove = {
 
 test('attemptedByLine names the managers who missed the player this waiver won', () => {
   assert.deepEqual(attemptedByNames(gw14Attempts, winningMove), ['MSFG', 'Balrogs'])
-  assert.equal(attemptedByLine(gw14Attempts, winningMove), 'Attempted by MSFG, Balrogs')
+  assert.equal(attemptedByLine(gw14Attempts, winningMove), 'Ahead of MSFG, Balrogs')
 })
 
 test('attemptedByLine is empty when nobody else won him, or the row is not a waiver', () => {

@@ -260,10 +260,10 @@ export function attemptedByNames(claims, move) {
 /**
  * @param {object[] | null | undefined} claims
  * @param {object | null | undefined} move
- * @returns {string} `Attempted by MSFG, Balrogs`, or `''` when there is nothing to show.
+ * @returns {string} `Ahead of MSFG, Balrogs`, or `''` when there is nothing to show.
  */
 export function attemptedByLine(claims, move) {
   const names = attemptedByNames(claims, move)
   if (!names.length) return ''
-  return `Attempted by ${names.join(', ')}`
+  return `Ahead of ${names.join(', ')}`
 }
