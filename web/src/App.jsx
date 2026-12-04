@@ -567,6 +567,7 @@ import {
   mergeWaiverOutGwRows,
   rowsCoverGameweek,
 } from './liveWaiverMoves.js'
+import { mergeFailedWaiverClaims } from './failedWaiverClaims.js'
 import {
   buildWaiverGroupsForGameweek,
   buildWaiverTeamsAllGameweeks,
@@ -2587,6 +2588,7 @@ function StandingsSortTh({ columnKey, sortState, onSort, label, title, className
 
 const EMPTY_LEAGUE_ENTRIES = []
 const EMPTY_TEAM_LOGO_MAP = {}
+const EMPTY_FAILED_WAIVER_CLAIMS = []
 
 /** localStorage key for the user's theme preference. Key name preserved
  * across the PR #3 ThemeToggle redesign so existing users who already
@@ -2659,6 +2661,7 @@ function App() {
     league = null,
     matches = [],
     waiverOutGwRows: staticWaiverOutGwRows = [],
+    failedWaiverClaims: staticFailedWaiverClaims = EMPTY_FAILED_WAIVER_CLAIMS,
     firstWaiverOrderPicks = [],
     gwRankExtremesMeta = { maxGw: 0, teamCount: 0 },
     gwWeeksAtFirst = [],
@@ -3077,6 +3080,10 @@ function App() {
   const waiverOutGwRows = useMemo(
     () => mergeWaiverOutGwRows(staticWaiverOutGwRows, liveWaiver.rows),
     [staticWaiverOutGwRows, liveWaiver.rows],
+  )
+  const failedWaiverClaims = useMemo(
+    () => mergeFailedWaiverClaims(staticFailedWaiverClaims, liveWaiver.failedClaims),
+    [staticFailedWaiverClaims, liveWaiver.failedClaims],
   )
   const refreshLeagueAndWaivers = useCallback(async () => {
     // In-place JSON refetch cannot unstick an iOS home-screen app; the
@@ -4122,6 +4129,7 @@ function App() {
                   <WeeklyWaivers
                     groups={waiversForSelectedGw.groups}
                     allGroups={waiverTeamsAllGameweeks}
+                    failedClaims={failedWaiverClaims}
                     teamLogoMap={teamLogoMap}
                     kitIndexByEntry={kitIndexByEntry}
                     gwOptions={waiverGwSelectOptions}
