@@ -226,15 +226,15 @@ export function selectFailedWaiverClaims(claims, { gameweek, entry } = {}) {
 }
 
 /**
- * Short team names of managers who failed to claim the player this successful
- * waiver brought in. Wire order, each manager once. Empty for free agency,
- * for a player nobody else won on waivers, and when this row is not that win.
+ * Managers who failed to claim the player this successful waiver brought in.
+ * Wire order, each manager once. Empty for free agency, for a player nobody
+ * else won on waivers, and when this row is not that win.
  *
  * @param {object[] | null | undefined} claims decorated failed claims
  * @param {{ transactionKind?: string, gameweek?: number, element_in?: number, entry?: number } | null | undefined} move
- * @returns {string[]}
+ * @returns {Array<{ entry: number, leagueEntryId: number | null, teamName: string, shortName: string }>}
  */
-export function attemptedByNames(claims, move) {
+export function failedBiddersForMove(claims, move) {
   if (!move || move.transactionKind !== 'w') return []
   const gw = Number(move.gameweek)
   const elementIn = Number(move.element_in)
@@ -242,7 +242,7 @@ export function attemptedByNames(claims, move) {
   if (!Number.isFinite(gw) || !Number.isFinite(elementIn) || !Number.isFinite(winner)) {
     return []
   }
-  const names = []
+  const bidders = []
   const seen = new Set()
   for (const c of claims || []) {
     if (Number(c?.gameweek) !== gw || Number(c?.element_in) !== elementIn) continue
@@ -250,20 +250,22 @@ export function attemptedByNames(claims, move) {
     const entry = Number(c.entry)
     if (!Number.isFinite(entry) || entry === winner || seen.has(entry)) continue
     seen.add(entry)
-    const label = firstWord(c.teamName) || String(c.teamName || '').trim()
-    if (!label) continue
-    names.push(label)
+    const teamName = String(c.teamName || '').trim() || `Team ${entry}`
+    const shortName = firstWord(teamName) || teamName
+    const leagueEntryId = Number(c.leagueEntryId)
+    bidders.push({
+      entry,
+      leagueEntryId: Number.isFinite(leagueEntryId) ? leagueEntryId : null,
+      teamName,
+      shortName,
+    })
   }
-  return names
+  return bidders
 }
 
-/**
- * @param {object[] | null | undefined} claims
- * @param {object | null | undefined} move
- * @returns {string} `Ahead of MSFG, Balrogs`, or `''` when there is nothing to show.
- */
-export function attemptedByLine(claims, move) {
-  const names = attemptedByNames(claims, move)
-  if (!names.length) return ''
-  return `Ahead of ${names.join(', ')}`
+/** @param {string | null | undefined} search `location.search` */
+export function failedBidStyle(search) {
+  const value = new URLSearchParams(search || '').get('failedStyle')
+  if (value === 'crests' || value === 'pill') return value
+  return null
 }

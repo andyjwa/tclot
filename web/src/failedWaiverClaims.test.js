@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  attemptedByLine,
-  attemptedByNames,
   decorateFailedWaiverClaims,
+  failedBidStyle,
+  failedBiddersForMove,
   failedWaiverClaimsFromTransactions,
   isFailedWaiverClaim,
   mergeFailedWaiverClaims,
@@ -208,9 +208,9 @@ test('selectFailedWaiverClaims filters by gameweek and entry', () => {
 })
 
 const gw14Attempts = [
-  { gameweek: 14, element_in: 50, entry: 1, winnerEntry: 9, teamName: 'Mordor S.F.G', waiverWireIndex: 3 },
-  { gameweek: 14, element_in: 50, entry: 2, winnerEntry: 9, teamName: 'Brampton Balrogs', waiverWireIndex: 4 },
-  { gameweek: 14, element_in: 50, entry: 2, winnerEntry: 9, teamName: 'Brampton Balrogs', waiverWireIndex: 8 },
+  { gameweek: 14, element_in: 50, entry: 1, winnerEntry: 9, leagueEntryId: 11, teamName: 'Mordor S.F.G', waiverWireIndex: 3 },
+  { gameweek: 14, element_in: 50, entry: 2, winnerEntry: 9, leagueEntryId: 22, teamName: 'Brampton Balrogs', waiverWireIndex: 4 },
+  { gameweek: 14, element_in: 50, entry: 2, winnerEntry: 9, leagueEntryId: 22, teamName: 'Brampton Balrogs', waiverWireIndex: 8 },
   { gameweek: 14, element_in: 50, entry: 9, winnerEntry: null, teamName: 'Toronto Gimli', waiverWireIndex: 1 },
   { gameweek: 14, element_in: 77, entry: 3, winnerEntry: null, teamName: 'Seoul Shire', waiverWireIndex: 2 },
   { gameweek: 13, element_in: 50, entry: 4, winnerEntry: 9, teamName: 'Hackney Rohirrim', waiverWireIndex: 1 },
@@ -223,22 +223,31 @@ const winningMove = {
   entry: 9,
 }
 
-test('attemptedByLine names the managers who missed the player this waiver won', () => {
-  assert.deepEqual(attemptedByNames(gw14Attempts, winningMove), ['MSFG', 'Balrogs'])
-  assert.equal(attemptedByLine(gw14Attempts, winningMove), 'Ahead of MSFG, Balrogs')
+test('failedBiddersForMove lists who missed the player this waiver won', () => {
+  assert.deepEqual(failedBiddersForMove(gw14Attempts, winningMove), [
+    { entry: 1, leagueEntryId: 11, teamName: 'Mordor S.F.G', shortName: 'MSFG' },
+    { entry: 2, leagueEntryId: 22, teamName: 'Brampton Balrogs', shortName: 'Balrogs' },
+  ])
 })
 
-test('attemptedByLine is empty when nobody else won him, or the row is not a waiver', () => {
-  assert.equal(
-    attemptedByLine(gw14Attempts, {
+test('failedBiddersForMove is empty when nobody else won him, or the row is not a waiver', () => {
+  assert.deepEqual(
+    failedBiddersForMove(gw14Attempts, {
       transactionKind: 'w',
       gameweek: 14,
       element_in: 77,
       entry: 8,
     }),
-    '',
+    [],
   )
-  assert.equal(attemptedByLine(gw14Attempts, { ...winningMove, transactionKind: 'f' }), '')
-  assert.equal(attemptedByLine(gw14Attempts, { ...winningMove, gameweek: 12 }), '')
-  assert.equal(attemptedByLine(null, winningMove), '')
+  assert.deepEqual(failedBiddersForMove(gw14Attempts, { ...winningMove, transactionKind: 'f' }), [])
+  assert.deepEqual(failedBiddersForMove(gw14Attempts, { ...winningMove, gameweek: 12 }), [])
+  assert.deepEqual(failedBiddersForMove(null, winningMove), [])
+})
+
+test('failedBidStyle reads the temporary comparison param', () => {
+  assert.equal(failedBidStyle('?failedStyle=crests'), 'crests')
+  assert.equal(failedBidStyle('?season=2025-26&failedStyle=pill'), 'pill')
+  assert.equal(failedBidStyle('?failedStyle=ahead'), null)
+  assert.equal(failedBidStyle(''), null)
 })
