@@ -4,7 +4,7 @@ import {
   decorateFailedWaiverClaims,
   failedClaimCountByEntry,
   failedWaiverClaimsFromTransactions,
-  interleaveFailedWaiverRows,
+  failedLosersForWaiver,
   isFailedWaiverClaim,
   mergeFailedWaiverClaims,
   selectFailedWaiverClaims,
@@ -207,20 +207,44 @@ test('selectFailedWaiverClaims filters by gameweek and entry', () => {
   ])
 })
 
-test('interleaveFailedWaiverRows slots failures into wire order, FA last', () => {
-  const success = [
-    { transactionId: 1, transactionKind: 'w', waiverWireIndex: 1, waiverProcessOrder: 1, added: '2026-09-01T00:00:01Z' },
-    { transactionId: 3, transactionKind: 'w', waiverWireIndex: 5, waiverProcessOrder: 2, added: '2026-09-01T00:00:03Z' },
-    { transactionId: 4, transactionKind: 'f', waiverWireIndex: null, added: '2026-09-01T00:00:04Z' },
-  ]
-  const failed = [
-    { transactionId: 2, transactionKind: 'w', failed: true, waiverWireIndex: 3, added: '2026-09-01T00:00:02Z' },
-  ]
+const gw14Losers = [
+  { gameweek: 14, element_in: 50, entry: 1, winnerEntry: 9, leagueEntryId: 11, teamName: 'Atlético Bilbo', waiverWireIndex: 2 },
+  { gameweek: 14, element_in: 50, entry: 2, winnerEntry: 9, leagueEntryId: 22, teamName: 'Rokesly Regorasu', waiverWireIndex: 4 },
+  { gameweek: 14, element_in: 50, entry: 2, winnerEntry: 9, leagueEntryId: 22, teamName: 'Rokesly Regorasu', waiverWireIndex: 8 },
+  { gameweek: 14, element_in: 50, entry: 3, winnerEntry: 9, leagueEntryId: 33, teamName: 'Brampton Balrogs', waiverWireIndex: 6 },
+  { gameweek: 14, element_in: 50, entry: 9, winnerEntry: null, teamName: 'Mordor S.F.G', waiverWireIndex: 1 },
+  { gameweek: 14, element_in: 77, entry: 4, winnerEntry: null, teamName: 'Seoul Shire', waiverWireIndex: 3 },
+  { gameweek: 13, element_in: 50, entry: 1, winnerEntry: 9, teamName: 'Atlético Bilbo', waiverWireIndex: 1 },
+]
+
+const winningMove = {
+  transactionKind: 'w',
+  gameweek: 14,
+  element_in: 50,
+  entry: 9,
+}
+
+test('failedLosersForWaiver lists who missed the player this waiver won', () => {
   assert.deepEqual(
-    interleaveFailedWaiverRows(success, failed).map((r) => r.transactionId),
-    [1, 2, 3, 4],
+    failedLosersForWaiver(gw14Losers, winningMove).map((l) => l.shortName),
+    ['Atleti Bilbo', 'Regorasu', 'Balrogs'],
   )
-  assert.equal(interleaveFailedWaiverRows([], failed)[0].failed, true)
+  assert.equal(failedLosersForWaiver(gw14Losers, winningMove)[0].leagueEntryId, 11)
+})
+
+test('failedLosersForWaiver is empty when nobody else won him, or the row is not a waiver', () => {
+  assert.deepEqual(
+    failedLosersForWaiver(gw14Losers, {
+      transactionKind: 'w',
+      gameweek: 14,
+      element_in: 77,
+      entry: 8,
+    }),
+    [],
+  )
+  assert.deepEqual(failedLosersForWaiver(gw14Losers, { ...winningMove, transactionKind: 'f' }), [])
+  assert.deepEqual(failedLosersForWaiver(gw14Losers, { ...winningMove, failed: true }), [])
+  assert.deepEqual(failedLosersForWaiver(null, winningMove), [])
 })
 
 test('failedClaimCountByEntry counts one gameweek', () => {

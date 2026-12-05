@@ -8,6 +8,7 @@
  * This is display-only. Waiver stats and totals stay on accepted swaps.
  */
 import { fplElementWebName } from './fplElementNames.js'
+import { firstWord } from './teamNameUtils.js'
 
 const POS_BY_TYPE = { 1: 'GKP', 2: 'DEF', 3: 'MID', 4: 'FWD' }
 
@@ -252,47 +253,42 @@ export function selectFailedWaiverClaims(claims, { gameweek, entry } = {}) {
   })
 }
 
-function wireSortValue(row) {
-  const idx = Number(row?.waiverWireIndex)
-  if (Number.isFinite(idx)) return idx
-  const order = Number(row?.waiverProcessOrder)
-  if (Number.isFinite(order)) return order
-  return null
-}
-
-/** Waiver wire order: index (or successful run rank), then time, then id. */
-function compareWireOrder(a, b) {
-  const ia = wireSortValue(a)
-  const ib = wireSortValue(b)
-  if (ia != null && ib != null && ia !== ib) return ia - ib
-  if (ia != null && ib == null) return -1
-  if (ia == null && ib != null) return 1
-  const ta = a?.added ? Date.parse(a.added) : 0
-  const tb = b?.added ? Date.parse(b.added) : 0
-  if (ta !== tb) return ta - tb
-  return (Number(a?.transactionId) || 0) - (Number(b?.transactionId) || 0)
-}
-
 /**
- * Successful swaps with failed waiver claims slotted in by wire index.
- * Free-agency rows stay after every waiver, successful or not.
+ * Managers who failed to claim the player this successful waiver won.
+ * Wire order, each manager once. Empty for free agency and when nobody
+ * else won him on waivers (those claims stay on By team only).
  *
- * @param {object[] | null | undefined} successRows
- * @param {object[] | null | undefined} failedRows
+ * @param {object[] | null | undefined} claims decorated failed claims
+ * @param {{ transactionKind?: string, failed?: boolean, gameweek?: number, element_in?: number, entry?: number } | null | undefined} move
+ * @returns {Array<{ entry: number, leagueEntryId: number | null, teamName: string, shortName: string }>}
  */
-export function interleaveFailedWaiverRows(successRows, failedRows) {
-  const waivers = []
-  const rest = []
-  for (const row of successRows || []) {
-    if (row?.transactionKind === 'w') waivers.push(row)
-    else rest.push(row)
+export function failedLosersForWaiver(claims, move) {
+  if (!move || move.failed || move.transactionKind !== 'w') return []
+  const gw = Number(move.gameweek)
+  const elementIn = Number(move.element_in)
+  const winner = Number(move.entry)
+  if (!Number.isFinite(gw) || !Number.isFinite(elementIn) || !Number.isFinite(winner)) {
+    return []
   }
-  for (const row of failedRows || []) {
-    waivers.push(row?.failed ? row : { ...row, failed: true, transactionKind: 'w' })
+  const losers = []
+  const seen = new Set()
+  for (const c of claims || []) {
+    if (Number(c?.gameweek) !== gw || Number(c?.element_in) !== elementIn) continue
+    if (Number(c?.winnerEntry) !== winner) continue
+    const entry = Number(c.entry)
+    if (!Number.isFinite(entry) || entry === winner || seen.has(entry)) continue
+    seen.add(entry)
+    const teamName = String(c.teamName || '').trim() || `Team ${entry}`
+    const shortName = firstWord(teamName) || teamName
+    const leagueEntryId = Number(c.leagueEntryId)
+    losers.push({
+      entry,
+      leagueEntryId: Number.isFinite(leagueEntryId) ? leagueEntryId : null,
+      teamName,
+      shortName,
+    })
   }
-  waivers.sort(compareWireOrder)
-  rest.sort(compareWireOrder)
-  return [...waivers, ...rest]
+  return losers
 }
 
 /**
