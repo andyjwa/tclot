@@ -562,16 +562,17 @@ button.player-history-name-btn.waivers-player__name {
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  font-size: 13px;
+  width: 11px;
+  height: 11px;
+  font-size: 8px;
   line-height: 1;
 }
 .waivers-fail-mark--solid {
-  font-size: 15px;
   opacity: 1;
 }
 .waivers-losers {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 6px;
   min-width: 0;
 }
@@ -906,6 +907,9 @@ button.player-history-name-btn.waivers-player__name {
   min-width: 0;
 }
 .waivers-share__fail {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
   flex: 0 0 auto;
   margin-left: 2px;
   font-size: 9px;
@@ -913,6 +917,11 @@ button.player-history-name-btn.waivers-player__name {
   line-height: 1;
   color: var(--text-muted);
   white-space: nowrap;
+}
+.waivers-share__fail .waivers-fail-mark {
+  width: 9px;
+  height: 9px;
+  font-size: 7px;
 }
 .waivers-share__owner-abbr {
   flex: 0 0 3ch;
