@@ -8,7 +8,8 @@
  * This is display-only. Waiver stats and totals stay on accepted swaps.
  */
 import { fplElementWebName } from './fplElementNames.js'
-import { firstWord } from './teamNameUtils.js'
+
+const POS_BY_TYPE = { 1: 'GKP', 2: 'DEF', 3: 'MID', 4: 'FWD' }
 
 function txTime(t) {
   const n = Date.parse(t?.added ?? '')
@@ -116,6 +117,7 @@ export function failedWaiverClaimsFromTransactions(transactions) {
     const gw = Number(t.event)
     const elementIn = Number(t.element_in)
     const entry = Number(t.entry)
+    const elementOutRaw = Number(t.element_out)
     const winner = winners.get(`${gw}:${elementIn}`)
     const winnerEntry = winner != null ? Number(winner.entry) : null
     out.push({
@@ -123,9 +125,13 @@ export function failedWaiverClaimsFromTransactions(transactions) {
       entry,
       gameweek: gw,
       element_in: elementIn,
+      element_out:
+        Number.isFinite(elementOutRaw) && elementOutRaw > 0 ? elementOutRaw : null,
       result: t.result,
       added: t.added ?? null,
       waiverWireIndex: wireIndex(t),
+      transactionKind: 'w',
+      failed: true,
       // A manager's own accepted claim of the same player is not "who won him".
       winnerEntry:
         winnerEntry != null && Number.isFinite(winnerEntry) && winnerEntry !== entry
@@ -164,18 +170,39 @@ export function decorateFailedWaiverClaims(
   const byEntry = indexLeagueEntries(leagueEntries)
   const elemById = new Map((elements || []).map((e) => [Number(e.id), e]))
   const teamById = new Map((plTeams || []).map((t) => [Number(t.id), t]))
+  const badge = (plTeam) =>
+    plTeam?.code != null
+      ? `https://resources.premierleague.com/premierleague/badges/50/t${plTeam.code}.png`
+      : null
   return (claims || []).map((c) => {
     const manager = byEntry.get(Number(c.entry))
     const el = elemById.get(Number(c.element_in))
     const pl = el ? teamById.get(Number(el.team)) : null
+    const outEl = c.element_out != null ? elemById.get(Number(c.element_out)) : null
+    const outPl = outEl ? teamById.get(Number(outEl.team)) : null
     const winner = c.winnerEntry != null ? byEntry.get(Number(c.winnerEntry)) : null
+    const pickedName = fplElementWebName(el, c.element_in)
+    const droppedName =
+      c.element_out == null
+        ? '—'
+        : fplElementWebName(outEl, c.element_out)
     return {
       ...c,
+      transactionKind: 'w',
+      failed: true,
       leagueEntryId: manager?.id != null ? Number(manager.id) : null,
       teamName: String(manager?.entry_name ?? '').trim() || `Team ${c.entry}`,
-      playerName: fplElementWebName(el, c.element_in),
+      playerName: pickedName,
+      pickedName,
+      droppedName,
       playerWebName: el?.web_name ?? null,
       playerTeamShort: pl?.short_name ?? null,
+      pickedTeamShort: pl?.short_name ?? '—',
+      droppedTeamShort: outPl?.short_name ?? '—',
+      pickedPos: POS_BY_TYPE[el?.element_type] ?? null,
+      droppedPos: POS_BY_TYPE[outEl?.element_type] ?? null,
+      pickedBadgeUrl: badge(pl),
+      droppedBadgeUrl: badge(outPl),
       winnerLeagueEntryId: winner?.id != null ? Number(winner.id) : null,
       winnerTeamName:
         c.winnerEntry == null
@@ -225,47 +252,65 @@ export function selectFailedWaiverClaims(claims, { gameweek, entry } = {}) {
   })
 }
 
-/**
- * Managers who failed to claim the player this successful waiver brought in.
- * Wire order, each manager once. Empty for free agency, for a player nobody
- * else won on waivers, and when this row is not that win.
- *
- * @param {object[] | null | undefined} claims decorated failed claims
- * @param {{ transactionKind?: string, gameweek?: number, element_in?: number, entry?: number } | null | undefined} move
- * @returns {Array<{ entry: number, leagueEntryId: number | null, teamName: string, shortName: string }>}
- */
-export function failedBiddersForMove(claims, move) {
-  if (!move || move.transactionKind !== 'w') return []
-  const gw = Number(move.gameweek)
-  const elementIn = Number(move.element_in)
-  const winner = Number(move.entry)
-  if (!Number.isFinite(gw) || !Number.isFinite(elementIn) || !Number.isFinite(winner)) {
-    return []
-  }
-  const bidders = []
-  const seen = new Set()
-  for (const c of claims || []) {
-    if (Number(c?.gameweek) !== gw || Number(c?.element_in) !== elementIn) continue
-    if (Number(c?.winnerEntry) !== winner) continue
-    const entry = Number(c.entry)
-    if (!Number.isFinite(entry) || entry === winner || seen.has(entry)) continue
-    seen.add(entry)
-    const teamName = String(c.teamName || '').trim() || `Team ${entry}`
-    const shortName = firstWord(teamName) || teamName
-    const leagueEntryId = Number(c.leagueEntryId)
-    bidders.push({
-      entry,
-      leagueEntryId: Number.isFinite(leagueEntryId) ? leagueEntryId : null,
-      teamName,
-      shortName,
-    })
-  }
-  return bidders
+function wireSortValue(row) {
+  const idx = Number(row?.waiverWireIndex)
+  if (Number.isFinite(idx)) return idx
+  const order = Number(row?.waiverProcessOrder)
+  if (Number.isFinite(order)) return order
+  return null
 }
 
-/** @param {string | null | undefined} search `location.search` */
-export function failedBidStyle(search) {
-  const value = new URLSearchParams(search || '').get('failedStyle')
-  if (value === 'crests' || value === 'pill') return value
-  return null
+/** Waiver wire order: index (or successful run rank), then time, then id. */
+function compareWireOrder(a, b) {
+  const ia = wireSortValue(a)
+  const ib = wireSortValue(b)
+  if (ia != null && ib != null && ia !== ib) return ia - ib
+  if (ia != null && ib == null) return -1
+  if (ia == null && ib != null) return 1
+  const ta = a?.added ? Date.parse(a.added) : 0
+  const tb = b?.added ? Date.parse(b.added) : 0
+  if (ta !== tb) return ta - tb
+  return (Number(a?.transactionId) || 0) - (Number(b?.transactionId) || 0)
+}
+
+/**
+ * Successful swaps with failed waiver claims slotted in by wire index.
+ * Free-agency rows stay after every waiver, successful or not.
+ *
+ * @param {object[] | null | undefined} successRows
+ * @param {object[] | null | undefined} failedRows
+ */
+export function interleaveFailedWaiverRows(successRows, failedRows) {
+  const waivers = []
+  const rest = []
+  for (const row of successRows || []) {
+    if (row?.transactionKind === 'w') waivers.push(row)
+    else rest.push(row)
+  }
+  for (const row of failedRows || []) {
+    waivers.push(row?.failed ? row : { ...row, failed: true, transactionKind: 'w' })
+  }
+  waivers.sort(compareWireOrder)
+  rest.sort(compareWireOrder)
+  return [...waivers, ...rest]
+}
+
+/**
+ * Failed-claim counts for one gameweek, keyed by FPL entry id.
+ *
+ * @param {object[] | null | undefined} claims
+ * @param {number | string | null | undefined} gameweek
+ * @returns {Map<number, number>}
+ */
+export function failedClaimCountByEntry(claims, gameweek) {
+  const gw = Number(gameweek)
+  const counts = new Map()
+  if (!Number.isFinite(gw)) return counts
+  for (const c of claims || []) {
+    if (Number(c?.gameweek) !== gw) continue
+    const entry = Number(c?.entry)
+    if (!Number.isFinite(entry)) continue
+    counts.set(entry, (counts.get(entry) || 0) + 1)
+  }
+  return counts
 }

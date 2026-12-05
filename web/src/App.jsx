@@ -4144,6 +4144,7 @@ function App() {
                         leagueTitle={leagueTitle(seasonCatalog.current)}
                         teamLogoMap={teamLogoMap}
                         kitIndexByEntry={kitIndexByEntry}
+                        failedClaims={failedWaiverClaims}
                         showGwPicker={false}
                       />
                     }

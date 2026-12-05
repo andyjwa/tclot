@@ -522,12 +522,15 @@ button.player-history-name-btn.waivers-player__name {
 .waivers-swap--shared-pos {
   grid-template-columns: auto 1fr 1fr;
 }
-/* Failed-bid crests or pill sit on the existing row, after Out. */
-.waivers-swap--bids {
-  grid-template-columns: 1fr 1fr auto;
+/* By team: 👎 sits in front of a failed claim's in/out pair. */
+.waivers-swap--fail-mark {
+  grid-template-columns: auto 1fr 1fr;
 }
-.waivers-swap--shared-pos.waivers-swap--bids {
-  grid-template-columns: auto 1fr 1fr auto;
+.waivers-swap--shared-pos.waivers-swap--fail-mark {
+  grid-template-columns: auto auto 1fr 1fr;
+}
+.waivers-swap--failed {
+  opacity: 0.58;
 }
 .waivers-io {
   display: flex;
@@ -550,61 +553,27 @@ button.player-history-name-btn.waivers-player__name {
 }
 /* Swap rows use the compact player cell (11px name, 14px crest, 2px gap). */
 
-/* Failed bids share the swap row: faded crests, or a count that opens them. */
-.waivers-out-line {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
+/* Failed waiver: same row as a success, greyed, 👎 instead of the order pill. */
+.waivers-row--failed {
+  opacity: 0.55;
 }
-.waivers-out-line > .waivers-player {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.waivers-bid-crests {
+.waivers-fail-mark {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
-}
-.waivers-bid-crest {
-  display: inline-flex;
-  margin-left: -6px;
-  opacity: 0.4;
-  filter: grayscale(1);
-  line-height: 0;
-}
-.waivers-bid-crest:first-child {
-  margin-left: 0;
-}
-.waivers-bid-crests .team-avatar-frame--sm,
-.waivers-bid-crests .team-shirt--sm {
-  width: 16px;
-  height: 16px;
-}
-.waivers-bid-pill-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex: 0 0 auto;
-}
-.waivers-bid-pill {
-  display: inline-flex;
-  align-items: center;
-  height: 16px;
-  padding: 0 5px;
-  border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text-muted) 16%, transparent);
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 13px;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
 }
-.waivers-bid-pill:hover {
-  color: var(--text);
+.waivers-glance__row--static {
+  cursor: default;
+}
+.waivers-glance__item--failed {
+  opacity: 0.62;
+}
+.waivers-glance__moves--tight {
+  padding-top: 0;
+  padding-bottom: 6px;
 }
 
 /* ── Section 3 · first-picks table (fixed-height scroller) ── */
@@ -883,6 +852,15 @@ button.player-history-name-btn.waivers-player__name {
   gap: 3px;
   justify-self: end;
   min-width: 0;
+}
+.waivers-share__fail {
+  flex: 0 0 auto;
+  margin-left: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 .waivers-share__owner-abbr {
   flex: 0 0 3ch;

@@ -2,9 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   decorateFailedWaiverClaims,
-  failedBidStyle,
-  failedBiddersForMove,
+  failedClaimCountByEntry,
   failedWaiverClaimsFromTransactions,
+  interleaveFailedWaiverRows,
   isFailedWaiverClaim,
   mergeFailedWaiverClaims,
   selectFailedWaiverClaims,
@@ -207,47 +207,32 @@ test('selectFailedWaiverClaims filters by gameweek and entry', () => {
   ])
 })
 
-const gw14Attempts = [
-  { gameweek: 14, element_in: 50, entry: 1, winnerEntry: 9, leagueEntryId: 11, teamName: 'Mordor S.F.G', waiverWireIndex: 3 },
-  { gameweek: 14, element_in: 50, entry: 2, winnerEntry: 9, leagueEntryId: 22, teamName: 'Brampton Balrogs', waiverWireIndex: 4 },
-  { gameweek: 14, element_in: 50, entry: 2, winnerEntry: 9, leagueEntryId: 22, teamName: 'Brampton Balrogs', waiverWireIndex: 8 },
-  { gameweek: 14, element_in: 50, entry: 9, winnerEntry: null, teamName: 'Toronto Gimli', waiverWireIndex: 1 },
-  { gameweek: 14, element_in: 77, entry: 3, winnerEntry: null, teamName: 'Seoul Shire', waiverWireIndex: 2 },
-  { gameweek: 13, element_in: 50, entry: 4, winnerEntry: 9, teamName: 'Hackney Rohirrim', waiverWireIndex: 1 },
-]
-
-const winningMove = {
-  transactionKind: 'w',
-  gameweek: 14,
-  element_in: 50,
-  entry: 9,
-}
-
-test('failedBiddersForMove lists who missed the player this waiver won', () => {
-  assert.deepEqual(failedBiddersForMove(gw14Attempts, winningMove), [
-    { entry: 1, leagueEntryId: 11, teamName: 'Mordor S.F.G', shortName: 'MSFG' },
-    { entry: 2, leagueEntryId: 22, teamName: 'Brampton Balrogs', shortName: 'Balrogs' },
-  ])
-})
-
-test('failedBiddersForMove is empty when nobody else won him, or the row is not a waiver', () => {
+test('interleaveFailedWaiverRows slots failures into wire order, FA last', () => {
+  const success = [
+    { transactionId: 1, transactionKind: 'w', waiverWireIndex: 1, waiverProcessOrder: 1, added: '2026-09-01T00:00:01Z' },
+    { transactionId: 3, transactionKind: 'w', waiverWireIndex: 5, waiverProcessOrder: 2, added: '2026-09-01T00:00:03Z' },
+    { transactionId: 4, transactionKind: 'f', waiverWireIndex: null, added: '2026-09-01T00:00:04Z' },
+  ]
+  const failed = [
+    { transactionId: 2, transactionKind: 'w', failed: true, waiverWireIndex: 3, added: '2026-09-01T00:00:02Z' },
+  ]
   assert.deepEqual(
-    failedBiddersForMove(gw14Attempts, {
-      transactionKind: 'w',
-      gameweek: 14,
-      element_in: 77,
-      entry: 8,
-    }),
-    [],
+    interleaveFailedWaiverRows(success, failed).map((r) => r.transactionId),
+    [1, 2, 3, 4],
   )
-  assert.deepEqual(failedBiddersForMove(gw14Attempts, { ...winningMove, transactionKind: 'f' }), [])
-  assert.deepEqual(failedBiddersForMove(gw14Attempts, { ...winningMove, gameweek: 12 }), [])
-  assert.deepEqual(failedBiddersForMove(null, winningMove), [])
+  assert.equal(interleaveFailedWaiverRows([], failed)[0].failed, true)
 })
 
-test('failedBidStyle reads the temporary comparison param', () => {
-  assert.equal(failedBidStyle('?failedStyle=crests'), 'crests')
-  assert.equal(failedBidStyle('?season=2025-26&failedStyle=pill'), 'pill')
-  assert.equal(failedBidStyle('?failedStyle=ahead'), null)
-  assert.equal(failedBidStyle(''), null)
+test('failedClaimCountByEntry counts one gameweek', () => {
+  const claims = [
+    { gameweek: 14, entry: 1 },
+    { gameweek: 14, entry: 1 },
+    { gameweek: 14, entry: 2 },
+    { gameweek: 13, entry: 1 },
+  ]
+  const counts = failedClaimCountByEntry(claims, '14')
+  assert.equal(counts.get(1), 2)
+  assert.equal(counts.get(2), 1)
+  assert.equal(counts.has(3), false)
+  assert.equal(failedClaimCountByEntry(claims, null).size, 0)
 })
