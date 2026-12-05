@@ -102,7 +102,8 @@ function ShareOwner({ row, teamLogoMap, kitIndexByEntry, failedCount = 0 }) {
       <span className="waivers-share__owner-abbr">{abbr}</span>
       {failedCount > 0 ? (
         <span className="waivers-share__fail" title={`${failedCount} failed claim${failedCount === 1 ? '' : 's'}`}>
-          👎 {failedCount}
+          <span className="waivers-fail-mark" aria-hidden="true">👎</span>
+          {failedCount}
         </span>
       ) : null}
     </span>
