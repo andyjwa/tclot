@@ -1,6 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { fplElementWebName } from './fplElementNames.js';
 import {
+  decorateFailedWaiverClaims,
+  failedWaiverClaimsFromTransactions,
+} from './failedWaiverClaims.js';
+import {
   applyLeagueResults,
   compareH2hStandingsKeys,
   finishedEventIdsFromEvents,
@@ -1127,6 +1131,17 @@ function processLeagueData(raw, extras = {}) {
     teamById
   );
 
+  // Display-only. Pickup totals, most-waivered, and drops-gw rows stay
+  // successful swaps (result === 'a').
+  const failedWaiverClaims = decorateFailedWaiverClaims(
+    failedWaiverClaimsFromTransactions(extras.transactions?.transactions),
+    {
+      leagueEntries,
+      elements: extras.fplMini?.elements,
+      plTeams: extras.fplMini?.teams,
+    },
+  );
+
   return {
     league: details.league,
     /** League members with current-season club names overlaid when known. */
@@ -1152,6 +1167,7 @@ function processLeagueData(raw, extras = {}) {
     gwWeeksAtLast,
     mostWaiveredPlayers,
     waiverOutGwRows,
+    failedWaiverClaims,
     firstWaiverOrderPicks,
     waiverOutPointsByTeam,
     waiverInTenureTopRows,

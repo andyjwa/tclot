@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { TeamAvatar } from './TeamAvatar'
 import { PlayerKit } from './PlayerKit.jsx'
 import { ClickablePlayerName } from './PlayerHistoryContext.jsx'
@@ -7,6 +7,10 @@ import { gameWeekShortLabel } from './gwLabel.js'
 import { firstWord, standingsMobileTeamName } from './teamNameUtils.js'
 import { useMobileLayout, useMobileNarrowViewport } from './usePortraitMobile.js'
 import { flattenWaiverGroups, sortMovesWaiverThenFa } from './waiverMovesSort.js'
+import {
+  failedLosersForWaiver,
+  selectFailedWaiverClaims,
+} from './failedWaiverClaims.js'
 import './WaiversPanel.css'
 
 /* =================================================================== */
@@ -78,11 +82,60 @@ function WvPlayerCell({ element, name, badgeUrl, teamShort, pos, dir }) {
   )
 }
 
-/** In/out pair. A shared position is one chip before the in-arrow. */
-function WaiverSwapRow({ move }) {
-  const shared = sharedSwapPos(move.pickedPos, move.droppedPos)
+function FailedClaimMark({ solid = false }) {
   return (
-    <div className={'waivers-swap' + (shared ? ' waivers-swap--shared-pos' : '')}>
+    <span
+      className={'waivers-fail-mark' + (solid ? ' waivers-fail-mark--solid' : '')}
+      title="Failed claim"
+      aria-hidden={solid ? 'true' : undefined}
+      aria-label={solid ? undefined : 'Failed claim'}
+    >
+      👎
+    </span>
+  )
+}
+
+/** One slim line under a winning waiver: 👎 then each losing team's crest and short name. */
+function FailedLosersLine({ losers, teamLogoMap, kitIndexByEntry }) {
+  if (!losers?.length) return null
+  const label = losers.map((l) => l.shortName).join(', ')
+  return (
+    <div className="waivers-losers" aria-label={`Failed claims: ${label}`}>
+      <FailedClaimMark solid />
+      <span className="waivers-losers__list">
+        {losers.map((l) => (
+          <span className="waivers-losers__team" key={l.entry} title={l.teamName}>
+            <TeamAvatar
+              entryId={l.leagueEntryId ?? l.entry}
+              name={l.teamName}
+              size="sm"
+              logoMap={teamLogoMap}
+              kitIndexByEntry={kitIndexByEntry}
+            />
+            <span className="waivers-losers__name">{l.shortName}</span>
+          </span>
+        ))}
+      </span>
+    </div>
+  )
+}
+
+/** In/out pair. A shared position is one chip before the in-arrow.
+ *  `showFailMark` puts 👎 on the row (By team, which has no order column). */
+function WaiverSwapRow({ move, showFailMark = false }) {
+  const shared = sharedSwapPos(move.pickedPos, move.droppedPos)
+  const failed = Boolean(move?.failed)
+  const mark = failed && showFailMark
+  return (
+    <div
+      className={
+        'waivers-swap' +
+        (shared ? ' waivers-swap--shared-pos' : '') +
+        (failed ? ' waivers-swap--failed' : '') +
+        (mark ? ' waivers-swap--fail-mark' : '')
+      }
+    >
+      {mark ? <FailedClaimMark /> : null}
       {shared ? <WvPosChip pos={shared} /> : null}
       <WvPlayerCell
         element={move.element_in}
@@ -112,6 +165,7 @@ const moveOrderKey = (m) =>
 /** `#` cell — league-wide waiver order (Live Scores glass pill), or an
  *  inline FA tag for free agency. Mirrors the mobile All Swaps header. */
 function WvOrderCell({ move }) {
+  if (move?.failed) return <FailedClaimMark />
   return move.waiverProcessOrder != null &&
     Number.isFinite(Number(move.waiverProcessOrder)) ? (
     <span className="waivers-order tabular">{move.waiverProcessOrder}</span>
@@ -156,6 +210,7 @@ function WeeklyWaiversTable({
   gwPill,
   summaryView,
   gwAll,
+  failedClaims,
 }) {
   const [group, setGroup] = useState('flat')
 
@@ -220,6 +275,7 @@ function WeeklyWaiversTable({
               kitIndexByEntry={kitIndexByEntry}
               defaultExpanded
               byGameweek
+              failedClaims={failedClaims}
             />
           ) : (
             <p className="muted muted--tight">No waiver or free-agency activity.</p>
@@ -231,6 +287,7 @@ function WeeklyWaiversTable({
             teamLogoMap={teamLogoMap}
             kitIndexByEntry={kitIndexByEntry}
             defaultExpanded
+            failedClaims={failedClaims}
           />
         )
       ) : (
@@ -253,8 +310,10 @@ function WeeklyWaiversTable({
             <tbody>
               {flatRows.map((r) => {
                 const shared = sharedSwapPos(r.pickedPos, r.droppedPos)
+                const losers = failedLosersForWaiver(failedClaims, r)
                 return (
-                <tr key={r.transactionId}>
+                <Fragment key={r.transactionId}>
+                <tr className={losers.length ? 'waivers-row--has-losers' : undefined}>
                   <td className="waivers-table__num tabular">
                     <WvOrderCell move={r} />
                   </td>
@@ -296,6 +355,19 @@ function WeeklyWaiversTable({
                     />
                   </td>
                 </tr>
+                {losers.length ? (
+                  <tr className="waivers-losers-row">
+                    <td className="waivers-table__num" />
+                    <td colSpan={3}>
+                      <FailedLosersLine
+                        losers={losers}
+                        teamLogoMap={teamLogoMap}
+                        kitIndexByEntry={kitIndexByEntry}
+                      />
+                    </td>
+                  </tr>
+                ) : null}
+                </Fragment>
                 )
               })}
             </tbody>
@@ -307,7 +379,12 @@ function WeeklyWaiversTable({
 }
 
 /** Mobile · All Swaps — every successful pick in league waiver order, cards expanded. */
-function WeeklyWaiversAllSwaps({ groups, teamLogoMap, kitIndexByEntry }) {
+function WeeklyWaiversAllSwaps({
+  groups,
+  teamLogoMap,
+  kitIndexByEntry,
+  failedClaims,
+}) {
   const rows = useMemo(() => {
     const flat = flattenWaiverGroups(groups)
     return [...flat].sort(sortMovesWaiverThenFa)
@@ -332,6 +409,7 @@ function WeeklyWaiversAllSwaps({ groups, teamLogoMap, kitIndexByEntry }) {
           m.waiverProcessOrder != null && Number.isFinite(Number(m.waiverProcessOrder))
             ? Number(m.waiverProcessOrder)
             : null
+        const losers = failedLosersForWaiver(failedClaims, m)
         return (
           <li className="waivers-glance__item" key={id}>
             <button
@@ -373,6 +451,11 @@ function WeeklyWaiversAllSwaps({ groups, teamLogoMap, kitIndexByEntry }) {
             {isOpen ? (
               <div className="waivers-glance__moves">
                 <WaiverSwapRow move={m} />
+                <FailedLosersLine
+                  losers={losers}
+                  teamLogoMap={teamLogoMap}
+                  kitIndexByEntry={kitIndexByEntry}
+                />
               </div>
             ) : null}
           </li>
@@ -382,13 +465,25 @@ function WeeklyWaiversAllSwaps({ groups, teamLogoMap, kitIndexByEntry }) {
   )
 }
 
-function WaiverSwapList({ moves }) {
-  return (moves || []).map((m) => <WaiverSwapRow key={m.transactionId} move={m} />)
+function WaiverSwapList({ moves, failedClaims, entry, gameweek }) {
+  const gw = gameweek ?? (moves || []).find((m) => m.gameweek != null)?.gameweek
+  const who = entry ?? (moves || []).find((m) => m.entry != null)?.entry
+  const failed = selectFailedWaiverClaims(failedClaims, { gameweek: gw, entry: who })
+  return (
+    <>
+      {(moves || []).map((m) => (
+        <WaiverSwapRow key={m.transactionId} move={m} />
+      ))}
+      {failed.map((m) => (
+        <WaiverSwapRow key={m.transactionId} move={m} showFailMark />
+      ))}
+    </>
+  )
 }
 
 /** One team's season, newest gameweek first. Sections start open so the
  *  team reads as one list with GW headings, and a tap collapses a week. */
-function WeeklyWaiverGameweeks({ gameweeks }) {
+function WeeklyWaiverGameweeks({ gameweeks, failedClaims, entry }) {
   const [closedGw, setClosedGw] = useState(() => new Set())
   const toggle = (gw) =>
     setClosedGw((prev) => {
@@ -424,7 +519,12 @@ function WeeklyWaiverGameweeks({ gameweeks }) {
             </button>
             {isOpen ? (
               <div className="waivers-weekly-gw__moves">
-                <WaiverSwapList moves={section.moves} />
+                <WaiverSwapList
+                  moves={section.moves}
+                  failedClaims={failedClaims}
+                  entry={entry}
+                  gameweek={section.gw}
+                />
               </div>
             ) : null}
           </div>
@@ -445,6 +545,7 @@ function WeeklyWaiversTiles({
   kitIndexByEntry,
   defaultExpanded = false,
   byGameweek = false,
+  failedClaims,
 }) {
   const [open, setOpen] = useState(() => new Set())
   const [closed, setClosed] = useState(() => new Set())
@@ -508,10 +609,18 @@ function WeeklyWaiversTiles({
             </button>
             {isOpen ? (
               byGameweek ? (
-                <WeeklyWaiverGameweeks gameweeks={g.gameweeks} />
+                <WeeklyWaiverGameweeks
+                  gameweeks={g.gameweeks}
+                  failedClaims={failedClaims}
+                  entry={g.entry}
+                />
               ) : (
                 <div className="waivers-weekly-tile__moves">
-                  <WaiverSwapList moves={g.moves} />
+                  <WaiverSwapList
+                    moves={g.moves}
+                    failedClaims={failedClaims}
+                    entry={g.entry}
+                  />
                 </div>
               )
             ) : null}
@@ -535,6 +644,7 @@ function WeeklyWaiversTiles({
 export function WeeklyWaivers({
   groups,
   allGroups,
+  failedClaims,
   teamLogoMap,
   kitIndexByEntry,
   emptyMessage,
@@ -607,6 +717,7 @@ export function WeeklyWaivers({
               kitIndexByEntry={kitIndexByEntry}
               defaultExpanded={!isPhoneNarrow}
               byGameweek
+              failedClaims={failedClaims}
             />
           ) : (
             <p className="muted muted--tight">No waiver or free-agency activity.</p>
@@ -618,6 +729,7 @@ export function WeeklyWaivers({
             groups={groups}
             teamLogoMap={teamLogoMap}
             kitIndexByEntry={kitIndexByEntry}
+            failedClaims={failedClaims}
           />
         ) : (
           <WeeklyWaiversTiles
@@ -626,6 +738,7 @@ export function WeeklyWaivers({
             teamLogoMap={teamLogoMap}
             kitIndexByEntry={kitIndexByEntry}
             defaultExpanded={!isPhoneNarrow}
+            failedClaims={failedClaims}
           />
         )}
       </div>
@@ -655,6 +768,7 @@ export function WeeklyWaivers({
       gwPill={gwPill}
       summaryView={summaryView}
       gwAll={gwAll}
+      failedClaims={failedClaims}
     />
   )
 }

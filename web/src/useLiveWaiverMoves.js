@@ -2,6 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { draftResourceUrl } from './fplDraftUrl.js'
 import { bustFplLiveCache, fetchFplJsonCached } from './fplFetchCache.js'
 import {
+  decorateFailedWaiverClaims,
+  failedWaiverClaimsFromTransactions,
+} from './failedWaiverClaims.js'
+import {
   LIVE_WAIVER_POLL_FAST_MS,
   LIVE_WAIVER_POLL_SLOW_MS,
   decorateWaiverSwapRows,
@@ -37,6 +41,7 @@ export function useLiveWaiverMoves({
   })
 
   const [rows, setRows] = useState([])
+  const [failedClaims, setFailedClaims] = useState([])
   const [status, setStatus] = useState(/** @type {'off' | 'loading' | 'ready' | 'error'} */ ('off'))
   const [error, setError] = useState(/** @type {string | null} */ (null))
   const leagueEntriesRef = useRef(leagueEntries)
@@ -55,13 +60,19 @@ export function useLiveWaiverMoves({
           label: 'draft bootstrap-static',
         }).catch(() => null),
       ])
-      const raw = waiverOutRowsFromTransactions(txPayload?.transactions)
-      const decorated = decorateWaiverSwapRows(raw, {
+      const ctx = {
         leagueEntries: leagueEntriesRef.current,
         elements: boot?.elements,
         plTeams: boot?.teams,
-      })
+      }
+      const raw = waiverOutRowsFromTransactions(txPayload?.transactions)
+      const decorated = decorateWaiverSwapRows(raw, ctx)
+      const failed = decorateFailedWaiverClaims(
+        failedWaiverClaimsFromTransactions(txPayload?.transactions),
+        ctx,
+      )
       setRows(decorated)
+      setFailedClaims(failed)
       setError(null)
       setStatus('ready')
     } catch (e) {
@@ -73,6 +84,7 @@ export function useLiveWaiverMoves({
   useEffect(() => {
     if (!enabled) {
       setRows([])
+      setFailedClaims([])
       setStatus('off')
       setError(null)
       return undefined
@@ -112,9 +124,10 @@ export function useLiveWaiverMoves({
       status: enabled && status === 'off' ? 'loading' : status,
       error,
       rows,
+      failedClaims,
       hasTargetMoves,
       refetch,
     }),
-    [enabled, status, error, rows, hasTargetMoves, refetch],
+    [enabled, status, error, rows, failedClaims, hasTargetMoves, refetch],
   )
 }
