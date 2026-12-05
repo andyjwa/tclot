@@ -60,11 +60,27 @@ import {
   liveGwOutcomeDot,
   projectedH2HPoints,
 } from './liveScoresDerivations.js';
+import { ScoreboardHeader, ScoreboardRow } from './LiveScoresScoreboard.jsx';
+import './LiveScoresCardStyles.css';
 import {
   readTclotViewState,
   patchTclotViewState,
   fixtureIndexFromViewState,
 } from './tclotViewState.js';
+
+/** Temporary scoreboard mockups. `?cardStyle=e|f` only. */
+const LIVE_SCORES_CARD_STYLES = new Set(['e', 'f']);
+
+function liveScoresCardStyle() {
+  if (typeof window === 'undefined') return '';
+  try {
+    const id = new URLSearchParams(window.location.search).get('cardStyle');
+    const key = id ? id.toLowerCase() : '';
+    return LIVE_SCORES_CARD_STYLES.has(key) ? key : '';
+  } catch {
+    return '';
+  }
+}
 
 /**
  * Live H2H win probabilities for one fixture from the forecast blend — the
@@ -1140,6 +1156,7 @@ export function LiveScores({
   );
 
   const useFixtureLayout = gwMatches.length > 0;
+  const cardStyle = liveScoresCardStyle();
 
   const liveSectionLabel = projectionsOnly ? 'Projections' : 'Live gameweek';
 
@@ -1163,8 +1180,9 @@ export function LiveScores({
    * legacy full-width takeover, which the split replaces.
    */
   const desktopSplit =
-    !mobileNarrowViewport && useFixtureLayout && !projectionsOnly;
-  const pageOpen = !mobileNarrowViewport && !desktopSplit && cardDeckIndex != null;
+    !mobileNarrowViewport && useFixtureLayout && !projectionsOnly && !cardStyle;
+  const pageOpen =
+    !mobileNarrowViewport && !desktopSplit && !cardStyle && cardDeckIndex != null;
 
   /**
    * List scroll position captured when the fixture page opens, so Back
@@ -1299,9 +1317,12 @@ export function LiveScores({
       return
     }
     // Desktop opens on the first matchup so the detail panel is never empty.
-    // Phones stay on the list until a row is tapped.
-    if (!mobileNarrowViewport && useFixtureLayout && !projectionsOnly) setCardDeckIndex(0)
-  }, [cardFixtures, gameweek, mobileNarrowViewport, useFixtureLayout, projectionsOnly])
+    // Phones stay on the list until a row is tapped. A card-style mockup
+    // stays on the list at every width.
+    if (!cardStyle && !mobileNarrowViewport && useFixtureLayout && !projectionsOnly) {
+      setCardDeckIndex(0)
+    }
+  }, [cardFixtures, gameweek, mobileNarrowViewport, useFixtureLayout, projectionsOnly, cardStyle])
 
   useEffect(() => {
     if (cardDeckIndex != null) {
@@ -1526,7 +1547,10 @@ export function LiveScores({
       ) : null}
       {useFixtureLayout ? (
         <section
-          className="tile tile--compact live-banner-group-tile"
+          className={
+            'tile tile--compact live-banner-group-tile' +
+            (cardStyle ? ` live-banner-group-tile--style-${cardStyle}` : '')
+          }
           aria-label={`Gameweek ${gameweek} head-to-head fixtures`}
         >
           <div className="tile-head-row tile-head-row--tight live-banner-group__head">
@@ -1535,7 +1559,10 @@ export function LiveScores({
               Live Scores
             </h2>
           </div>
-          <div className="live-banner-group__list">
+          <div className={cardStyle ? `sb sb--${cardStyle}` : 'live-banner-group__list'}>
+            {cardStyle ? (
+              <ScoreboardHeader gameweek={gameweek} count={gwMatches.length} />
+            ) : null}
             {gwMatches.map((m, fixtureIndex) => {
               const homeId = Number(m.league_entry_1);
               const awayId = Number(m.league_entry_2);
@@ -1616,6 +1643,37 @@ export function LiveScores({
                     awayDisplayName,
                   )
                 : null;
+
+              if (cardStyle) {
+                return (
+                  <ScoreboardRow
+                    key={fixtureKey}
+                    variant={cardStyle}
+                    homeId={homeId}
+                    awayId={awayId}
+                    homeName={homeName}
+                    awayName={awayName}
+                    homeDisplayName={homeDisplayName}
+                    awayDisplayName={awayDisplayName}
+                    homeLive={homeLive}
+                    awayLive={awayLive}
+                    homeRemaining={homeRemaining}
+                    awayRemaining={awayRemaining}
+                    liveRankByEntry={liveRankByEntry}
+                    teamLogoMap={teamLogoMap}
+                    kitIndexByEntry={kitIndexByEntry}
+                    homeSneak={homeSneak}
+                    awaySneak={awaySneak}
+                    homeMotty={homeMotty}
+                    awayMotty={awayMotty}
+                    homeHero={homeHero}
+                    awayHero={awayHero}
+                    homeVillain={homeVillain}
+                    awayVillain={awayVillain}
+                    onClick={() => openFixtureCard(fixtureIndex)}
+                  />
+                );
+              }
 
               return (
                 <MatchupScorecard
