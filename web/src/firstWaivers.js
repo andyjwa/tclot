@@ -79,20 +79,37 @@ export function firstWaiversForGameweek(rows, gw) {
 }
 
 /**
+ * Gameweeks that have at least one successful waiver, oldest first.
+ * Free agency and failed bids are ignored.
+ *
+ * @param {object[] | null | undefined} rows
+ * @returns {number[]}
+ */
+export function firstWaiverGameweeks(rows) {
+  const gws = new Set()
+  for (const row of rows || []) {
+    if (!row || row.failed || row.transactionKind !== 'w') continue
+    const gw = Number(row.gameweek)
+    if (Number.isFinite(gw) && gw >= 1) gws.add(gw)
+  }
+  return [...gws].sort((a, b) => a - b)
+}
+
+/** Latest gameweek with a successful waiver, or null when there are none. */
+export function latestFirstWaiverGameweek(rows) {
+  const gws = firstWaiverGameweeks(rows)
+  return gws.length ? gws[gws.length - 1] : null
+}
+
+/**
  * Every manager's first waiver, newest gameweek first. Within a week the
  * order is the league wire (the same run as the weekly list).
  *
  * @param {object[] | null | undefined} rows
  */
 export function firstWaiversNewestFirst(rows) {
-  const gws = new Set()
-  for (const row of rows || []) {
-    if (!row || row.failed || row.transactionKind !== 'w') continue
-    const gw = Number(row.gameweek)
-    if (Number.isFinite(gw)) gws.add(gw)
-  }
-  return [...gws]
-    .sort((a, b) => b - a)
+  return [...firstWaiverGameweeks(rows)]
+    .reverse()
     .flatMap((gw) => firstWaiversForGameweek(rows, gw))
 }
 

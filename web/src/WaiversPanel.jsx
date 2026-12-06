@@ -13,8 +13,9 @@ import {
 } from './failedWaiverClaims.js'
 import {
   firstWaiverDelta,
+  firstWaiverGameweeks,
   firstWaiverSeasonTotals,
-  firstWaiversNewestFirst,
+  firstWaiversForGameweek,
   formatSignedPoints,
 } from './firstWaivers.js'
 import './WaiversPanel.css'
@@ -877,7 +878,7 @@ export function WaiverTotalsToggle({
 
 const FIRST_PICKS_HINT = {
   slot: 'Who held waiver slot #1 each gameweek — newest first.',
-  all: 'Each manager’s first waiver — newest first.',
+  all: 'Each manager’s first waiver.',
   season: 'First-waiver +/− by team.',
 }
 
@@ -940,31 +941,58 @@ export function FirstWaiverPicks({
   emptyMessage,
 }) {
   const [view, setView] = useState('slot')
-  const allRows = useMemo(() => firstWaiversNewestFirst(waiverRows), [waiverRows])
+  const [pickedGw, setPickedGw] = useState(null)
+  const gwOptions = useMemo(() => firstWaiverGameweeks(waiverRows), [waiverRows])
+  const selectedGw = gwOptions.includes(Number(pickedGw))
+    ? Number(pickedGw)
+    : gwOptions.length
+      ? gwOptions[gwOptions.length - 1]
+      : null
+  const allRows = useMemo(
+    () => (selectedGw == null ? [] : firstWaiversForGameweek(waiverRows, selectedGw)),
+    [waiverRows, selectedGw],
+  )
   const season = useMemo(() => firstWaiverSeasonTotals(waiverRows), [waiverRows])
-  const hasRows = rows.length > 0 || allRows.length > 0 || season.length > 0
+  const hasRows = rows.length > 0 || gwOptions.length > 0 || season.length > 0
 
   return (
     <>
       <p className="tile-hint muted tile-hint--tight">{FIRST_PICKS_HINT[view]}</p>
       {hasRows ? (
-        <div className="waivers-toggle" role="tablist" aria-label="First waiver picks">
-          {[
-            { v: 'slot', label: '1st Waiver' },
-            { v: 'all', label: 'All teams' },
-            { v: 'season', label: 'Season' },
-          ].map((opt) => (
-            <button
-              key={opt.v}
-              type="button"
-              role="tab"
-              aria-selected={view === opt.v}
-              className={'waivers-toggle__btn' + (view === opt.v ? ' is-active' : '')}
-              onClick={() => setView(opt.v)}
-            >
-              {opt.label}
-            </button>
-          ))}
+        <div className="waivers-first__bar">
+          <div className="waivers-toggle" role="tablist" aria-label="First waiver picks">
+            {[
+              { v: 'slot', label: '1st Waiver' },
+              { v: 'all', label: 'All teams' },
+              { v: 'season', label: 'Season' },
+            ].map((opt) => (
+              <button
+                key={opt.v}
+                type="button"
+                role="tab"
+                aria-selected={view === opt.v}
+                className={'waivers-toggle__btn' + (view === opt.v ? ' is-active' : '')}
+                onClick={() => setView(opt.v)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          {view === 'all' && selectedGw != null ? (
+            <span className="waivers-first__gw">
+              <CompactSelectPill
+                ariaLabel="First waiver picks game week"
+                align="right"
+                isActive={false}
+                value={String(selectedGw)}
+                onChange={setPickedGw}
+                options={gwOptions.map((gw) => ({
+                  value: String(gw),
+                  label: gameWeekShortLabel(gw),
+                }))}
+              />
+            </span>
+          ) : null}
         </div>
       ) : null}
       {!hasRows ? (
@@ -1011,6 +1039,8 @@ export function FirstWaiverPicks({
                   ))}
                 </tbody>
               </table>
+            ) : view === 'all' && !allRows.length ? (
+              <p className="muted muted--tight">No successful waivers in GW {selectedGw}.</p>
             ) : (
               <table className="waivers-table waivers-first__table waivers-first__table--week">
                 <colgroup>

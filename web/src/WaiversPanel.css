@@ -630,6 +630,26 @@ button.player-history-name-btn.waivers-player__name {
 }
 
 /* ── Section 3 · first-picks table (fixed-height scroller) ── */
+.waivers-first__bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  min-width: 0;
+}
+.waivers-first__bar .waivers-toggle {
+  margin-bottom: 0;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.waivers-first__bar .waivers-toggle::-webkit-scrollbar { display: none; }
+.waivers-first__bar .waivers-toggle__btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.waivers-first__gw { margin-left: auto; flex: 0 0 auto; display: inline-flex; }
 .waivers-first { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
 /* Fixed height so the condensed view is a scroll box (all GWs scroll within). */
 .waivers-first__scroll { max-height: 22rem; overflow-y: auto; }

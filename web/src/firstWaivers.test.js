@@ -2,10 +2,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   firstWaiverDelta,
+  firstWaiverGameweeks,
   firstWaiverSeasonTotals,
   firstWaiversForGameweek,
   firstWaiversNewestFirst,
   formatSignedPoints,
+  latestFirstWaiverGameweek,
 } from './firstWaivers.js'
 
 function waiver(overrides) {
@@ -58,6 +60,19 @@ test('firstWaiverDelta is in minus out, and unknown when either side is missing'
   assert.equal(formatSignedPoints(-2), '-2')
   assert.equal(formatSignedPoints(0), '0')
   assert.equal(formatSignedPoints(null), '—')
+})
+
+test('first waiver gameweeks skip free agency and failed bids, latest is the max', () => {
+  const rows = [
+    waiver({ gameweek: 12, transactionId: 1 }),
+    waiver({ gameweek: 14, transactionId: 2 }),
+    waiver({ gameweek: 14, entry: 2, transactionId: 3 }),
+    waiver({ gameweek: 13, transactionKind: 'f', transactionId: 4 }),
+    waiver({ gameweek: 11, failed: true, transactionId: 5 }),
+  ]
+  assert.deepEqual(firstWaiverGameweeks(rows), [12, 14])
+  assert.equal(latestFirstWaiverGameweek(rows), 14)
+  assert.equal(latestFirstWaiverGameweek([]), null)
 })
 
 test('first waivers list newest gameweek first, wire order within the week', () => {
