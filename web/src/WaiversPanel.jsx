@@ -999,7 +999,7 @@ export function FirstWaiverPicks({
         <p className="muted muted--tight">{emptyMessage}</p>
       ) : (
         <div className="waivers-first">
-          <div className="waivers-first__scroll">
+          <div className={view === 'slot' ? 'waivers-first__scroll' : undefined}>
             {view === 'season' ? (
               <table className="waivers-table waivers-first__table waivers-first__table--season">
                 <colgroup>

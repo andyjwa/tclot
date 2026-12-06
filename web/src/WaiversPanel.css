@@ -651,7 +651,8 @@ button.player-history-name-btn.waivers-player__name {
 }
 .waivers-first__gw { margin-left: auto; flex: 0 0 auto; display: inline-flex; }
 .waivers-first { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
-/* Fixed height so the condensed view is a scroll box (all GWs scroll within). */
+/* 1st Waiver lists every gameweek, so that view scrolls inside a fixed height.
+   All teams and Season are one row per team and grow with the table. */
 .waivers-first__scroll { max-height: 22rem; overflow-y: auto; }
 .waivers-first .waivers-table { border: 0; }
 .waivers-first__table { table-layout: fixed; }
