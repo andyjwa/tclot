@@ -910,7 +910,7 @@ function FirstPickCrest({ row, teamLogoMap, kitIndexByEntry }) {
   )
 }
 
-function FirstPickPlayer({ row }) {
+function FirstPickPlayer({ row, dir }) {
   const pts = typeof row.pickedUpPlayerGwPoints === 'number' ? row.pickedUpPlayerGwPoints : '—'
   return (
     <>
@@ -921,6 +921,7 @@ function FirstPickPlayer({ row }) {
           badgeUrl={row.pickedBadgeUrl}
           teamShort={row.pickedTeamShort}
           pos={row.pickedPos}
+          dir={dir}
         />
       </td>
       <td className="waivers-table__num tabular">
@@ -942,6 +943,8 @@ export function FirstWaiverPicks({
 }) {
   const [view, setView] = useState('slot')
   const [pickedGw, setPickedGw] = useState(null)
+  const [openId, setOpenId] = useState(null)
+  const isMobile = useMobileLayout()
   const gwOptions = useMemo(() => firstWaiverGameweeks(waiverRows), [waiverRows])
   const selectedGw = gwOptions.includes(Number(pickedGw))
     ? Number(pickedGw)
@@ -999,7 +1002,7 @@ export function FirstWaiverPicks({
         <p className="muted muted--tight">{emptyMessage}</p>
       ) : (
         <div className="waivers-first">
-          <div className="waivers-first__scroll">
+          <div className={view === 'slot' ? 'waivers-first__scroll' : undefined}>
             {view === 'season' ? (
               <table className="waivers-table waivers-first__table waivers-first__table--season">
                 <colgroup>
@@ -1060,17 +1063,61 @@ export function FirstWaiverPicks({
                   </tr>
                 </thead>
                 <tbody>
-                  {(view === 'all' ? allRows : rows).map((r) => (
-                    <tr key={view === 'all' ? r.transactionId : r.gameweek}>
-                      <td className="waivers-table__num tabular fw-700">{r.gameweek}</td>
-                      <FirstPickCrest
-                        row={r}
-                        teamLogoMap={teamLogoMap}
-                        kitIndexByEntry={kitIndexByEntry}
-                      />
-                      <FirstPickPlayer row={r} />
-                    </tr>
-                  ))}
+                  {(view === 'all' ? allRows : rows).map((r) => {
+                    const expandable = isMobile && Boolean(r.droppedName)
+                    const open = expandable && openId === r.transactionId
+                    const toggle = (event) => {
+                      if (event.target.closest('button, a')) return
+                      setOpenId(open ? null : r.transactionId)
+                    }
+                    return (
+                      <Fragment key={view === 'all' ? r.transactionId : r.gameweek}>
+                        <tr
+                          className={
+                            open
+                              ? 'waivers-first__tap waivers-first__row--open'
+                              : expandable
+                                ? 'waivers-first__tap'
+                                : undefined
+                          }
+                          aria-expanded={expandable ? open : undefined}
+                          onClick={expandable ? toggle : undefined}
+                        >
+                          <td className="waivers-table__num tabular fw-700">{r.gameweek}</td>
+                          <FirstPickCrest
+                            row={r}
+                            teamLogoMap={teamLogoMap}
+                            kitIndexByEntry={kitIndexByEntry}
+                          />
+                          <FirstPickPlayer row={r} dir={open ? 'in' : undefined} />
+                        </tr>
+                        {open ? (
+                          <tr className="waivers-first__drop" onClick={toggle}>
+                            <td />
+                            <td />
+                            <td>
+                              <WvPlayerCell
+                                element={r.element_out}
+                                name={r.droppedName}
+                                badgeUrl={r.droppedBadgeUrl}
+                                teamShort={r.droppedTeamShort}
+                                pos={r.droppedPos}
+                                dir="out"
+                              />
+                            </td>
+                            <td className="waivers-table__num tabular">
+                              <span className="waivers-pts">
+                                {typeof r.droppedPlayerGwPoints === 'number'
+                                  ? r.droppedPlayerGwPoints
+                                  : '—'}
+                              </span>
+                            </td>
+                            <td />
+                          </tr>
+                        ) : null}
+                      </Fragment>
+                    )
+                  })}
                 </tbody>
               </table>
             )}

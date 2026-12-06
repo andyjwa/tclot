@@ -651,7 +651,8 @@ button.player-history-name-btn.waivers-player__name {
 }
 .waivers-first__gw { margin-left: auto; flex: 0 0 auto; display: inline-flex; }
 .waivers-first { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
-/* Fixed height so the condensed view is a scroll box (all GWs scroll within). */
+/* 1st Waiver lists every gameweek, so that view scrolls inside a fixed height.
+   All teams and Season are one row per team and grow with the table. */
 .waivers-first__scroll { max-height: 22rem; overflow-y: auto; }
 .waivers-first .waivers-table { border: 0; }
 .waivers-first__table { table-layout: fixed; }
@@ -676,6 +677,15 @@ button.player-history-name-btn.waivers-player__name {
 .waivers-first__delta--up { color: var(--data-positive); }
 .waivers-first__delta--down { color: var(--data-negative); }
 .waivers-first__delta.is-missing { color: var(--text-muted); font-weight: 600; }
+/* Mobile tap: the dropped player sits on the next line, same columns. */
+.waivers-first__tap { cursor: pointer; }
+.waivers-first__row--open td {
+  border-bottom: 0;
+  padding-bottom: 1px;
+}
+.waivers-first__drop td {
+  padding-top: 0;
+}
 /* Badge-only "First pick" column, centered above the crest. */
 .waivers-first__pick { text-align: center; }
 .waivers-first__pick .team-avatar,
