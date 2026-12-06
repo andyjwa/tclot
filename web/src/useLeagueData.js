@@ -239,6 +239,11 @@ function buildFirstWaiverOrderPicks(
         typeof dropRow?.pickedUpPlayerGwPoints === 'number'
           ? dropRow.pickedUpPlayerGwPoints
           : null,
+      element_out: dropRow?.element_out ?? null,
+      droppedName: dropRow?.droppedName ?? null,
+      droppedTeamShort: dropRow?.droppedTeamShort ?? null,
+      droppedPos: dropRow?.droppedPos ?? null,
+      droppedBadgeUrl: dropRow?.droppedBadgeUrl ?? null,
       droppedPlayerGwPoints:
         typeof dropRow?.droppedPlayerGwPoints === 'number'
           ? dropRow.droppedPlayerGwPoints
