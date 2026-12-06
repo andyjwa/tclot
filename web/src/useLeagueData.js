@@ -239,6 +239,10 @@ function buildFirstWaiverOrderPicks(
         typeof dropRow?.pickedUpPlayerGwPoints === 'number'
           ? dropRow.pickedUpPlayerGwPoints
           : null,
+      droppedPlayerGwPoints:
+        typeof dropRow?.droppedPlayerGwPoints === 'number'
+          ? dropRow.droppedPlayerGwPoints
+          : null,
     });
   }
 
@@ -982,6 +986,7 @@ function processLeagueData(raw, extras = {}) {
     return {
       ...row,
       teamName: teams[row.entry]?.entry_name ?? `Team ${row.entry}`,
+      leagueEntryId: teams[row.entry]?.id ?? row.entry,
       droppedName:
         fplElementWebName(dropEl, row.element_out) ??
         `Player #${row.element_out}`,

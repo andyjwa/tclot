@@ -133,6 +133,7 @@ test('decorateWaiverSwapRows — names from league entries + bootstrap', () => {
     ],
   })
   assert.equal(rows[0].teamName, 'Hackney Rohirrim')
+  assert.equal(rows[0].leagueEntryId, 42)
   assert.equal(rows[0].pickedName, 'Dorgu')
   assert.equal(rows[0].droppedName, 'Reijnders')
   assert.equal(rows[0].pickedPos, 'MID')

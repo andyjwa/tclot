@@ -630,6 +630,26 @@ button.player-history-name-btn.waivers-player__name {
 }
 
 /* ── Section 3 · first-picks table (fixed-height scroller) ── */
+.waivers-first__bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  min-width: 0;
+}
+.waivers-first__bar .waivers-toggle {
+  margin-bottom: 0;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.waivers-first__bar .waivers-toggle::-webkit-scrollbar { display: none; }
+.waivers-first__bar .waivers-toggle__btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.waivers-first__gw { margin-left: auto; flex: 0 0 auto; display: inline-flex; }
 .waivers-first { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
 /* Fixed height so the condensed view is a scroll box (all GWs scroll within). */
 .waivers-first__scroll { max-height: 22rem; overflow-y: auto; }
@@ -645,6 +665,17 @@ button.player-history-name-btn.waivers-player__name {
 .waivers-first__col-pick { width: 3.5rem; }
 .waivers-first__col-player { width: auto; }
 .waivers-first__col-pts { width: 3.25rem; }
+.waivers-first__col-delta { width: 3.5rem; }
+.waivers-first__delta {
+  font-weight: 700;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+.waivers-first__delta--up { color: var(--data-positive); }
+.waivers-first__delta--down { color: var(--data-negative); }
+.waivers-first__delta.is-missing { color: var(--text-muted); font-weight: 600; }
 /* Badge-only "First pick" column, centered above the crest. */
 .waivers-first__pick { text-align: center; }
 .waivers-first__pick .team-avatar,
@@ -752,8 +783,12 @@ button.player-history-name-btn.waivers-player__name {
   .waivers-first__table { table-layout: fixed; width: 100%; }
   .waivers-first__table th:nth-child(1),
   .waivers-first__table td:nth-child(1) { width: 36px; }
-  .waivers-first__table th:nth-child(4),
-  .waivers-first__table td:nth-child(4) { width: 46px; }
+  .waivers-first__table--week th:nth-child(4),
+  .waivers-first__table--week td:nth-child(4) { width: 46px; }
+  .waivers-first__table--week th:nth-child(5),
+  .waivers-first__table--week td:nth-child(5) { width: 44px; }
+  .waivers-first__table--season th:nth-child(4),
+  .waivers-first__table--season td:nth-child(4) { width: 52px; }
   .waivers-first__table td:nth-child(2),
   .waivers-first__table td:nth-child(3) { overflow: hidden; }
   .waivers-first__table .waivers-table__team span,
