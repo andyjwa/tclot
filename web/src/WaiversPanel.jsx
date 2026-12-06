@@ -14,7 +14,7 @@ import {
 import {
   firstWaiverDelta,
   firstWaiverSeasonTotals,
-  firstWaiversForGameweek,
+  firstWaiversNewestFirst,
   formatSignedPoints,
 } from './firstWaivers.js'
 import './WaiversPanel.css'
@@ -211,14 +211,12 @@ function WaiverGwPill({ byTeam, gwOptions, gwValue, gwAll, onGwChange, onAllChan
 function WeeklyWaiversTable({
   groups,
   allGroups,
-  waiverRows,
   teamLogoMap,
   kitIndexByEntry,
   gwPill,
   summaryView,
   gwAll,
   failedClaims,
-  gwValue,
 }) {
   const [group, setGroup] = useState('flat')
 
@@ -255,7 +253,6 @@ function WeeklyWaiversTable({
           {[
             { v: 'flat', label: 'All swaps' },
             { v: 'team', label: 'By team' },
-            { v: 'first', label: 'First' },
             ...(summaryView ? [{ v: 'summary', label: 'Waiver summary' }] : []),
           ].map((opt) => (
             <button
@@ -274,14 +271,6 @@ function WeeklyWaiversTable({
       </div>
       {group === 'summary' ? (
         summaryView
-      ) : group === 'first' ? (
-        <FirstWaivers
-          waiverRows={waiverRows}
-          allGroups={allGroups}
-          gwValue={gwValue}
-          teamLogoMap={teamLogoMap}
-          kitIndexByEntry={kitIndexByEntry}
-        />
       ) : group === 'team' ? (
         gwAll ? (
           allGroups?.length ? (
@@ -657,151 +646,11 @@ function WeeklyWaiversTiles({
  * The gameweek pill sits beside the toggle. On By team it gains an "All"
  * option that lists every gameweek under each team. Other segments stay on
  * the selected gameweek. `summaryView` is the share card.
- * `First` is each manager's top successful waiver that week, plus a
- * season total of those swaps' in-minus-out points.
  */
-function deltaClass(value) {
-  if (value == null || !Number.isFinite(value) || value === 0) return ''
-  return value > 0 ? ' waivers-fw__delta--up' : ' waivers-fw__delta--down'
-}
-
-function withLeagueEntryIds(rows, allGroups) {
-  const ids = new Map()
-  for (const group of allGroups || []) {
-    if (group?.entry != null && group.leagueEntryId != null) {
-      ids.set(Number(group.entry), group.leagueEntryId)
-    }
-  }
-  return (rows || []).map((row) => {
-    if (row?.leagueEntryId != null) return row
-    const id = ids.get(Number(row?.entry))
-    return id != null ? { ...row, leagueEntryId: id } : row
-  })
-}
-
-function FirstWaiverPoints({ row }) {
-  const delta = firstWaiverDelta(row)
-  const pts =
-    typeof row.pickedUpPlayerGwPoints === 'number' ? row.pickedUpPlayerGwPoints : '—'
-  return (
-    <>
-      <span className="waivers-fw__pts tabular" title="Player in, this GW">
-        {pts}
-      </span>
-      <span className={'waivers-fw__delta tabular' + deltaClass(delta)} title="In minus out">
-        {formatSignedPoints(delta)}
-      </span>
-    </>
-  )
-}
-
-function FirstWaivers({ waiverRows, allGroups, gwValue, teamLogoMap, kitIndexByEntry }) {
-  const [scope, setScope] = useState('week')
-  const rows = useMemo(
-    () => withLeagueEntryIds(waiverRows, allGroups),
-    [waiverRows, allGroups],
-  )
-  const week = useMemo(
-    () => firstWaiversForGameweek(rows, gwValue),
-    [rows, gwValue],
-  )
-  const season = useMemo(() => firstWaiverSeasonTotals(rows), [rows])
-
-  return (
-    <div className="waivers-fw">
-      <div className="waivers-toggle waivers-toggle--sm" role="tablist" aria-label="First waivers range">
-        {[
-          { v: 'week', label: 'Week' },
-          { v: 'season', label: 'Season' },
-        ].map((opt) => (
-          <button
-            key={opt.v}
-            type="button"
-            role="tab"
-            aria-selected={scope === opt.v}
-            className={'waivers-toggle__btn' + (scope === opt.v ? ' is-active' : '')}
-            onClick={() => setScope(opt.v)}
-          >
-            {opt.label}
-          </button>
-        ))}
-      </div>
-      {scope === 'season' ? (
-        season.length ? (
-          <ol className="waivers-fw__list">
-            {season.map((team, i) => (
-              <li className="waivers-fw__row waivers-fw__row--season" key={team.entry}>
-                <span className="waivers-fw__rank tabular">{i + 1}</span>
-                <TeamAvatar
-                  entryId={team.leagueEntryId ?? team.entry}
-                  name={team.teamName}
-                  size="sm"
-                  logoMap={teamLogoMap}
-                  kitIndexByEntry={kitIndexByEntry}
-                />
-                <span className="waivers-fw__team" title={team.teamName}>
-                  {standingsMobileTeamName(team.teamName)}
-                </span>
-                <span className={'waivers-fw__delta tabular' + deltaClass(team.total)}>
-                  {formatSignedPoints(team.total)}
-                </span>
-                <span className="waivers-fw__count tabular muted" title="First waivers">
-                  {team.count}
-                </span>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="muted muted--tight">No successful waivers yet.</p>
-        )
-      ) : week.length ? (
-        <ul className="waivers-fw__list">
-          {week.map((row) => (
-            <li className="waivers-fw__row" key={row.transactionId}>
-              <TeamAvatar
-                entryId={row.leagueEntryId ?? row.entry}
-                name={row.teamName}
-                size="sm"
-                logoMap={teamLogoMap}
-                kitIndexByEntry={kitIndexByEntry}
-              />
-              <span className="waivers-fw__team" title={row.teamName}>
-                {standingsMobileTeamName(row.teamName)}
-              </span>
-              <span className="waivers-fw__io">
-                <WvPlayerCell
-                  element={row.element_in}
-                  name={row.pickedName}
-                  badgeUrl={row.pickedBadgeUrl}
-                  teamShort={row.pickedTeamShort}
-                  pos={row.pickedPos}
-                  dir="in"
-                />
-                <WvPlayerCell
-                  element={row.element_out}
-                  name={row.droppedName}
-                  badgeUrl={row.droppedBadgeUrl}
-                  teamShort={row.droppedTeamShort}
-                  pos={row.droppedPos}
-                  dir="out"
-                />
-              </span>
-              <FirstWaiverPoints row={row} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="muted muted--tight">No successful waivers in GW {gwValue}.</p>
-      )}
-    </div>
-  )
-}
-
 export function WeeklyWaivers({
   groups,
   allGroups,
   failedClaims,
-  waiverRows,
   teamLogoMap,
   kitIndexByEntry,
   emptyMessage,
@@ -835,7 +684,6 @@ export function WeeklyWaivers({
     const options = [
       { v: 'flat', label: 'All Swaps' },
       { v: 'tiles', label: 'By team' },
-      { v: 'first', label: 'First' },
       ...(summaryView ? [{ v: 'summary', label: 'Waiver summary' }] : []),
     ]
     const byTeam = mobileView === 'tiles'
@@ -866,14 +714,6 @@ export function WeeklyWaivers({
         </div>
         {mobileView === 'summary' ? (
           summaryView
-        ) : mobileView === 'first' ? (
-          <FirstWaivers
-            waiverRows={waiverRows}
-            allGroups={allGroups}
-            gwValue={gwValue}
-            teamLogoMap={teamLogoMap}
-            kitIndexByEntry={kitIndexByEntry}
-          />
         ) : showAllTeams ? (
           allGroups?.length ? (
             <WeeklyWaiversTiles
@@ -935,8 +775,6 @@ export function WeeklyWaivers({
       summaryView={summaryView}
       gwAll={gwAll}
       failedClaims={failedClaims}
-      waiverRows={waiverRows}
-      gwValue={gwValue}
     />
   )
 }
@@ -1036,61 +874,180 @@ export function WaiverTotalsToggle({
 }
 
 /* ── Section 3 · First waiver picks tracker — fixed-height scroll ─────── */
-export function FirstWaiverPicks({ rows = [], teamLogoMap, kitIndexByEntry, emptyMessage }) {
-  if (!rows.length) return <p className="muted muted--tight">{emptyMessage}</p>
+
+const FIRST_PICKS_HINT = {
+  slot: 'Who held waiver slot #1 each gameweek — newest first.',
+  all: 'Each manager’s first waiver — newest first.',
+  season: 'First-waiver +/− by team.',
+}
+
+function FirstWaiverDelta({ value }) {
+  const missing = value == null || !Number.isFinite(value)
+  const tone = missing || value === 0
+    ? ''
+    : value > 0
+      ? ' waivers-first__delta--up'
+      : ' waivers-first__delta--down'
   return (
-    <div className="waivers-first">
-      {/* Fixed-height scroller: all GWs are present and scroll within the box
-       *  (sticky header), so no "show all" expander is needed. */}
-      <div className="waivers-first__scroll">
-        <table className="waivers-table waivers-first__table">
-          <colgroup>
-            <col className="waivers-first__col-gw" />
-            <col className="waivers-first__col-pick" />
-            <col className="waivers-first__col-player" />
-            <col className="waivers-first__col-pts" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th className="waivers-table__num">GW</th>
-              <th className="waivers-first__pick-head">Pick</th>
-              <th>Player</th>
-              <th className="waivers-table__num">Pts</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.gameweek}>
-                <td className="waivers-table__num tabular fw-700">{r.gameweek}</td>
-                <td className="waivers-first__pick">
-                  <TeamAvatar
-                    entryId={r.leagueEntryId}
-                    name={r.teamName}
-                    size="sm"
-                    logoMap={teamLogoMap}
-                    kitIndexByEntry={kitIndexByEntry}
-                  />
-                </td>
-                <td>
-                  <WvPlayerCell
-                    element={r.element_in}
-                    name={r.pickedName}
-                    badgeUrl={r.pickedBadgeUrl}
-                    teamShort={r.pickedTeamShort}
-                    pos={r.pickedPos}
-                  />
-                </td>
-                <td className="waivers-table__num tabular">
-                  <span className="waivers-pts">
-                    {r.pickedUpPlayerGwPoints != null ? r.pickedUpPlayerGwPoints : '—'}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <span className={'waivers-first__delta tabular' + tone + (missing ? ' is-missing' : '')}>
+      {formatSignedPoints(value)}
+    </span>
+  )
+}
+
+function FirstPickCrest({ row, teamLogoMap, kitIndexByEntry }) {
+  return (
+    <td className="waivers-first__pick">
+      <TeamAvatar
+        entryId={row.leagueEntryId ?? row.entry}
+        name={row.teamName}
+        size="sm"
+        logoMap={teamLogoMap}
+        kitIndexByEntry={kitIndexByEntry}
+      />
+    </td>
+  )
+}
+
+function FirstPickPlayer({ row }) {
+  const pts = typeof row.pickedUpPlayerGwPoints === 'number' ? row.pickedUpPlayerGwPoints : '—'
+  return (
+    <>
+      <td>
+        <WvPlayerCell
+          element={row.element_in}
+          name={row.pickedName}
+          badgeUrl={row.pickedBadgeUrl}
+          teamShort={row.pickedTeamShort}
+          pos={row.pickedPos}
+        />
+      </td>
+      <td className="waivers-table__num tabular">
+        <span className="waivers-pts">{pts}</span>
+      </td>
+      <td className="waivers-table__num">
+        <FirstWaiverDelta value={firstWaiverDelta(row)} />
+      </td>
+    </>
+  )
+}
+
+export function FirstWaiverPicks({
+  rows = [],
+  waiverRows = [],
+  teamLogoMap,
+  kitIndexByEntry,
+  emptyMessage,
+}) {
+  const [view, setView] = useState('slot')
+  const allRows = useMemo(() => firstWaiversNewestFirst(waiverRows), [waiverRows])
+  const season = useMemo(() => firstWaiverSeasonTotals(waiverRows), [waiverRows])
+  const hasRows = rows.length > 0 || allRows.length > 0 || season.length > 0
+
+  return (
+    <>
+      <p className="tile-hint muted tile-hint--tight">{FIRST_PICKS_HINT[view]}</p>
+      {hasRows ? (
+        <div className="waivers-toggle" role="tablist" aria-label="First waiver picks">
+          {[
+            { v: 'slot', label: 'Slot #1' },
+            { v: 'all', label: 'All teams' },
+            { v: 'season', label: 'Season' },
+          ].map((opt) => (
+            <button
+              key={opt.v}
+              type="button"
+              role="tab"
+              aria-selected={view === opt.v}
+              className={'waivers-toggle__btn' + (view === opt.v ? ' is-active' : '')}
+              onClick={() => setView(opt.v)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {!hasRows ? (
+        <p className="muted muted--tight">{emptyMessage}</p>
+      ) : (
+        <div className="waivers-first">
+          <div className="waivers-first__scroll">
+            {view === 'season' ? (
+              <table className="waivers-table waivers-first__table waivers-first__table--season">
+                <colgroup>
+                  <col className="waivers-first__col-gw" />
+                  <col className="waivers-first__col-pick" />
+                  <col className="waivers-first__col-player" />
+                  <col className="waivers-first__col-delta" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th className="waivers-table__num">#</th>
+                    <th className="waivers-first__pick-head">
+                      <span className="visually-hidden">Team</span>
+                    </th>
+                    <th>Team</th>
+                    <th className="waivers-table__num">+/-</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {season.map((team, i) => (
+                    <tr key={team.entry}>
+                      <td className="waivers-table__num tabular fw-700">{i + 1}</td>
+                      <FirstPickCrest
+                        row={team}
+                        teamLogoMap={teamLogoMap}
+                        kitIndexByEntry={kitIndexByEntry}
+                      />
+                      <td>
+                        <span className="waivers-player__name" title={team.teamName}>
+                          {standingsMobileTeamName(team.teamName)}
+                        </span>
+                      </td>
+                      <td className="waivers-table__num">
+                        <FirstWaiverDelta value={team.total} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <table className="waivers-table waivers-first__table waivers-first__table--week">
+                <colgroup>
+                  <col className="waivers-first__col-gw" />
+                  <col className="waivers-first__col-pick" />
+                  <col className="waivers-first__col-player" />
+                  <col className="waivers-first__col-pts" />
+                  <col className="waivers-first__col-delta" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th className="waivers-table__num">GW</th>
+                    <th className="waivers-first__pick-head">Pick</th>
+                    <th>Player</th>
+                    <th className="waivers-table__num">Pts</th>
+                    <th className="waivers-table__num">+/-</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(view === 'all' ? allRows : rows).map((r) => (
+                    <tr key={view === 'all' ? r.transactionId : r.gameweek}>
+                      <td className="waivers-table__num tabular fw-700">{r.gameweek}</td>
+                      <FirstPickCrest
+                        row={r}
+                        teamLogoMap={teamLogoMap}
+                        kitIndexByEntry={kitIndexByEntry}
+                      />
+                      <FirstPickPlayer row={r} />
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 

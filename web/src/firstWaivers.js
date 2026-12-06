@@ -79,6 +79,24 @@ export function firstWaiversForGameweek(rows, gw) {
 }
 
 /**
+ * Every manager's first waiver, newest gameweek first. Within a week the
+ * order is the league wire (the same run as the weekly list).
+ *
+ * @param {object[] | null | undefined} rows
+ */
+export function firstWaiversNewestFirst(rows) {
+  const gws = new Set()
+  for (const row of rows || []) {
+    if (!row || row.failed || row.transactionKind !== 'w') continue
+    const gw = Number(row.gameweek)
+    if (Number.isFinite(gw)) gws.add(gw)
+  }
+  return [...gws]
+    .sort((a, b) => b - a)
+    .flatMap((gw) => firstWaiversForGameweek(rows, gw))
+}
+
+/**
  * Season total of first-waiver +/- per team. `total` sums only weeks where
  * both GW points are known. `count` is every first waiver, scored or not.
  * Ranked by total (unknown totals last), then count, then name.

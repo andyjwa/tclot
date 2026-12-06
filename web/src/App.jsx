@@ -4130,7 +4130,6 @@ function App() {
                     groups={waiversForSelectedGw.groups}
                     allGroups={waiverTeamsAllGameweeks}
                     failedClaims={failedWaiverClaims}
-                    waiverRows={waiverOutGwRows}
                     teamLogoMap={teamLogoMap}
                     kitIndexByEntry={kitIndexByEntry}
                     gwOptions={waiverGwSelectOptions}
@@ -4166,11 +4165,9 @@ function App() {
                     First Waiver Picks
                   </h2>
                 </div>
-                <p className="tile-hint muted tile-hint--tight">
-                  Who held waiver slot #1 each gameweek — newest first.
-                </p>
                 <FirstWaiverPicks
                   rows={firstWaiverOrderPicks}
+                  waiverRows={waiverOutGwRows}
                   teamLogoMap={teamLogoMap}
                   kitIndexByEntry={kitIndexByEntry}
                   emptyMessage={<>First waivers are on Thursday 20th</>}

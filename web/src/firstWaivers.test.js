@@ -4,6 +4,7 @@ import {
   firstWaiverDelta,
   firstWaiverSeasonTotals,
   firstWaiversForGameweek,
+  firstWaiversNewestFirst,
   formatSignedPoints,
 } from './firstWaivers.js'
 
@@ -57,6 +58,23 @@ test('firstWaiverDelta is in minus out, and unknown when either side is missing'
   assert.equal(formatSignedPoints(-2), '-2')
   assert.equal(formatSignedPoints(0), '0')
   assert.equal(formatSignedPoints(null), '—')
+})
+
+test('first waivers list newest gameweek first, wire order within the week', () => {
+  const rows = [
+    waiver({ gameweek: 13, transactionId: 1 }),
+    waiver({ gameweek: 14, entry: 2, transactionId: 2 }),
+    waiver({ gameweek: 14, transactionId: 3, waiverPriority: 2, waiverWireIndex: 5 }),
+    waiver({ gameweek: 14, transactionId: 4, waiverPriority: 1, waiverWireIndex: 9 }),
+  ]
+  assert.deepEqual(
+    firstWaiversNewestFirst(rows).map((r) => [r.gameweek, r.transactionId]),
+    [
+      [14, 2],
+      [14, 4],
+      [13, 1],
+    ],
+  )
 })
 
 test('season totals sum known first-waiver deltas and rank by that total', () => {
