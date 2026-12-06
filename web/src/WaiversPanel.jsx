@@ -950,7 +950,7 @@ export function FirstWaiverPicks({
       {hasRows ? (
         <div className="waivers-toggle" role="tablist" aria-label="First waiver picks">
           {[
-            { v: 'slot', label: 'Slot #1' },
+            { v: 'slot', label: '1st Waiver' },
             { v: 'all', label: 'All teams' },
             { v: 'season', label: 'Season' },
           ].map((opt) => (
