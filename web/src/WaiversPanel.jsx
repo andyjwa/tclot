@@ -11,6 +11,12 @@ import {
   failedLosersForWaiver,
   selectFailedWaiverClaims,
 } from './failedWaiverClaims.js'
+import {
+  firstWaiverDelta,
+  firstWaiverSeasonTotals,
+  firstWaiversForGameweek,
+  formatSignedPoints,
+} from './firstWaivers.js'
 import './WaiversPanel.css'
 
 /* =================================================================== */
@@ -205,12 +211,14 @@ function WaiverGwPill({ byTeam, gwOptions, gwValue, gwAll, onGwChange, onAllChan
 function WeeklyWaiversTable({
   groups,
   allGroups,
+  waiverRows,
   teamLogoMap,
   kitIndexByEntry,
   gwPill,
   summaryView,
   gwAll,
   failedClaims,
+  gwValue,
 }) {
   const [group, setGroup] = useState('flat')
 
@@ -247,6 +255,7 @@ function WeeklyWaiversTable({
           {[
             { v: 'flat', label: 'All swaps' },
             { v: 'team', label: 'By team' },
+            { v: 'first', label: 'First' },
             ...(summaryView ? [{ v: 'summary', label: 'Waiver summary' }] : []),
           ].map((opt) => (
             <button
@@ -265,6 +274,14 @@ function WeeklyWaiversTable({
       </div>
       {group === 'summary' ? (
         summaryView
+      ) : group === 'first' ? (
+        <FirstWaivers
+          waiverRows={waiverRows}
+          allGroups={allGroups}
+          gwValue={gwValue}
+          teamLogoMap={teamLogoMap}
+          kitIndexByEntry={kitIndexByEntry}
+        />
       ) : group === 'team' ? (
         gwAll ? (
           allGroups?.length ? (
@@ -640,11 +657,151 @@ function WeeklyWaiversTiles({
  * The gameweek pill sits beside the toggle. On By team it gains an "All"
  * option that lists every gameweek under each team. Other segments stay on
  * the selected gameweek. `summaryView` is the share card.
+ * `First` is each manager's top successful waiver that week, plus a
+ * season total of those swaps' in-minus-out points.
  */
+function deltaClass(value) {
+  if (value == null || !Number.isFinite(value) || value === 0) return ''
+  return value > 0 ? ' waivers-fw__delta--up' : ' waivers-fw__delta--down'
+}
+
+function withLeagueEntryIds(rows, allGroups) {
+  const ids = new Map()
+  for (const group of allGroups || []) {
+    if (group?.entry != null && group.leagueEntryId != null) {
+      ids.set(Number(group.entry), group.leagueEntryId)
+    }
+  }
+  return (rows || []).map((row) => {
+    if (row?.leagueEntryId != null) return row
+    const id = ids.get(Number(row?.entry))
+    return id != null ? { ...row, leagueEntryId: id } : row
+  })
+}
+
+function FirstWaiverPoints({ row }) {
+  const delta = firstWaiverDelta(row)
+  const pts =
+    typeof row.pickedUpPlayerGwPoints === 'number' ? row.pickedUpPlayerGwPoints : '—'
+  return (
+    <>
+      <span className="waivers-fw__pts tabular" title="Player in, this GW">
+        {pts}
+      </span>
+      <span className={'waivers-fw__delta tabular' + deltaClass(delta)} title="In minus out">
+        {formatSignedPoints(delta)}
+      </span>
+    </>
+  )
+}
+
+function FirstWaivers({ waiverRows, allGroups, gwValue, teamLogoMap, kitIndexByEntry }) {
+  const [scope, setScope] = useState('week')
+  const rows = useMemo(
+    () => withLeagueEntryIds(waiverRows, allGroups),
+    [waiverRows, allGroups],
+  )
+  const week = useMemo(
+    () => firstWaiversForGameweek(rows, gwValue),
+    [rows, gwValue],
+  )
+  const season = useMemo(() => firstWaiverSeasonTotals(rows), [rows])
+
+  return (
+    <div className="waivers-fw">
+      <div className="waivers-toggle waivers-toggle--sm" role="tablist" aria-label="First waivers range">
+        {[
+          { v: 'week', label: 'Week' },
+          { v: 'season', label: 'Season' },
+        ].map((opt) => (
+          <button
+            key={opt.v}
+            type="button"
+            role="tab"
+            aria-selected={scope === opt.v}
+            className={'waivers-toggle__btn' + (scope === opt.v ? ' is-active' : '')}
+            onClick={() => setScope(opt.v)}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+      {scope === 'season' ? (
+        season.length ? (
+          <ol className="waivers-fw__list">
+            {season.map((team, i) => (
+              <li className="waivers-fw__row waivers-fw__row--season" key={team.entry}>
+                <span className="waivers-fw__rank tabular">{i + 1}</span>
+                <TeamAvatar
+                  entryId={team.leagueEntryId ?? team.entry}
+                  name={team.teamName}
+                  size="sm"
+                  logoMap={teamLogoMap}
+                  kitIndexByEntry={kitIndexByEntry}
+                />
+                <span className="waivers-fw__team" title={team.teamName}>
+                  {standingsMobileTeamName(team.teamName)}
+                </span>
+                <span className={'waivers-fw__delta tabular' + deltaClass(team.total)}>
+                  {formatSignedPoints(team.total)}
+                </span>
+                <span className="waivers-fw__count tabular muted" title="First waivers">
+                  {team.count}
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="muted muted--tight">No successful waivers yet.</p>
+        )
+      ) : week.length ? (
+        <ul className="waivers-fw__list">
+          {week.map((row) => (
+            <li className="waivers-fw__row" key={row.transactionId}>
+              <TeamAvatar
+                entryId={row.leagueEntryId ?? row.entry}
+                name={row.teamName}
+                size="sm"
+                logoMap={teamLogoMap}
+                kitIndexByEntry={kitIndexByEntry}
+              />
+              <span className="waivers-fw__team" title={row.teamName}>
+                {standingsMobileTeamName(row.teamName)}
+              </span>
+              <span className="waivers-fw__io">
+                <WvPlayerCell
+                  element={row.element_in}
+                  name={row.pickedName}
+                  badgeUrl={row.pickedBadgeUrl}
+                  teamShort={row.pickedTeamShort}
+                  pos={row.pickedPos}
+                  dir="in"
+                />
+                <WvPlayerCell
+                  element={row.element_out}
+                  name={row.droppedName}
+                  badgeUrl={row.droppedBadgeUrl}
+                  teamShort={row.droppedTeamShort}
+                  pos={row.droppedPos}
+                  dir="out"
+                />
+              </span>
+              <FirstWaiverPoints row={row} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted muted--tight">No successful waivers in GW {gwValue}.</p>
+      )}
+    </div>
+  )
+}
+
 export function WeeklyWaivers({
   groups,
   allGroups,
   failedClaims,
+  waiverRows,
   teamLogoMap,
   kitIndexByEntry,
   emptyMessage,
@@ -678,6 +835,7 @@ export function WeeklyWaivers({
     const options = [
       { v: 'flat', label: 'All Swaps' },
       { v: 'tiles', label: 'By team' },
+      { v: 'first', label: 'First' },
       ...(summaryView ? [{ v: 'summary', label: 'Waiver summary' }] : []),
     ]
     const byTeam = mobileView === 'tiles'
@@ -708,6 +866,14 @@ export function WeeklyWaivers({
         </div>
         {mobileView === 'summary' ? (
           summaryView
+        ) : mobileView === 'first' ? (
+          <FirstWaivers
+            waiverRows={waiverRows}
+            allGroups={allGroups}
+            gwValue={gwValue}
+            teamLogoMap={teamLogoMap}
+            kitIndexByEntry={kitIndexByEntry}
+          />
         ) : showAllTeams ? (
           allGroups?.length ? (
             <WeeklyWaiversTiles
@@ -769,6 +935,8 @@ export function WeeklyWaivers({
       summaryView={summaryView}
       gwAll={gwAll}
       failedClaims={failedClaims}
+      waiverRows={waiverRows}
+      gwValue={gwValue}
     />
   )
 }

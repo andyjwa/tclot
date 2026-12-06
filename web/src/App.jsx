@@ -4130,6 +4130,7 @@ function App() {
                     groups={waiversForSelectedGw.groups}
                     allGroups={waiverTeamsAllGameweeks}
                     failedClaims={failedWaiverClaims}
+                    waiverRows={waiverOutGwRows}
                     teamLogoMap={teamLogoMap}
                     kitIndexByEntry={kitIndexByEntry}
                     gwOptions={waiverGwSelectOptions}
