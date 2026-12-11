@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   decorateFailedWaiverClaims,
-  failedClaimCountByEntry,
   failedWaiverClaimsFromTransactions,
   failedLosersForWaiver,
   isFailedWaiverClaim,
@@ -245,18 +244,4 @@ test('failedLosersForWaiver is empty when nobody else won him, or the row is not
   assert.deepEqual(failedLosersForWaiver(gw14Losers, { ...winningMove, transactionKind: 'f' }), [])
   assert.deepEqual(failedLosersForWaiver(gw14Losers, { ...winningMove, failed: true }), [])
   assert.deepEqual(failedLosersForWaiver(null, winningMove), [])
-})
-
-test('failedClaimCountByEntry counts one gameweek', () => {
-  const claims = [
-    { gameweek: 14, entry: 1 },
-    { gameweek: 14, entry: 1 },
-    { gameweek: 14, entry: 2 },
-    { gameweek: 13, entry: 1 },
-  ]
-  const counts = failedClaimCountByEntry(claims, '14')
-  assert.equal(counts.get(1), 2)
-  assert.equal(counts.get(2), 1)
-  assert.equal(counts.has(3), false)
-  assert.equal(failedClaimCountByEntry(claims, null).size, 0)
 })

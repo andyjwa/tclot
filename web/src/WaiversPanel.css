@@ -951,23 +951,6 @@ button.player-history-name-btn.waivers-player__name {
   justify-self: end;
   min-width: 0;
 }
-.waivers-share__fail {
-  display: inline-flex;
-  align-items: center;
-  gap: 1px;
-  flex: 0 0 auto;
-  margin-left: 2px;
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-.waivers-share__fail .waivers-fail-mark {
-  width: 9px;
-  height: 9px;
-  font-size: 7px;
-}
 .waivers-share__owner-abbr {
   flex: 0 0 3ch;
   width: 3ch;

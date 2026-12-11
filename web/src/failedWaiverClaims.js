@@ -290,23 +290,3 @@ export function failedLosersForWaiver(claims, move) {
   }
   return losers
 }
-
-/**
- * Failed-claim counts for one gameweek, keyed by FPL entry id.
- *
- * @param {object[] | null | undefined} claims
- * @param {number | string | null | undefined} gameweek
- * @returns {Map<number, number>}
- */
-export function failedClaimCountByEntry(claims, gameweek) {
-  const gw = Number(gameweek)
-  const counts = new Map()
-  if (!Number.isFinite(gw)) return counts
-  for (const c of claims || []) {
-    if (Number(c?.gameweek) !== gw) continue
-    const entry = Number(c?.entry)
-    if (!Number.isFinite(entry)) continue
-    counts.set(entry, (counts.get(entry) || 0) + 1)
-  }
-  return counts
-}
