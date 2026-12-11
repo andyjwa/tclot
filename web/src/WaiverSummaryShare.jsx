@@ -3,7 +3,6 @@ import { TeamAvatar } from './TeamAvatar.jsx'
 import { PlayerKit } from './PlayerKit.jsx'
 import { gameWeekSelectLabel } from './gwLabel.js'
 import { flattenWaiverGroups, sortMovesWaiverThenFa } from './waiverMovesSort.js'
-import { failedClaimCountByEntry } from './failedWaiverClaims.js'
 import { CompactSelectPill } from './CompactSelectPill.jsx'
 import { teamChipAbbr } from './liveScoresDerivations.js'
 import './WaiversPanel.css'
@@ -88,7 +87,7 @@ function SharePlayer({ badgeUrl, teamShort, name, pos, out = false }) {
   )
 }
 
-function ShareOwner({ row, teamLogoMap, kitIndexByEntry, failedCount = 0 }) {
+function ShareOwner({ row, teamLogoMap, kitIndexByEntry }) {
   const abbr = teamChipAbbr(row.teamName)
   return (
     <span className="waivers-share__owner" title={row.teamName}>
@@ -100,12 +99,6 @@ function ShareOwner({ row, teamLogoMap, kitIndexByEntry, failedCount = 0 }) {
         kitIndexByEntry={kitIndexByEntry}
       />
       <span className="waivers-share__owner-abbr">{abbr}</span>
-      {failedCount > 0 ? (
-        <span className="waivers-share__fail" title={`${failedCount} failed claim${failedCount === 1 ? '' : 's'}`}>
-          <span className="waivers-fail-mark" aria-hidden="true">👎</span>
-          {failedCount}
-        </span>
-      ) : null}
     </span>
   )
 }
@@ -125,7 +118,6 @@ function WaiverShareCard({
   leagueTitleAbbr,
   teamLogoMap,
   kitIndexByEntry,
-  failedCountByEntry,
 }) {
   const density = shareCardDensity(rows.length)
   return (
@@ -171,7 +163,6 @@ function WaiverShareCard({
                 row={r}
                 teamLogoMap={teamLogoMap}
                 kitIndexByEntry={kitIndexByEntry}
-                failedCount={failedCountByEntry?.get(Number(r.entry)) || 0}
               />
             </li>
           )
@@ -193,7 +184,6 @@ export function WaiverSummaryShare({
   leagueTitle,
   teamLogoMap = {},
   kitIndexByEntry = {},
-  failedClaims = [],
   gwPickerOptions = [],
   gwValue,
   onGwChange,
@@ -205,11 +195,6 @@ export function WaiverSummaryShare({
     const f = flattenWaiverGroups(groups)
     return f.sort(sortMovesWaiverThenFa)
   }, [groups])
-
-  const failCounts = useMemo(
-    () => failedClaimCountByEntry(failedClaims, gw),
-    [failedClaims, gw],
-  )
 
   const shareText = useMemo(
     () => buildWaiverShareText({ gw, flatRows, leagueTitleAbbr, leagueTitle }),
@@ -290,7 +275,6 @@ export function WaiverSummaryShare({
         leagueTitleAbbr={leagueTitleAbbr}
         teamLogoMap={teamLogoMap}
         kitIndexByEntry={kitIndexByEntry}
-        failedCountByEntry={failCounts}
       />
     </div>
   )
