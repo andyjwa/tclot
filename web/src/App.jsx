@@ -587,6 +587,7 @@ import {
   resolveDefaultWaiverGameweek,
   resolveLiveGameweek,
 } from './h2hScheduleGw.js'
+import { StandingsBonusView } from './StandingsBonusView.jsx'
 import { StandingsScheduleSubview } from './StandingsScheduleSubview.jsx'
 import { StandingsStatsSubview } from './StandingsStatsSubview.jsx'
 import { WinDecemberView } from './WinDecemberView.jsx'
@@ -2714,14 +2715,14 @@ function App() {
   const [fplLiveLandingGw, setFplLiveLandingGw] = useState(null)
   const [waiverGwView, setWaiverGwView] = useState(null)
   /** latest = rich cards; summary = compact share / screenshot layout */
-  /** Standings sub-tab nav: `'table' | 'schedule' | 'stats' | 'december'`.
+  /** Standings sub-tab nav: `'table' | 'bonus' | 'schedule' | 'stats' | 'december'`.
    * Persisted in `sessionStorage` so a refresh keeps the user on the
    * sub-tab they were viewing. Default `'table'`. */
   const [standingsSubView, setStandingsSubView] = useState(() => {
     if (typeof window === 'undefined') return 'table'
     try {
       const v = window.sessionStorage.getItem('standingsSubView')
-      if (v === 'table' || v === 'schedule' || v === 'stats' || v === 'december') return v
+      if (v === 'table' || v === 'bonus' || v === 'schedule' || v === 'stats' || v === 'december') return v
     } catch {
       /* ignore */
     }
@@ -3614,6 +3615,20 @@ function App() {
                   <button
                     type="button"
                     role="tab"
+                    id="tab-standings-bonus"
+                    aria-selected={standingsSubView === 'bonus'}
+                    aria-controls="standings-subview-panel"
+                    className={
+                      'subnav__tab' +
+                      (standingsSubView === 'bonus' ? ' subnav__tab--active' : '')
+                    }
+                    onClick={() => setStandingsSubView('bonus')}
+                  >
+                    Bonus
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
                     id="tab-standings-schedule"
                     aria-selected={standingsSubView === 'schedule'}
                     aria-controls="standings-subview-panel"
@@ -3666,7 +3681,9 @@ function App() {
                       ? 'tab-standings-schedule'
                       : standingsSubView === 'december'
                         ? 'tab-standings-december'
-                        : 'tab-standings-table'
+                        : standingsSubView === 'bonus'
+                          ? 'tab-standings-bonus'
+                          : 'tab-standings-table'
                 }
                 className="standings-subview-panel"
               >
@@ -3962,6 +3979,16 @@ function App() {
                     </section>
                   ) : null}
                   </>
+                ) : standingsSubView === 'bonus' ? (
+                  <StandingsBonusView
+                    matches={matches}
+                    tableRows={tableRows}
+                    leagueEntries={leagueEntries}
+                    teamLogoMap={teamLogoMap}
+                    kitIndexByEntry={kitIndexByEntry}
+                    myClubId={myClubId}
+                    colorTheme={colorTheme}
+                  />
                 ) : standingsSubView === 'schedule' ? (
                   <StandingsScheduleSubview
                     matches={matches}
