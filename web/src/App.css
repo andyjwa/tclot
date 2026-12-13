@@ -20928,3 +20928,82 @@ button.live-xp__player-name:focus-visible {
   color: var(--fm-muted, rgba(255, 255, 255, 0.55));
 }
 
+/* Bonus standings — same table as the league table, with the extra
+ * columns. Mobile only tightens padding so the new tab is the layout
+ * change; the real table is untouched. */
+.standings-bonus__note {
+  margin: 0;
+  padding: 12px 14px 4px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--fm-muted);
+}
+
+.standings-bonus__empty {
+  margin: 0;
+  padding: 4px 14px 14px;
+}
+
+.standings-table--variant-c.standings-table--bonus td.standings-bonus__n--up {
+  color: var(--fm-win, var(--data-positive, #12a15a));
+  font-weight: 600;
+}
+
+.standings-table--variant-c.standings-table--bonus td.standings-bonus__n--down {
+  color: var(--data-negative, #ef4444);
+  font-weight: 600;
+}
+
+.standings-table--variant-c.standings-table--bonus td.standings-bonus__n--zero {
+  color: var(--fm-muted);
+  font-weight: 400;
+}
+
+@media (max-width: 767px) {
+  .standings-bonus__note {
+    padding: 10px 12px 2px;
+    font-size: 0.72rem;
+  }
+
+  .standings-table.standings-table--bonus th,
+  .standings-table.standings-table--bonus td {
+    padding: 8px 2px;
+  }
+
+  .standings-table.standings-table--bonus thead th:first-child,
+  .standings-table.standings-table--bonus tbody td:first-child {
+    padding-left: 8px;
+  }
+
+  .standings-table.standings-table--bonus thead th:last-child,
+  .standings-table.standings-table--bonus tbody td:last-child {
+    padding-right: 6px;
+  }
+
+  .standings-table.standings-table--bonus .team-cell {
+    gap: 6px;
+  }
+
+  .standings-table.standings-table--bonus thead th {
+    font-size: 9px;
+    letter-spacing: 0.02em;
+  }
+
+  .standings-table.standings-table--bonus .col-team {
+    min-width: 0;
+  }
+
+  .standings-table.standings-table--bonus .team-name--sidebar {
+    max-width: 76px;
+    font-size: 0.78rem;
+  }
+
+  .standings-table.standings-table--bonus td.col-num {
+    font-size: 0.78rem;
+  }
+
+  .standings-table.standings-table--bonus td.col-num.col-pts {
+    font-size: 0.92rem;
+  }
+}
+
