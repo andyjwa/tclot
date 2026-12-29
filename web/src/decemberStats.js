@@ -174,12 +174,16 @@ function compareLeague(a, b) {
   return String(a.teamName).localeCompare(String(b.teamName))
 }
 
-function namesAt(rows, score, pick) {
-  const names = []
+function teamsAt(rows, score, pick) {
+  const teams = []
+  const teamIds = []
   for (const row of rows) {
-    if (pick(row) === score) names.push(row.teamName)
+    if (pick(row) === score) {
+      teams.push(row.teamName)
+      teamIds.push(row.league_entry)
+    }
   }
-  return names
+  return { teams, teamIds }
 }
 
 /**
@@ -398,6 +402,7 @@ function buildHighlights(rows, scorelines, finishedCount) {
     for (const side of [
       {
         points: line.homePts,
+        league_entry: line.home,
         teamName: line.homeName,
         opponentName: line.awayName,
         opponentPoints: line.awayPts,
@@ -405,6 +410,7 @@ function buildHighlights(rows, scorelines, finishedCount) {
       },
       {
         points: line.awayPts,
+        league_entry: line.away,
         teamName: line.awayName,
         opponentName: line.homeName,
         opponentPoints: line.homePts,
@@ -428,6 +434,7 @@ function buildHighlights(rows, scorelines, finishedCount) {
     const entry = {
       margin: line.margin,
       event: line.event,
+      league_entry: winnerIsHome ? line.home : line.away,
       teamName: winnerIsHome ? line.homeName : line.awayName,
       opponentName: winnerIsHome ? line.awayName : line.homeName,
       points: winnerIsHome ? line.homePts : line.awayPts,
@@ -455,16 +462,17 @@ function buildHighlights(rows, scorelines, finishedCount) {
     return a.teamName.localeCompare(b.teamName)
   })
   const top = played[0]
-  const grinchTeams = top
-    ? played
-        .filter(
-          (row) =>
-            row.matches_lost === top.matches_lost &&
-            row.gf === top.gf &&
-            row.lowestScore === top.lowestScore,
-        )
-        .map((row) => row.teamName)
+  const grinchRows = top
+    ? played.filter(
+        (row) =>
+          row.matches_lost === top.matches_lost &&
+          row.gf === top.gf &&
+          row.lowestScore === top.lowestScore,
+      )
     : []
+  const winStreakTeams = teamsAt(rows, winStreak, (row) => row.longestWin)
+  const unbeatenTeams = teamsAt(rows, unbeaten, (row) => row.longestUnbeaten)
+  const mostPointsTeams = teamsAt(rows, most, (row) => row.gf)
 
   return {
     highestScore: highest.length
@@ -473,16 +481,17 @@ function buildHighlights(rows, scorelines, finishedCount) {
     biggestWin: biggest.length ? { margin: bestMargin, entries: biggest } : null,
     longestWinStreak:
       winStreak > 0
-        ? { length: winStreak, teams: namesAt(rows, winStreak, (row) => row.longestWin) }
+        ? { length: winStreak, teams: winStreakTeams.teams, teamIds: winStreakTeams.teamIds }
         : null,
     longestUnbeaten:
       unbeaten > 0
-        ? { length: unbeaten, teams: namesAt(rows, unbeaten, (row) => row.longestUnbeaten) }
+        ? { length: unbeaten, teams: unbeatenTeams.teams, teamIds: unbeatenTeams.teamIds }
         : null,
-    mostPoints: { points: most, teams: namesAt(rows, most, (row) => row.gf) },
+    mostPoints: { points: most, teams: mostPointsTeams.teams, teamIds: mostPointsTeams.teamIds },
     grinch: top
       ? {
-          teams: grinchTeams,
+          teams: grinchRows.map((row) => row.teamName),
+          teamIds: grinchRows.map((row) => row.league_entry),
           losses: top.matches_lost,
           pointsFor: top.gf,
           lowestScore: top.lowestScore,
