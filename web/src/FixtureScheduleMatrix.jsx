@@ -1,6 +1,10 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { TeamAvatar } from './TeamAvatar'
-import { buildFixtureScheduleMatrix } from './fixtureScheduleMatrix'
+import {
+  buildFixtureScheduleMatrix,
+  luckCellSentence,
+} from './fixtureScheduleMatrix'
+import { firstWord } from './teamNameUtils.js'
 
 /** Format the delta cell: blank for diagonal. League points, so integers. */
 function deltaCellLabel(delta, blank) {
@@ -23,11 +27,16 @@ function toneMinus(absDelta) {
   return 'worse-1'
 }
 
+function shortTeamName(name) {
+  return firstWord(name) || name
+}
+
 /**
  * Schedule luck matrix — Standings tab → Stats sub-tab.
  *
- * Cell value = what this row got, minus league points those scores would have
- * got on that column's opponents. A win is 3. Greener = this draw has been kinder.
+ * Each row keeps that team's weekly scores and replays them on another
+ * team's fixtures. Cell = actual league points minus points on that
+ * column's list. A win is 3. Plus / green = the real draw paid more.
  *
  * @param {object} props
  * @param {object[]} props.matches
@@ -46,6 +55,7 @@ export function FixtureScheduleMatrix({
   kitIndexByEntry = {},
   embedded = false,
 }) {
+  const [picked, setPicked] = useState(null)
   const model = useMemo(
     () => buildFixtureScheduleMatrix(matches, leagueEntries, tableRows),
     [matches, leagueEntries, tableRows],
@@ -54,6 +64,30 @@ export function FixtureScheduleMatrix({
   if (!model) return null
 
   const { orderedIds, idToName, matrix } = model
+
+  let pickedCopy = null
+  if (
+    picked &&
+    picked.i >= 0 &&
+    picked.i < orderedIds.length &&
+    picked.j >= 0 &&
+    picked.j < orderedIds.length
+  ) {
+    const rowId = orderedIds[picked.i]
+    const colId = orderedIds[picked.j]
+    const own = matrix[picked.i][picked.i]
+    const colQ = matrix[picked.i][picked.j]
+    const diagonal = picked.i === picked.j
+    const missing = own == null || colQ == null
+    const delta = diagonal || missing ? null : own - colQ
+    pickedCopy = luckCellSentence({
+      rowName: shortTeamName(idToName[rowId] ?? `Team ${rowId}`),
+      colName: shortTeamName(idToName[colId] ?? `Team ${colId}`),
+      delta,
+      diagonal,
+      missing,
+    })
+  }
 
   const body = (
     <>
@@ -64,8 +98,25 @@ export function FixtureScheduleMatrix({
             : 'tile-hint muted tile-hint--tight'
         }
       >
-        Your scores, their opponents. Green means this draw has been kinder. A win is 3. The luck number is the average of that row.
+        Each row plays that team's scores on another team's fixtures.
+        +9 means the real draw paid 9 more points.
       </p>
+      <div className="fixture-schedule-matrix__guide">
+        <span>Rows: scores</span>
+        <span>Columns: fixtures</span>
+        <span className="fixture-schedule-matrix__key">
+          <span
+            className="fixture-schedule-matrix__swatch fixture-schedule-matrix__swatch--up"
+            aria-hidden
+          />
+          kinder
+          <span
+            className="fixture-schedule-matrix__swatch fixture-schedule-matrix__swatch--down"
+            aria-hidden
+          />
+          harsher
+        </span>
+      </div>
       <div className="table-scroll table-scroll--win-margin">
         <table className="fixture-schedule-matrix fixture-schedule-matrix--delta">
           <thead>
@@ -73,7 +124,7 @@ export function FixtureScheduleMatrix({
               <th
                 scope="col"
                 className="fixture-schedule-matrix__corner"
-                aria-label="Squad (rows) vs whose schedule (columns)"
+                aria-label="Scores (rows) vs fixtures (columns)"
               />
               {orderedIds.map((id) => {
                 const name = idToName[id] ?? `Team ${id}`
@@ -82,7 +133,7 @@ export function FixtureScheduleMatrix({
                     key={id}
                     scope="col"
                     className="fixture-schedule-matrix__col-head fixture-schedule-matrix__col-head--crest"
-                    title={name}
+                    title={`${name} fixtures`}
                   >
                     <span className="fixture-schedule-matrix__crest">
                       <TeamAvatar
@@ -104,7 +155,11 @@ export function FixtureScheduleMatrix({
               const teamName = idToName[rowId] ?? `Team ${rowId}`
               return (
                 <tr key={rowId}>
-                  <th scope="row" className="fixture-schedule-matrix__team">
+                  <th
+                    scope="row"
+                    className="fixture-schedule-matrix__team"
+                    title={`${teamName} scores`}
+                  >
                     <span className="fixture-schedule-matrix__team-inner">
                       <TeamAvatar
                         entryId={rowId}
@@ -136,22 +191,35 @@ export function FixtureScheduleMatrix({
                       tone = `fixture-schedule-matrix__cell--${toneMinus(abs)}`
                     }
                     const colTitle = idToName[colId] ?? String(colId)
-                    const cmp = diagonal
-                      ? '(this draw)'
-                      : missing
-                        ? 'no result that week'
-                        : delta > 0
-                          ? `vs ${colTitle}'s fixtures: kinder by ${abs}`
-                          : delta < 0
-                            ? `vs ${colTitle}'s fixtures: unluckier by ${abs}`
-                            : `vs ${colTitle}'s fixtures: same`
+                    const sentence = luckCellSentence({
+                      rowName: shortTeamName(teamName),
+                      colName: shortTeamName(colTitle),
+                      delta,
+                      diagonal,
+                      missing,
+                    })
+                    const selected = picked?.i === i && picked?.j === j
                     return (
                       <td
                         key={`${rowId}-${colId}`}
-                        className={`fixture-schedule-matrix__cell tabular ${tone}`}
-                        title={`${teamName} ${cmp}`}
+                        className={`fixture-schedule-matrix__cell tabular ${tone}${
+                          selected ? ' fixture-schedule-matrix__cell--picked' : ''
+                        }`}
                       >
-                        {deltaCellLabel(delta, diagonal || missing)}
+                        <button
+                          type="button"
+                          className="fixture-schedule-matrix__cell-btn"
+                          title={sentence}
+                          aria-label={sentence}
+                          aria-pressed={selected}
+                          onClick={() =>
+                            setPicked((prev) =>
+                              prev?.i === i && prev?.j === j ? null : { i, j },
+                            )
+                          }
+                        >
+                          {deltaCellLabel(delta, diagonal || missing)}
+                        </button>
                       </td>
                     )
                   })}
@@ -161,6 +229,11 @@ export function FixtureScheduleMatrix({
           </tbody>
         </table>
       </div>
+      {pickedCopy ? (
+        <p className="fixture-schedule-matrix__readout" aria-live="polite">
+          {pickedCopy}
+        </p>
+      ) : null}
     </>
   )
 

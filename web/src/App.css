@@ -15796,6 +15796,65 @@ button.live-xp__player-name:focus-visible {
   font-weight: 700;
 }
 
+.fixture-schedule-matrix__guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: -4px 0 8px;
+  font-size: 0.66rem;
+  line-height: 1.3;
+  color: var(--fm-muted);
+}
+
+.fixture-schedule-matrix__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fixture-schedule-matrix__swatch {
+  display: inline-block;
+  width: 0.62rem;
+  height: 0.62rem;
+  border-radius: 2px;
+}
+
+.fixture-schedule-matrix__swatch--up {
+  background: color-mix(in srgb, var(--fm-win) 44%, transparent);
+}
+
+.fixture-schedule-matrix__swatch--down {
+  background: color-mix(in srgb, var(--fm-loss) 38%, transparent);
+  margin-left: 4px;
+}
+
+.fixture-schedule-matrix__cell-btn {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.fixture-schedule-matrix__cell--picked {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fm-text-strong) 55%, transparent);
+}
+
+.fixture-schedule-matrix__readout {
+  margin: 8px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--fm-text);
+}
+
 .standings-stats-luck {
   /* Section is already chrome'd by parent .standings-stats__section */
 }
@@ -16087,6 +16146,13 @@ button.live-xp__player-name:focus-visible {
   .standings-stats-luck .fixture-schedule-matrix__team-inner .team-shirt {
     width: 20px;
     height: 20px;
+  }
+  .standings-stats-luck .fixture-schedule-matrix__guide {
+    margin-bottom: 6px;
+    font-size: 0.62rem;
+  }
+  .standings-stats-luck .fixture-schedule-matrix__readout {
+    font-size: 0.7rem;
   }
 
   /* H2H rivals table — already overrides win-margin min-width via
