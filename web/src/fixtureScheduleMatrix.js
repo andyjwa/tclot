@@ -3,8 +3,48 @@
  * would have got against that column's opponents (the diagonal is the real
  * draw). `rowAverages` is actual minus the average of the other lists, which
  * is the average of the displayed row (diagonal left out).
+ *
+ * Displayed cell = actual − that column's replay. Plus / green means the
+ * real draw paid more league points than the column team's fixtures.
  */
 import { buildResultScheduleLuck } from './scheduleLuck.js'
+
+/** Possessive label: `Balrogs'` / `Regorasu's`. */
+export function possessiveName(name) {
+  const n = String(name ?? '').trim()
+  if (!n) return ''
+  return /s$/i.test(n) ? `${n}'` : `${n}'s`
+}
+
+/**
+ * One-line reading of a displayed cell.
+ * `delta` is actual minus the column replay (null on the diagonal or when
+ * a result is missing).
+ *
+ * @param {{ rowName: string, colName: string, delta: number|null, diagonal?: boolean, missing?: boolean }} args
+ */
+export function luckCellSentence({
+  rowName,
+  colName,
+  delta,
+  diagonal = false,
+  missing = false,
+}) {
+  const row = String(rowName ?? '').trim() || 'This team'
+  const col = String(colName ?? '').trim() || 'that team'
+  if (diagonal) return `${possessiveName(row)} real draw.`
+  if (missing || delta == null) {
+    return `No result for ${row} on ${possessiveName(col)} fixtures.`
+  }
+  if (delta > 0) {
+    return `${possessiveName(row)} real draw paid ${delta} more than ${possessiveName(col)} fixtures.`
+  }
+  if (delta < 0) {
+    const n = Math.abs(delta)
+    return `${row} would have ${n} more on ${possessiveName(col)} fixtures.`
+  }
+  return `${row} scored the same on ${possessiveName(col)} fixtures.`
+}
 
 /**
  * @param {object[]} leagueEntries `details.json` league_entries
