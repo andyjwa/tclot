@@ -598,7 +598,11 @@ import {
   sortCofcLiveRows,
 } from './heritageCofcSort.js'
 import { parsePlayersHash, stripPlayersHash } from './playerRoutes.js'
-import { firstWord, standingsMobileTeamName } from './teamNameUtils.js'
+import {
+  firstWord,
+  heritageTeamNameFitCandidates,
+  standingsMobileTeamName,
+} from './teamNameUtils.js'
 import { useMobileLayout, useMobileNarrowViewport } from './usePortraitMobile.js'
 import PullToRefresh from './PullToRefresh.jsx'
 import './App.css'
@@ -1188,6 +1192,56 @@ function ManagerCrest({ displayKey, managerFull, className = 'heritage-mgr-crest
   )
 }
 
+/**
+ * Heritage team label: full club name when it fits, otherwise the character
+ * / last name — never a mid-word ellipsis, and never the place on its own.
+ */
+function HeritageFittedTeamName({ name, className, title }) {
+  const full = String(name ?? '').trim()
+  const ref = useRef(null)
+
+  const apply = useCallback(() => {
+    const el = ref.current
+    if (!el) return
+    const candidates = heritageTeamNameFitCandidates(name)
+    const fits = () => {
+      if (el.scrollWidth > el.clientWidth) return false
+      if (typeof document === 'undefined' || !document.createRange) return true
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const textWidth = range.getBoundingClientRect().width
+      return textWidth <= el.getBoundingClientRect().width + 0.1
+    }
+    for (const label of candidates) {
+      el.textContent = label
+      if (fits()) return
+    }
+  }, [name])
+
+  useLayoutEffect(() => {
+    apply()
+  })
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || typeof ResizeObserver === 'undefined') return undefined
+    const slot =
+      el.closest('td.col-team') ||
+      el.closest('.merged-history-mv__transposed-cell') ||
+      el.parentElement
+    if (!slot) return undefined
+    const ro = new ResizeObserver(() => apply())
+    ro.observe(slot)
+    return () => ro.disconnect()
+  }, [apply])
+
+  return (
+    <span ref={ref} className={className} title={title ?? full}>
+      {full}
+    </span>
+  )
+}
+
 /** Resolve a manager's full name from a `Map<displayKey, fullName>` lookup. */
 function resolveManagerFull(displayKey, fallbackFull, fullNameMap) {
   if (fallbackFull) return fallbackFull
@@ -1489,9 +1543,11 @@ function TeamHistoryMobileMatrix({ journey, fullNameMap }) {
                       }
                     >
                       {isRevealed && teamName ? (
-                        <span className="merged-history-mv__transposed-cell-team">
-                          {firstWord(teamName)}
-                        </span>
+                        <HeritageFittedTeamName
+                          name={teamName}
+                          className="merged-history-mv__transposed-cell-team"
+                          title={teamName}
+                        />
                       ) : (
                         rank ?? '—'
                       )}
@@ -1670,10 +1726,11 @@ function HeritageHistoricStandings({ fullNameMap, headingTag = 'h3' }) {
                         {hallManagerInitials(displayKey, managerFull)}
                       </span>
                       <span className="heritage-team-cell__name">
-                        <span className="heritage-team-cell__name-full">{row.team}</span>
-                        <span className="heritage-team-cell__name-short">
-                          {firstWord(row.team)}
-                        </span>
+                        <HeritageFittedTeamName
+                          name={row.team}
+                          className="heritage-team-cell__name-full"
+                          title={row.team}
+                        />
                       </span>
                     </span>
                   </td>

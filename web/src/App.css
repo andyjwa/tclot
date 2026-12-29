@@ -17681,8 +17681,8 @@ button.live-xp__player-name:focus-visible {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Tap-to-reveal — swap rank → first-word team name with a soft violet ring
- * so the user understands what they triggered. Z-index/position keep the
+/* Tap-to-reveal — swap rank → team name with a soft violet ring so the
+ * user understands what they triggered. Z-index/position keep the
  * revealed cell on top in case of edge wrap. */
 .merged-history-mv__transposed-cell.is-revealed {
   position: relative;
@@ -17703,7 +17703,7 @@ button.live-xp__player-name:focus-visible {
   padding: 0 4px;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip;
   max-width: 100%;
 }
 
@@ -17768,36 +17768,34 @@ button.live-xp__player-name:focus-visible {
 }
 
 .heritage-team-cell__name-full {
+  display: inline-block;
+  max-width: 100%;
   font-weight: 600;
   color: var(--fm-text-strong);
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-overflow: clip;
 }
 
-.heritage-team-cell__name-short {
-  display: none;
-  font-weight: 600;
-  color: var(--fm-text-strong);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Mobile: drop PL column + use first-word team names */
+/* Mobile: drop PL column; team names stay full unless the slot is too tight */
 .heritage-col--hide-portrait { display: table-cell; }
 
 @media (max-width: 720px) {
   .heritage-col--hide-portrait { display: none; }
   .heritage-team-cell {
     width: 100%;
+    gap: 6px;
   }
   .heritage-team-cell__name {
     display: block;
     overflow: hidden;
+    min-width: 0;
+    flex: 1 1 auto;
   }
-  .heritage-team-cell__name-full { display: none; }
-  .heritage-team-cell__name-short { display: inline; }
+  .heritage-team-cell__name-full {
+    display: block;
+    width: 100%;
+  }
 }
 
 /* ============ Sub-tab 4: Champion of Champions ============ */
@@ -18050,17 +18048,20 @@ button.live-xp__player-name:focus-visible {
   }
 
   .standings-table.standings-table--historic .col-rank {
-    width: 9%;
+    width: 7%;
   }
 
+  /* Wider Team column so place + character names can sit on one line.
+   * Numeric columns stay readable; leftover names fall back to the
+   * character label via HeritageFittedTeamName. */
   .standings-table.standings-table--historic .col-team {
     min-width: 0;
-    width: 36%;
+    width: 45%;
   }
 
   .standings-table.standings-table--historic th.col-wdl,
   .standings-table.standings-table--historic td.col-wdl {
-    width: 9%;
+    width: 8%;
     text-align: right;
   }
 
@@ -18068,8 +18069,10 @@ button.live-xp__player-name:focus-visible {
   .standings-table.standings-table--historic td.col-for,
   .standings-table.standings-table--historic th.col-pts,
   .standings-table.standings-table--historic td.col-num.col-pts {
-    width: 14.5%;
+    width: 12%;
     text-align: right;
+    padding-left: 4px;
+    padding-right: 4px;
   }
 }
 
