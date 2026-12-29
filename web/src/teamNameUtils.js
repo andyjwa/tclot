@@ -64,6 +64,66 @@ export function lastWordTeamName(name) {
 }
 
 /**
+ * Historic clubs that put the character first, keyed by lowercase full name.
+ * Last-word fallback would otherwise keep the place (`Finsbury`, `AFC`).
+ */
+const HERITAGE_CHARACTER_FIRST = new Map([
+  ['funaki finsbury', 'Funaki'],
+  ['hanson of york afc', 'Hanson'],
+  ['garrison of york afc', 'Garrison'],
+])
+
+/**
+ * Character / nickname label for a TCLOT club when the full name cannot fit.
+ * Most names are `Place Character` (`Dalston Benoit` → `Benoit`,
+ * `Seoul Cold Stunners` → `Cold Stunners`). A leading `The` is dropped, and
+ * the two-word place `Crouch End` is treated as the place. Character-first
+ * historic clubs keep the nickname (`Funaki Finsbury` → `Funaki`).
+ *
+ * @param {string | null | undefined} name
+ * @returns {string}
+ */
+export function heritageCharacterName(name) {
+  if (name == null) return ''
+  const trimmed = String(name).trim()
+  if (!trimmed) return ''
+  if (isMsfgTeamName(trimmed)) return lastWordTeamName(trimmed)
+
+  const curated = HERITAGE_CHARACTER_FIRST.get(trimmed.toLowerCase())
+  if (curated) return curated
+
+  let rest = trimmed.replace(/^The\s+/i, '')
+  if (/^Crouch End\s+/i.test(rest)) {
+    rest = rest.replace(/^Crouch End\s+/i, '').trim()
+    return rest || trimmed
+  }
+
+  const words = rest.split(/\s+/).filter(Boolean)
+  if (words.length <= 1) return words[0] ?? trimmed
+  return words.slice(1).join(' ')
+}
+
+/**
+ * Labels to try, in order, when fitting a heritage team name into a slot:
+ * the full club name, then the character phrase, then the last word.
+ *
+ * @param {string | null | undefined} name
+ * @returns {string[]}
+ */
+export function heritageTeamNameFitCandidates(name) {
+  if (name == null) return []
+  const full = String(name).trim()
+  if (!full) return []
+  const character = heritageCharacterName(full)
+  const last = lastWordTeamName(character || full)
+  const out = []
+  for (const label of [full, character, last]) {
+    if (label && !out.includes(label)) out.push(label)
+  }
+  return out
+}
+
+/**
  * Three-letter code for the tightest slots, built from the same last word as
  * {@link lastWordTeamName} so the two labels stay recognisably related:
  * `'Toronto Gimli'` → `'GIM'`, `'Suffolk Sméagol'` → `'SME'`. Accents are

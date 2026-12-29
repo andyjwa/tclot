@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { HALL_SEASON_FINAL_TABLES } from './hallManagerHistory.js';
 import {
   firstWord,
+  heritageCharacterName,
+  heritageTeamNameFitCandidates,
   isMsfgTeamName,
   lastWordTeamName,
   standingsMobileTeamName,
@@ -86,6 +89,75 @@ test('lastWordTeamName — last word of the club name, MSFG reads Mordor', () =>
   assert.equal(lastWordTeamName('Mr Mordorlicious School for Girls'), 'Mordor');
   assert.equal(lastWordTeamName(null), '');
   assert.equal(lastWordTeamName('  '), '');
+});
+
+test('heritageCharacterName — keeps the nickname, including multi-word characters', () => {
+  assert.equal(heritageCharacterName('Dalston Benoit'), 'Benoit');
+  assert.equal(heritageCharacterName('Seoul Cold Stunners'), 'Cold Stunners');
+  assert.equal(heritageCharacterName('Toronto Potato Heads'), 'Potato Heads');
+  assert.equal(heritageCharacterName('Hackney Meat Loaf'), 'Meat Loaf');
+  assert.equal(heritageCharacterName('The Stokey Simbas'), 'Simbas');
+  assert.equal(heritageCharacterName("The Limehouse Lilo's"), "Lilo's");
+  assert.equal(heritageCharacterName('Crouch End Oashisu'), 'Oashisu');
+  assert.equal(heritageCharacterName('Southend Cty Stratus'), 'Cty Stratus');
+  assert.equal(heritageCharacterName('Toronto Gimli'), 'Gimli');
+});
+
+test('heritageCharacterName — character-first historic clubs keep the nickname', () => {
+  assert.equal(heritageCharacterName('Funaki Finsbury'), 'Funaki');
+  assert.equal(heritageCharacterName('Hanson of York AFC'), 'Hanson');
+  assert.equal(heritageCharacterName('Garrison of York AFC'), 'Garrison');
+});
+
+test('heritageCharacterName — null/empty inputs return empty string', () => {
+  assert.equal(heritageCharacterName(null), '');
+  assert.equal(heritageCharacterName(''), '');
+  assert.equal(heritageCharacterName('   '), '');
+});
+
+test('heritageTeamNameFitCandidates — full name, then character, then last word', () => {
+  assert.deepEqual(heritageTeamNameFitCandidates('Dalston Benoit'), [
+    'Dalston Benoit',
+    'Benoit',
+  ]);
+  assert.deepEqual(heritageTeamNameFitCandidates('Seoul Cold Stunners'), [
+    'Seoul Cold Stunners',
+    'Cold Stunners',
+    'Stunners',
+  ]);
+  assert.deepEqual(heritageTeamNameFitCandidates('Funaki Finsbury'), [
+    'Funaki Finsbury',
+    'Funaki',
+  ]);
+  assert.deepEqual(heritageTeamNameFitCandidates('Hanson of York AFC'), [
+    'Hanson of York AFC',
+    'Hanson',
+  ]);
+  assert.deepEqual(heritageTeamNameFitCandidates(''), []);
+  assert.deepEqual(heritageTeamNameFitCandidates(null), []);
+});
+
+test('heritageCharacterName — every historic club keeps a nickname, not the place alone', () => {
+  const characterFirst = new Set([
+    'Funaki Finsbury',
+    'Hanson of York AFC',
+    'Garrison of York AFC',
+  ]);
+  for (const season of HALL_SEASON_FINAL_TABLES) {
+    for (const row of season.rows) {
+      const character = heritageCharacterName(row.team);
+      assert.ok(character, `${season.season} ${row.team} should have a character label`);
+      const place = String(row.team).trim().split(/\s+/)[0];
+      if (!characterFirst.has(row.team)) {
+        assert.notEqual(
+          character,
+          place,
+          `${row.team} should not fall back to the place name ${place}`,
+        );
+      }
+      assert.equal(heritageTeamNameFitCandidates(row.team)[0], row.team);
+    }
+  }
 });
 
 test('threeLetterTeamName — ASCII code from the last word, MSFG reads MOR', () => {
