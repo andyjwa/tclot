@@ -105,6 +105,9 @@ body[data-tclot-festive='christmas'] .fotmob[data-theme='light'] .win-december-h
 }
 
 .win-december-highlight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
   padding: 12px 14px;
   border-radius: 10px;
@@ -112,8 +115,28 @@ body[data-tclot-festive='christmas'] .fotmob[data-theme='light'] .win-december-h
   background: var(--fm-card);
 }
 
+.win-december-highlight__body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .win-december-highlight .standings-stats-eyebrow {
   margin-bottom: 6px;
+}
+
+.win-december-highlight__crests {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.win-december-highlight__crests .team-avatar-frame,
+.win-december-highlight__crests .team-shirt,
+.win-december-highlight__crests .team-avatar-code {
+  width: 32px;
+  height: 32px;
 }
 
 .win-december-highlight__value {

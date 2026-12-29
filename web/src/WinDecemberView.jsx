@@ -33,7 +33,23 @@ function joinTeams(names) {
 }
 
 function scoreline(entry) {
-  return `${entry.points}–${entry.opponentPoints} vs ${entry.opponentName} · GW ${entry.event}`
+  return `${entry.teamName} ${entry.points}–${entry.opponentPoints} vs ${entry.opponentName} · GW ${entry.event}`
+}
+
+function teamsFromIds(ids, names) {
+  if (!ids?.length) return []
+  return ids.map((id, index) => ({ id, name: names?.[index] || '' }))
+}
+
+function uniqueTeams(teams) {
+  const seen = new Set()
+  const out = []
+  for (const team of teams || []) {
+    if (team?.id == null || seen.has(team.id)) continue
+    seen.add(team.id)
+    out.push(team)
+  }
+  return out
 }
 
 function FormCircles({ form }) {
@@ -146,12 +162,32 @@ function WinDecemberHero({ gwLabel }) {
   )
 }
 
-function HighlightCard({ label, value, detail }) {
+function HighlightCard({ label, value, detail, teams, teamLogoMap, kitIndexByEntry }) {
+  const crests = uniqueTeams(teams)
   return (
     <article className="win-december-highlight">
-      <h3 className="standings-stats-eyebrow">{label}</h3>
-      <p className="win-december-highlight__value">{value}</p>
-      {detail ? <p className="win-december-highlight__detail">{detail}</p> : null}
+      <div className="win-december-highlight__body">
+        <h3 className="standings-stats-eyebrow">{label}</h3>
+        <p className="win-december-highlight__value">{value}</p>
+        {detail ? <p className="win-december-highlight__detail">{detail}</p> : null}
+      </div>
+      {crests.length ? (
+        <div
+          className="win-december-highlight__crests"
+          aria-label={crests.map((team) => team.name).filter(Boolean).join(', ')}
+        >
+          {crests.map((team) => (
+            <TeamAvatar
+              key={team.id}
+              entryId={team.id}
+              name={team.name}
+              size="sm"
+              logoMap={teamLogoMap}
+              kitIndexByEntry={kitIndexByEntry}
+            />
+          ))}
+        </div>
+      ) : null}
     </article>
   )
 }
@@ -403,6 +439,13 @@ export function WinDecemberView({
             label="Highest gameweek score"
             value={high ? String(high.points) : '—'}
             detail={high ? high.entries.map(scoreline).join(' · ') : null}
+            teams={
+              high
+                ? high.entries.map((entry) => ({ id: entry.league_entry, name: entry.teamName }))
+                : null
+            }
+            teamLogoMap={teamLogoMap}
+            kitIndexByEntry={kitIndexByEntry}
           />
           <HighlightCard
             label="Biggest win"
@@ -417,16 +460,37 @@ export function WinDecemberView({
                     .join(' · ')
                 : null
             }
+            teams={
+              win
+                ? win.entries.map((entry) => ({ id: entry.league_entry, name: entry.teamName }))
+                : null
+            }
+            teamLogoMap={teamLogoMap}
+            kitIndexByEntry={kitIndexByEntry}
           />
           <HighlightCard
             label="Longest win streak"
             value={highlights.longestWinStreak ? String(highlights.longestWinStreak.length) : '—'}
             detail={highlights.longestWinStreak ? joinTeams(highlights.longestWinStreak.teams) : null}
+            teams={
+              highlights.longestWinStreak
+                ? teamsFromIds(highlights.longestWinStreak.teamIds, highlights.longestWinStreak.teams)
+                : null
+            }
+            teamLogoMap={teamLogoMap}
+            kitIndexByEntry={kitIndexByEntry}
           />
           <HighlightCard
             label="Longest unbeaten run"
             value={highlights.longestUnbeaten ? String(highlights.longestUnbeaten.length) : '—'}
             detail={highlights.longestUnbeaten ? joinTeams(highlights.longestUnbeaten.teams) : null}
+            teams={
+              highlights.longestUnbeaten
+                ? teamsFromIds(highlights.longestUnbeaten.teamIds, highlights.longestUnbeaten.teams)
+                : null
+            }
+            teamLogoMap={teamLogoMap}
+            kitIndexByEntry={kitIndexByEntry}
           />
           <HighlightCard
             label="Most December points"
@@ -436,6 +500,13 @@ export function WinDecemberView({
                 ? `${joinTeams(highlights.mostPoints.teams)} · H2H points scored`
                 : null
             }
+            teams={
+              highlights.mostPoints
+                ? teamsFromIds(highlights.mostPoints.teamIds, highlights.mostPoints.teams)
+                : null
+            }
+            teamLogoMap={teamLogoMap}
+            kitIndexByEntry={kitIndexByEntry}
           />
           <HighlightCard
             label="December Grinch"
@@ -445,6 +516,9 @@ export function WinDecemberView({
                 ? `${grinch.losses} ${grinch.losses === 1 ? 'loss' : 'losses'} · ${grinch.pointsFor} points · worst game ${grinch.lowestScore}`
                 : null
             }
+            teams={grinch ? teamsFromIds(grinch.teamIds, grinch.teams) : null}
+            teamLogoMap={teamLogoMap}
+            kitIndexByEntry={kitIndexByEntry}
           />
         </div>
       </section>
